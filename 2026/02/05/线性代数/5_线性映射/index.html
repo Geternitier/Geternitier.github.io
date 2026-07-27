@@ -1,0 +1,1100 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+  <link rel="apple-touch-icon" sizes="76x76" href="/img/icon/1055.jpeg">
+  <link rel="icon" href="/image/icon/1055.jpeg">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#0082AD">
+  <meta name="author" content="Geternitier">
+  <meta name="keywords" content="">
+  
+    <meta name="description" content="Turning Around. Grabbitz">
+<meta property="og:type" content="article">
+<meta property="og:title" content="5_线性映射">
+<meta property="og:url" content="http://example.com/2026/02/05/%E7%BA%BF%E6%80%A7%E4%BB%A3%E6%95%B0/5_%E7%BA%BF%E6%80%A7%E6%98%A0%E5%B0%84/index.html">
+<meta property="og:site_name" content="Geternitier的博客">
+<meta property="og:description" content="Turning Around. Grabbitz">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-02-05T04:00:00.000Z">
+<meta property="article:modified_time" content="2026-07-27T13:34:32.897Z">
+<meta property="article:author" content="Geternitier">
+<meta name="twitter:card" content="summary_large_image">
+  
+  
+  
+  <title>5_线性映射 - Geternitier的博客</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/font_1749284_hj8rtnfg7um.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/font_1736178_lbnruvf0jn.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
+  
+
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"example.com","root":"/","version":"1.9.3","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":false,"follow_dnt":true,"baidu":null,"google":null,"gtag":null,"tencent":{"sid":null,"cid":null},"woyaola":null,"cnzz":null,"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false}},"search_path":"/local-search.xml"};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js" ></script>
+  
+
+
+  
+<meta name="generator" content="Hexo 5.4.2"><link rel="alternate" href="/atom.xml" title="Geternitier的博客" type="application/atom+xml">
+</head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 70vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <strong>四维法线的博客</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/">
+                <i class="iconfont icon-home-fill"></i>
+                首页
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/archives/">
+                <i class="iconfont icon-archive-fill"></i>
+                归档
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/categories/">
+                <i class="iconfont icon-category-fill"></i>
+                分类
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/tags/">
+                <i class="iconfont icon-tags-fill"></i>
+                标签
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              &nbsp;<i class="iconfont icon-search"></i>&nbsp;
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">&nbsp;<i
+                class="iconfont icon-dark" id="color-toggle-icon"></i>&nbsp;</a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/image/background/ameath.png') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle" data-typed-text="5_线性映射"></span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-02-05 12:00" pubdate>
+          2026年2月5日 中午
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          9.9k 字
+        
+      </span>
+    
+
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <!-- SEO header -->
+            <h1 style="display: none">5_线性映射</h1>
+            
+            
+              <div class="markdown-body">
+                
+                <p>Turning Around. Grabbitz</p>
+<span id="more"></span>
+<h2 id="线性映射">5. 线性映射</h2>
+<h3 id="代数定义">5.1 代数定义</h3>
+<h4 id="同态和同构">同态和同构</h4>
+<p>两个代数结构之间保持运算的映射称为<strong>同态</strong>；同态若是双射，称为<strong>同构</strong>。</p>
+<p>线性空间<span class="math inline">\(V,W\)</span>，若存在<span
+class="math inline">\(\mathcal A:V\rightarrow
+W\)</span>，保持线性运算，即</p>
+<ol type="1">
+<li><span class="math inline">\(\forall x,y\in V\)</span>有<span
+class="math inline">\(\mathcal A(x+y)=\mathcal A(x)+\mathcal
+A(y)\)</span>；</li>
+<li><span class="math inline">\(\forall x\in V,k\in F\)</span>有<span
+class="math inline">\(\mathcal A(kx)=k\mathcal A(x)\)</span>。</li>
+</ol>
+<p>则<span class="math inline">\(\mathcal A\)</span>是<span
+class="math inline">\(V\)</span>到<span
+class="math inline">\(W\)</span>的一个<strong>同态</strong>，记为<span
+class="math inline">\(\mathrm{Hom}(V,W)\)</span>。此时称<span
+class="math inline">\(\mathcal
+A\)</span>为一个<strong>线性映射</strong>。</p>
+<ol type="1">
+<li>映射0到0：<span class="math inline">\(\mathcal
+A(0_V)=0_W\)</span>；</li>
+<li>单向维持线性相关性：<span class="math inline">\(\boldsymbol
+a_1,\dots,\boldsymbol a_n\in V\)</span>线性相关，则<span
+class="math inline">\(\boldsymbol A(\boldsymbol a_1),\dots,\boldsymbol
+A(\boldsymbol a_n)\)</span>线性相关；</li>
+</ol>
+<p>若<span class="math inline">\(\mathcal
+A\)</span>是既是同态也是双射，称<span class="math inline">\(\mathcal
+A\)</span>是<span class="math inline">\(V\)</span>到<span
+class="math inline">\(W\)</span>的<strong>同构</strong>，此时记<span
+class="math inline">\(V\cong W\)</span>。</p>
+<ol type="1">
+<li>维持线性相关性：<span class="math inline">\(\boldsymbol
+a_1,\dots,\boldsymbol a_n\in V\)</span>线性相关当且仅当<span
+class="math inline">\(\boldsymbol A(\boldsymbol a_1),\dots,\boldsymbol
+A(\boldsymbol a_n)\)</span>线性相关；</li>
+<li>映射基到基：<span class="math inline">\(\boldsymbol
+e_1,\dots,\boldsymbol e_n\)</span>是<span
+class="math inline">\(V\)</span>的基当且仅当<span
+class="math inline">\(\boldsymbol A(\boldsymbol e_1),\dots,\boldsymbol
+A(\boldsymbol e_n)\)</span>为<span
+class="math inline">\(W\)</span>的基。</li>
+<li>同构映射是双射，显然线性映射是同构当且仅当它是可逆的。</li>
+</ol>
+<p>两个有限维线性空间同构的充要条件是它们维数相等。</p>
+<p><strong>线性映射的运算</strong>：</p>
+<ol type="1">
+<li><span
+class="math inline">\(+\)</span>：加法保持映射结果的加法，<span
+class="math inline">\((\mathcal A+\mathcal B)\boldsymbol v=\mathcal
+A\boldsymbol v+\mathcal B\boldsymbol v\)</span>。</li>
+<li><span
+class="math inline">\(\cdot\)</span>：数乘保持映射结果的数乘，<span
+class="math inline">\((k\cdot\mathcal A)\boldsymbol v=k\cdot(\mathcal
+A\boldsymbol v)\)</span>。</li>
+<li><span class="math inline">\(\circ\)</span>：乘法是映射的复合，<span
+class="math inline">\(\mathcal A(\mathcal B\boldsymbol v)=(\mathcal
+A\circ\mathcal B)\boldsymbol v\)</span>。</li>
+</ol>
+<p>于是<span
+class="math inline">\((\mathrm{Hom}(V,W),+,\cdot)\)</span>构成<span
+class="math inline">\(F\)</span>上的线性空间，<span
+class="math inline">\((\mathrm{Hom}(V,V),+,\times)\)</span>构成含1环。</p>
+<h4 id="线性变换">线性变换</h4>
+<p>线性空间<span class="math inline">\(V\)</span>到<span
+class="math inline">\(V\)</span>自身的线性映射称为<strong>线性变换</strong>。</p>
+<p>线性空间<span class="math inline">\(V\)</span>，<span
+class="math inline">\(U\)</span>和<span
+class="math inline">\(W\)</span>是<span
+class="math inline">\(V\)</span>的线性子空间，<span
+class="math inline">\(V=U\oplus W\)</span>，则<span
+class="math inline">\(\forall\boldsymbol a\in V\)</span>，存在唯一<span
+class="math inline">\(\boldsymbol a_1\in U,\boldsymbol a_2\in
+W\)</span>使得<span class="math inline">\(\boldsymbol a=\boldsymbol
+a_1+\boldsymbol a_2\)</span>，称把<span
+class="math inline">\(\boldsymbol a\)</span>映射到<span
+class="math inline">\(\boldsymbol a_1\)</span>的线性映射为<span
+class="math inline">\(V\)</span>在<span
+class="math inline">\(U\)</span>上的<strong>投影</strong>，记为<span
+class="math inline">\(\mathcal P_U\)</span>。</p>
+<ol type="1">
+<li><span class="math inline">\(\mathcal P(\boldsymbol
+a)=\begin{cases}\boldsymbol a,\boldsymbol a\in U\\\boldsymbol
+0,\boldsymbol a\in W\end{cases}\)</span>，于是<span
+class="math inline">\(\mathcal P_U^2=\mathcal P_U\)</span>；</li>
+<li><span class="math inline">\(\mathcal P_U\mathcal P_W=\mathcal
+0\)</span>；</li>
+<li><span class="math inline">\(\mathcal P_U+\mathcal P_W=\mathcal
+1\)</span>。</li>
+</ol>
+<p>若线性变换<span class="math inline">\(\mathcal A^2=\mathcal
+A\)</span>，称<span class="math inline">\(\mathcal
+A\)</span>为<strong>幂等变换</strong>；若线性变换<span
+class="math inline">\(\mathcal A,\mathcal B\)</span>有<span
+class="math inline">\(\mathcal A\mathcal B=\mathcal 0\)</span>，称<span
+class="math inline">\(\mathcal A\)</span>和<span
+class="math inline">\(\mathcal B\)</span><strong>正交</strong>。</p>
+<p>若线性变换<span class="math inline">\(\mathcal A^l=\mathcal
+0\)</span>，称<span class="math inline">\(\mathcal
+A\)</span>为<strong>幂零指数</strong>为<span
+class="math inline">\(l\)</span>的<strong>幂零变换</strong>。</p>
+<h4 id="核与像">核与像</h4>
+<p><span class="math inline">\(\mathcal
+A\in\mathrm{Hom}(V,W)\)</span>，称<span
+class="math inline">\(\{\boldsymbol a\in V:\mathcal A\boldsymbol
+a=\boldsymbol 0\}\)</span>为<span class="math inline">\(\mathcal
+A\)</span>的<strong>核</strong>，记为<span
+class="math inline">\(\mathrm{Ker}\mathcal A\)</span>；称<span
+class="math inline">\(\mathcal A\)</span>的值域为<span
+class="math inline">\(\mathcal
+A\)</span>的<strong>像</strong>，记为<span
+class="math inline">\(\mathrm{Im}\mathcal A\)</span>；称<span
+class="math inline">\(\dim\mathrm{Im}\mathcal A\)</span>为<span
+class="math inline">\(\mathcal A\)</span>的<strong>秩</strong>，<span
+class="math inline">\(\dim\mathrm{Ker}\mathcal A\)</span>为<span
+class="math inline">\(\mathcal A\)</span>的<strong>零度</strong>。</p>
+<ol type="1">
+<li><span class="math inline">\(\mathrm{Ker}\mathcal A\)</span>是<span
+class="math inline">\(V\)</span>的线性子空间；<span
+class="math inline">\(\mathrm{Im}\mathcal A\)</span>是<span
+class="math inline">\(W\)</span>的线性子空间。</li>
+<li><span class="math inline">\(\mathrm{Ker}\mathcal A=\{\boldsymbol
+0\}\)</span>当且仅当<span class="math inline">\(\mathcal
+A\)</span>是单射；<span class="math inline">\(\mathrm{Im}\mathcal
+A=W\)</span>当且仅当<span class="math inline">\(\mathcal
+A\)</span>是满射。</li>
+</ol>
+<p><strong>第一同构定理</strong>：<span
+class="math inline">\(V/\mathrm{Ker}\mathcal A\cong\mathrm{Im}\mathcal
+A\)</span>。</p>
+<ol type="1">
+<li><span class="math inline">\(\dim\mathrm{Ker}\mathcal
+A+\dim\mathrm{Im}\mathcal A=\dim V\)</span>；</li>
+<li><span class="math inline">\(\mathcal A\)</span>是单射当且仅当<span
+class="math inline">\(\mathcal A\)</span>是满射；</li>
+<li><span class="math inline">\(\mathrm{Ker}\mathcal
+A\cap\mathrm{Im}\mathcal A=\{\boldsymbol 0\}\)</span>当且仅当<span
+class="math inline">\(V=\mathrm{Ker}\mathcal A\oplus\mathrm{Im}\mathcal
+A\)</span>；</li>
+<li>若<span class="math inline">\(\mathcal A\)</span>幂等，则<span
+class="math inline">\(\mathcal A\)</span>是投影且有<span
+class="math inline">\(V=\mathrm{Ker}\mathcal A\oplus\mathrm{Im}\mathcal
+A\)</span>。</li>
+</ol>
+<h4 id="矩阵表示">矩阵表示</h4>
+<p>线性空间<span class="math inline">\(V\)</span>的基<span
+class="math inline">\(\boldsymbol V=(\boldsymbol v_1,\dots,\boldsymbol
+v_n)\)</span>，<span class="math inline">\(W\)</span>的基<span
+class="math inline">\(\boldsymbol W=(\boldsymbol w_1,\dots,\boldsymbol
+w_m)\)</span>，则</p>
+<ol type="1">
+<li><span class="math inline">\(\forall\mathcal
+A\in\mathrm{Hom}(V,W)\)</span>，<span class="math inline">\(\mathcal
+A\boldsymbol v_i\)</span>可以唯一地由<span
+class="math inline">\(\boldsymbol W\)</span>线性表示，即<span
+class="math inline">\(\mathcal A\boldsymbol v_i=\boldsymbol W\boldsymbol
+a_i\)</span>；</li>
+<li>存在与<span class="math inline">\(\mathcal
+A\)</span>对应的唯一矩阵<span class="math inline">\(\boldsymbol
+A=(\boldsymbol a_1,\dots,\boldsymbol a_n)\)</span>满足<span
+class="math inline">\(\mathcal A\boldsymbol V=\boldsymbol W\boldsymbol
+A\)</span>。</li>
+</ol>
+<p>称这样的矩阵<span class="math inline">\(\boldsymbol
+A\)</span>是线性映射<span class="math inline">\(\mathcal
+A\)</span>的矩阵。</p>
+<ol type="1">
+<li><span class="math inline">\(\mathcal A\)</span>到<span
+class="math inline">\(\boldsymbol A\)</span>的映射是<span
+class="math inline">\(\mathrm{Hom}(V,W)\)</span>到<span
+class="math inline">\(\boldsymbol M_{m\times
+n}\)</span>的同构，于是<span
+class="math inline">\(\dim\mathrm{Hom}(V,W)=\dim V\dim W\)</span>；</li>
+<li><span class="math inline">\(\mathrm{rank}\mathcal
+A=\mathrm{rank}\boldsymbol A\)</span>。</li>
+</ol>
+<p>线性映射矩阵和坐标变换的讨论：</p>
+<ol type="1">
+<li>向量<span class="math inline">\(\vec v\)</span>在<span
+class="math inline">\(\boldsymbol V\)</span>的坐标为<span
+class="math inline">\(\boldsymbol x=(x_1,\dots,x_n)\)</span>，<span
+class="math inline">\(\mathcal A\vec v\)</span>在<span
+class="math inline">\(\boldsymbol W\)</span>的坐标为<span
+class="math inline">\(\boldsymbol y=(y_1,\dots,y_m)\)</span>；</li>
+<li><span class="math inline">\(\vec v=\boldsymbol V\boldsymbol
+x,\mathcal A\vec v=\boldsymbol W\boldsymbol y\)</span>，即<span
+class="math inline">\(\mathcal A\boldsymbol V\boldsymbol x=\boldsymbol
+W\boldsymbol y\)</span>；</li>
+<li>又<span class="math inline">\(\mathcal A\boldsymbol V=\boldsymbol
+W\boldsymbol A\)</span>，代入得<span class="math inline">\(\boldsymbol
+W\boldsymbol A\boldsymbol x=\boldsymbol W\boldsymbol y\)</span>；</li>
+<li><span class="math inline">\(\boldsymbol W\)</span>可逆，故<span
+class="math inline">\(\boldsymbol A\boldsymbol x=\boldsymbol
+y\)</span>。</li>
+</ol>
+<p>线性变换在不同基下矩阵表示的讨论：</p>
+<ol type="1">
+<li>基<span class="math inline">\(\boldsymbol U=(\boldsymbol
+u_1,\boldsymbol u_2,\dots,\boldsymbol u_n)\)</span>，基<span
+class="math inline">\(\boldsymbol V=(\boldsymbol v_1,\boldsymbol
+v_2,\dots,\boldsymbol v_n)\)</span>，过渡矩阵<span
+class="math inline">\(\boldsymbol P\)</span>；</li>
+<li><span class="math inline">\(\mathcal A\)</span>在<span
+class="math inline">\(\boldsymbol U\)</span>的矩阵<span
+class="math inline">\(\boldsymbol A=(\boldsymbol a_1,\boldsymbol
+a_2,\dots,\boldsymbol a_n)\)</span>，在<span
+class="math inline">\(\boldsymbol V\)</span>的矩阵<span
+class="math inline">\(\boldsymbol B=(\boldsymbol b_1,\boldsymbol
+b_2,\dots,\boldsymbol b_n)\)</span>；</li>
+<li>向量<span class="math inline">\(\vec v\)</span>在<span
+class="math inline">\(\boldsymbol U\)</span>下的坐标为<span
+class="math inline">\(\boldsymbol
+x=(x_1,x_2,\dots,x_n)\)</span>，在<span
+class="math inline">\(\boldsymbol V\)</span>下的坐标为<span
+class="math inline">\(\boldsymbol y=(y_1,y_2,\dots,y_n)\)</span>；</li>
+<li>根据坐标变换规律，<span class="math inline">\(\boldsymbol
+x=\boldsymbol P\boldsymbol y\)</span>，<span
+class="math inline">\(\boldsymbol A\boldsymbol x=\boldsymbol
+P(\boldsymbol B\boldsymbol y)\)</span>，代入可得<span
+class="math inline">\(\boldsymbol A\boldsymbol P\boldsymbol
+y=\boldsymbol P\boldsymbol B\boldsymbol y\)</span>；</li>
+<li>又<span class="math inline">\(\boldsymbol
+P\)</span>为可逆矩阵，因此<span class="math inline">\(\boldsymbol
+P^{-1}\boldsymbol A\boldsymbol P=\boldsymbol B\)</span>。</li>
+</ol>
+<h3 id="相似对角化">5.2 相似对角化</h3>
+<h4 id="相似定义">相似定义</h4>
+<p><span class="math inline">\(\mathcal
+A\in\mathrm{Hom}(V,V)\)</span>在基<span
+class="math inline">\(\boldsymbol a_1,\dots,\boldsymbol
+a_n\)</span>的矩阵为<span class="math inline">\(\boldsymbol
+A\)</span>，在基<span class="math inline">\(\boldsymbol
+b_1,\dots,\boldsymbol b_n\)</span>的矩阵为<span
+class="math inline">\(\boldsymbol B\)</span>，基<span
+class="math inline">\(\boldsymbol a_1,\dots,\boldsymbol
+a_n\)</span>到<span class="math inline">\(\boldsymbol
+b_1,\dots,\boldsymbol b_n\)</span>的过渡矩阵为<span
+class="math inline">\(\boldsymbol P\)</span>，则<span
+class="math inline">\(\boldsymbol B=\boldsymbol P^{-1}\boldsymbol
+A\boldsymbol P\)</span>，称<span class="math inline">\(\boldsymbol
+A\)</span>和<span class="math inline">\(\boldsymbol
+B\)</span>相似，记为<span class="math inline">\(\boldsymbol A\sim
+\boldsymbol B\)</span>。</p>
+<p>若<span class="math inline">\(\boldsymbol A\sim \boldsymbol
+B\)</span>，</p>
+<ol type="1">
+<li><span class="math inline">\(\mathrm{rank}\boldsymbol
+A=\mathrm{rank}\boldsymbol B\)</span>；</li>
+<li><span class="math inline">\(|\boldsymbol A|=|\boldsymbol
+B|\)</span>；</li>
+</ol>
+<h4 id="不变子空间">不变子空间</h4>
+<p>线性变换降维的讨论：</p>
+<ol type="1">
+<li>线性变换对基的不同向量的变换可能是相互独立的；</li>
+<li>如果能把基分成多个向量组计算，可以降低计算的维度，极大简化计算；</li>
+<li>基的分组等价于把整个线性空间分解为线性子空间的直和；</li>
+<li>可以尝试把线性空间分解为多个低维子空间，线性变换在每个子空间独立进行。</li>
+</ol>
+<p><span class="math inline">\(\mathcal
+A\in\mathrm{Hom}(V,V)\)</span>，若<span
+class="math inline">\(V\)</span>的线性子空间<span
+class="math inline">\(W\)</span>满足<span
+class="math inline">\(\forall\boldsymbol a\in W\)</span>有<span
+class="math inline">\(\mathcal A\boldsymbol a\in W\)</span>，称<span
+class="math inline">\(W\)</span>是<span class="math inline">\(\mathcal
+A\)</span>的<strong>不变子空间</strong>。</p>
+<ol type="1">
+<li><span class="math inline">\(\{\boldsymbol 0\},V\)</span>都是<span
+class="math inline">\(\mathcal
+A\)</span>的不变子空间，称为<strong>平凡不变子空间</strong>；</li>
+<li><span class="math inline">\(\mathrm{Ker}\mathcal
+A,\mathrm{Im}\mathcal A\)</span>是<span class="math inline">\(\mathcal
+A\)</span>的不变子空间；</li>
+<li><span class="math inline">\(\mathcal A\mathcal B=\mathcal B\mathcal
+A\)</span>，则<span class="math inline">\(\mathrm{Ker}\mathcal
+B,\mathrm{Im}B\)</span>也是<span class="math inline">\(\mathcal
+A\)</span>的不变子空间。</li>
+<li><span class="math inline">\(\mathcal A\)</span>在<span
+class="math inline">\(W\)</span>上的<strong>限制</strong><span
+class="math inline">\(\mathcal A|W\)</span>（即把定义域限制在<span
+class="math inline">\(W\)</span>上）是<span
+class="math inline">\(W\)</span>上的线性变换。</li>
+</ol>
+<p>若<span class="math inline">\(W\)</span>是<span
+class="math inline">\(\mathcal A\)</span>的不变子空间，<span
+class="math inline">\(\boldsymbol a_1,\dots,\boldsymbol
+a_r\)</span>是<span class="math inline">\(W\)</span>的基，则<span
+class="math inline">\(\mathcal A\)</span>在基<span
+class="math inline">\(\boldsymbol a_1,\dots,\boldsymbol a_r,\boldsymbol
+a_{r+1},\dots,\boldsymbol a_n\)</span>下的矩阵为</p>
+<p><span
+class="math inline">\(\begin{pmatrix}a_{11}&amp;\dots&amp;a_{1r}&amp;a_{1,r+1}&amp;\dots&amp;a_{1n}\\\vdots&amp;&amp;\vdots&amp;\vdots&amp;&amp;\vdots\\a_{r1}&amp;\dots&amp;a_{rr}&amp;a_{r,r+1}&amp;\dots&amp;a_{rn}\\0&amp;\dots&amp;0&amp;a_{r+1,r+1}&amp;\dots&amp;a_{r+1,n}\\\vdots&amp;&amp;\vdots&amp;\vdots&amp;&amp;\vdots\\0&amp;\dots&amp;0&amp;a_{n,r+1}&amp;\dots&amp;a_{nn}
+\end{pmatrix}=\begin{pmatrix}\boldsymbol A_1&amp;\boldsymbol
+A_2\\\boldsymbol 0&amp;\boldsymbol A_3\end{pmatrix}\)</span>，</p>
+<p>其中<span class="math inline">\(\boldsymbol A_1\)</span>是<span
+class="math inline">\(\mathcal A|W\)</span>在基<span
+class="math inline">\(\boldsymbol a_1,\dots,\boldsymbol
+a_r\)</span>下的矩阵。</p>
+<ol type="1">
+<li>若<span class="math inline">\(V\)</span>可以分解为<span
+class="math inline">\(\mathcal A\)</span>的不变子空间<span
+class="math inline">\(W_1,\dots,W_s\)</span>的直和，<span
+class="math inline">\(W_i\)</span>的基是<span
+class="math inline">\(V\)</span>的基的子向量组，<span
+class="math inline">\(\mathcal A|W_i\)</span>在各自基的矩阵为<span
+class="math inline">\(\boldsymbol A_i\)</span>，则<span
+class="math inline">\(\mathcal
+A\)</span>在整体基的矩阵可表示为分块对角矩阵<span
+class="math inline">\(\mathrm{diag}(\boldsymbol A_1,\dots,\boldsymbol
+A_s)\)</span>。</li>
+<li>可以通过相似变换，将线性变换降维分解为多个不变子空间内的线性变换。</li>
+</ol>
+<p>若<span class="math inline">\(n\)</span>维线性空间<span
+class="math inline">\(V\)</span>是线性变换<span
+class="math inline">\(\mathcal
+A\)</span>的所有一维不变子空间的直和，此时<span
+class="math inline">\(\mathcal A\)</span>可分解为<span
+class="math inline">\(n\)</span>个数乘，对应矩阵为对角矩阵。</p>
+<h4 id="特征子空间">特征子空间</h4>
+<p>一维不变子空间的讨论：</p>
+<ol type="1">
+<li><span class="math inline">\(\mathcal
+A\in\mathrm{Hom}(V,V)\)</span>的某个不变子空间<span
+class="math inline">\(W\)</span>是一维的；</li>
+<li><span class="math inline">\(\forall\boldsymbol x\in
+W\)</span>有<span class="math inline">\(\mathcal A\boldsymbol x\in
+W\)</span>，由于<span
+class="math inline">\(W\)</span>是一维空间，当<span
+class="math inline">\(\boldsymbol x\ne0\)</span>，存在唯一<span
+class="math inline">\(k\in F\)</span>使得<span
+class="math inline">\(\mathcal A\boldsymbol x=k\boldsymbol
+x\)</span>；</li>
+<li>此时<span class="math inline">\(\mathcal A|W\)</span>就是数乘。</li>
+</ol>
+<p><strong>特征子空间</strong>：</p>
+<p><span class="math inline">\(\mathcal
+A\in\mathrm{Hom}(V,V)\)</span>，若存在<span
+class="math inline">\(\boldsymbol a\in V,\lambda\in F\)</span>满足<span
+class="math inline">\(\mathcal A\boldsymbol a=\lambda\boldsymbol
+a\)</span>，称<span class="math inline">\(\lambda\)</span>是<span
+class="math inline">\(\mathcal
+A\)</span>的<strong>特征值</strong>，<span
+class="math inline">\(\boldsymbol a\)</span>是<span
+class="math inline">\(\mathcal A\)</span>属于<span
+class="math inline">\(\lambda\)</span>的一个<strong>特征向量</strong>，<span
+class="math inline">\(\mathcal A\)</span>属于<span
+class="math inline">\(\lambda\)</span>的所有特征向量构成的集合<span
+class="math inline">\(\{\boldsymbol a\in V:\mathcal A\boldsymbol
+a=\lambda\boldsymbol a\}\)</span>是<span
+class="math inline">\(V\)</span>的不变子空间，称为<strong>特征子空间</strong>。</p>
+<ol type="1">
+<li><span class="math inline">\(\mathcal A\)</span>属于<span
+class="math inline">\(\lambda\)</span>的特征子空间等于<span
+class="math inline">\(\mathrm{Ker}(\mathcal A-\lambda\mathcal
+1)\)</span>；</li>
+<li><span class="math inline">\(\mathcal
+A\)</span>属于不同特征值的特征子空间的交为零空间；
+<ol type="1">
+<li>不同特征子空间的基线性无关；</li>
+<li>属于不同特征值的特征向量线性无关。</li>
+</ol></li>
+</ol>
+<p><strong>特征多项式</strong>：使用矩阵可以方便地计算特征向量。</p>
+<ol type="1">
+<li><span class="math inline">\(\boldsymbol A\boldsymbol
+x=\lambda\boldsymbol x\)</span>，于是<span
+class="math inline">\((\lambda\boldsymbol I-\boldsymbol A)\boldsymbol
+x=\boldsymbol 0\)</span>；</li>
+<li>称<span class="math inline">\(\lambda\boldsymbol I-\boldsymbol
+A\)</span>为<span class="math inline">\(\boldsymbol
+A\)</span>的<strong>特征矩阵</strong>，其行列式<span
+class="math inline">\(|\lambda\boldsymbol I-\boldsymbol
+A|\)</span>为<span class="math inline">\(\boldsymbol
+A\)</span>的<strong>特征多项式</strong>；</li>
+<li><span class="math inline">\(|\lambda\boldsymbol I-\boldsymbol
+A|=0\)</span>称为<span class="math inline">\(\boldsymbol
+A\)</span>的<strong>特征方程</strong>，根称为<span
+class="math inline">\(\boldsymbol
+A\)</span>的<strong>特征根</strong>，<span
+class="math inline">\(\boldsymbol A\)</span>的特征值一定是特征根；</li>
+<li>将特征值<span
+class="math inline">\(\lambda_i\)</span>代入特征方程，其解集就是<span
+class="math inline">\(\boldsymbol A\)</span>属于<span
+class="math inline">\(\lambda_i\)</span>的特征子空间。</li>
+</ol>
+<p>特征多项式的讨论：</p>
+<p><span class="math inline">\(|\lambda\boldsymbol I-\boldsymbol
+A|=\begin{vmatrix}\lambda-a_{11}&amp;-a_{12}&amp;\dots&amp;-a_{1n}\\-a_{21}&amp;\lambda-a_{22}&amp;\dots&amp;-a_{a_2n}\\\vdots&amp;\vdots&amp;&amp;\vdots\\-a_{n1}&amp;-a_{n2}&amp;\dots&amp;\lambda-a_{nn}
+\end{vmatrix}=0\)</span>。</p>
+<ol type="1">
+<li><span class="math inline">\(|\lambda\boldsymbol I-\boldsymbol
+A|\)</span>是以<span
+class="math inline">\(\lambda\)</span>为不定元的<span
+class="math inline">\(n\)</span>次多项式；</li>
+<li><span class="math inline">\(\lambda^n\)</span>系数为1，<span
+class="math inline">\(\lambda^{n-1}\)</span>系数为<span
+class="math inline">\(-\sum_{i=1}^na_{ii}\)</span>，常数项为<span
+class="math inline">\((-1)^n|\boldsymbol A|\)</span>；</li>
+<li><span class="math inline">\(\lambda^{n-k}\)</span>系数为<span
+class="math inline">\((-1)^k\)</span>乘以<span
+class="math inline">\(\boldsymbol A\)</span>的所有<span
+class="math inline">\(k\)</span>阶主子式的和；</li>
+<li><span class="math inline">\(|\lambda\boldsymbol I-\boldsymbol
+A|\)</span>有<span
+class="math inline">\(n\)</span>个复根，它们的和为<span
+class="math inline">\(\sum_{i=1}^na_{ii}\)</span>，积为<span
+class="math inline">\(|\boldsymbol A|\)</span>。</li>
+<li>在复数域上，矩阵一定有<span
+class="math inline">\(n\)</span>个特征值（含重数），在实数域上，矩阵未必有<span
+class="math inline">\(n\)</span>个特征值。</li>
+<li><span class="math inline">\(|\lambda I-\boldsymbol P^{-1}\boldsymbol
+A\boldsymbol P|=|\boldsymbol P^{-1}||\lambda\boldsymbol I-\boldsymbol
+A||\boldsymbol P|=|\lambda\boldsymbol I-\boldsymbol
+A|\)</span>，相似矩阵具有相同特征多项式。</li>
+</ol>
+<p><strong>相似不变量总结</strong>：</p>
+<ol type="1">
+<li>相似矩阵具有相同的秩；</li>
+<li>相似矩阵具有相同的行列式值；</li>
+<li>相似矩阵具有相同的特征多项式和特征值；</li>
+<li>称方阵<span class="math inline">\(\boldsymbol
+A\)</span>主对角线上元素之和为<strong>迹</strong>，记为<span
+class="math inline">\(\mathrm{tr}\boldsymbol
+A\)</span>，相似矩阵具有相同的迹。</li>
+</ol>
+<h4 id="对角化">对角化</h4>
+<p>特征子空间的讨论：</p>
+<ol type="1">
+<li><span class="math inline">\(\lambda\)</span>的特征子空间就是<span
+class="math inline">\((\lambda\boldsymbol I-\boldsymbol A)\boldsymbol
+x=\boldsymbol 0\)</span>的解，也就是<span
+class="math inline">\(\lambda\boldsymbol I-\boldsymbol
+A\)</span>的核；</li>
+<li>由于<span class="math inline">\(|\lambda\boldsymbol I-\boldsymbol
+A|=0\)</span>，特征子空间的维数大于等于1，称特征子空间的维数为<span
+class="math inline">\(\lambda\)</span>的<strong>几何重数</strong>；</li>
+<li>称<span class="math inline">\(\lambda\)</span>作为<span
+class="math inline">\(|\lambda\boldsymbol I-\boldsymbol
+A|=0\)</span>的根的重数为<span
+class="math inline">\(\lambda\)</span>的<strong>代数重数</strong>，<span
+class="math inline">\(1\le\)</span>几何重数<span
+class="math inline">\(\le\)</span>代数重数；</li>
+<li>可以发现特征子空间的直和未必是整个线性空间。</li>
+</ol>
+<p>当<span class="math inline">\(\mathcal
+A\in\mathrm{Hom}(V,V)\)</span>的特征子空间的直和是<span
+class="math inline">\(V\)</span>，<span
+class="math inline">\(V\)</span>可分解为<span
+class="math inline">\(n\)</span>个一维不变子空间，线性变换可分解为<span
+class="math inline">\(n\)</span>个数乘变换。在这<span
+class="math inline">\(n\)</span>个一维子空间的基下，<span
+class="math inline">\(\mathcal
+A\)</span>的矩阵是对角矩阵，此时称线性变换<strong>可对角化</strong>。</p>
+<p><span class="math inline">\(n\)</span>维线性空间<span
+class="math inline">\(V\)</span>上的线性变换<span
+class="math inline">\(\mathcal
+A\)</span>可对角化的几个<strong>充要条件</strong>：</p>
+<ol type="1">
+<li><span class="math inline">\(\mathcal
+A\)</span>的所有特征子空间的直和为<span
+class="math inline">\(V\)</span>。</li>
+<li><span class="math inline">\(\mathcal
+A\)</span>的所有特征子空间维数和为<span
+class="math inline">\(n\)</span>。</li>
+<li><span class="math inline">\(\mathcal A\)</span>有<span
+class="math inline">\(n\)</span>个线性无关的特征向量（以这些特征向量为基，<span
+class="math inline">\(\mathcal A\)</span>的矩阵为对角矩阵）。</li>
+<li><span class="math inline">\(\mathcal
+A\)</span>的每个特征值的几何重数等于代数重数。</li>
+</ol>
+<p>常用充分条件：<span class="math inline">\(\mathcal A\)</span>有<span
+class="math inline">\(n\)</span>个不同特征值，则<span
+class="math inline">\(\mathcal A\)</span>可对角化。</p>
+<p>特征值和特征子空间的进一步讨论：</p>
+<ol type="1">
+<li>线性变换的矩阵可以按特征值分解为分块对角矩阵，每个分块的维数等于特征值的代数重数。这意味着每个特征值对应的不变子空间的维数为代数重数；</li>
+<li>特征值的数乘变换仅仅是一维变换，代表的是一维不变子空间，实际上，可以有由多维变换维持的多维不变子空间；</li>
+<li>每个分块可以分解出的对角分块数等于几何重数，其他分块都是多维。也就是说，一个特征值对应的不变子空间可被分解为一维不变子空间的维数就是几何重数，其余维数由多维变换维持不变；</li>
+<li>特征子空间其实是特征值对应的不变子空间的线性子空间；</li>
+<li>一个特征值对应的完整不变子空间也称为广义特征子空间，其维数等于代数重数。</li>
+</ol>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/categories/%E7%BA%BF%E6%80%A7%E4%BB%A3%E6%95%B0/" class="category-chain-item">线性代数</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+</div>
+
+
+              
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/2026/02/04/%E7%BA%BF%E6%80%A7%E4%BB%A3%E6%95%B0/4_%E5%A4%9A%E9%A1%B9%E5%BC%8F/" title="4_多项式">
+                        <span class="hidden-mobile">4_多项式</span>
+                        <span class="visible-mobile">下一篇</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header"><i class="iconfont icon-list"></i>&nbsp;目录</p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+  
+  
+
+
+
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <p>长风破浪会有时，直挂云帆济沧海</p> 
+    </div>
+  
+  
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.0/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+
+  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
+  <script>
+    (function (window, document) {
+      var typing = Fluid.plugins.typing;
+      var subtitle = document.getElementById('subtitle');
+      if (!subtitle || !typing) {
+        return;
+      }
+      var text = subtitle.getAttribute('data-typed-text');
+      
+        typing(text);
+      
+    })(window, document);
+  </script>
+
+
+
+
+  
+    <script  src="/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.18.2/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    window.tocbot.init(Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc));
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/4.3.1/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  
+      <script>
+        if (!window.MathJax) {
+          window.MathJax = {
+            tex    : {
+              inlineMath: { '[+]': [['$', '$']] }
+            },
+            loader : {
+              load: ['ui/lazy']
+            },
+            options: {
+              renderActions: {
+                insertedScript: [200, () => {
+                  document.querySelectorAll('mjx-container').forEach(node => {
+                    let target = node.parentNode;
+                    if (target.nodeName.toLowerCase() === 'li') {
+                      target.parentNode.classList.add('has-jax');
+                    }
+                  });
+                }, '', false]
+              }
+            }
+          };
+        } else {
+          MathJax.startup.document.state(0);
+          MathJax.texReset();
+          MathJax.typeset();
+          MathJax.typesetPromise();
+        }
+
+        Fluid.events.registerRefreshCallback(function() {
+          if ('MathJax' in window && MathJax.startup.document && typeof MathJax.startup.document.state === 'function') {
+            MathJax.startup.document.state(0);
+            MathJax.texReset();
+            MathJax.typeset();
+            MathJax.typesetPromise();
+          }
+        });
+      </script>
+    
+
+  <script  src="https://lib.baomitu.com/mathjax/3.2.2/es5/tex-mml-chtml.js" ></script>
+
+  <script  src="/js/local-search.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">博客在允许 JavaScript 运行的环境下浏览效果更佳</div>
+  </noscript>
+</body>
+</html>
