@@ -3,14 +3,14 @@ import type { GetStaticPaths } from 'astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import CategoryArt from '@/components/CategoryArt.astro';
 import NoteList from '@/components/NoteList.astro';
-import { publishedNotes } from '@/lib/notes';
-import { categories, categoryKeys } from '@/site.config';
+import { categoriesWithNotes, publishedNotes } from '@/lib/notes';
+import { categories } from '@/site.config';
 
 export const getStaticPaths = (async () => {
-  const notes = await publishedNotes();
-  return categoryKeys.map((category) => ({
+  const activeCategories = categoriesWithNotes(await publishedNotes());
+  return activeCategories.map(({ category, notes }) => ({
     params: { category },
-    props: { category, notes: notes.filter((note) => note.data.category === category) },
+    props: { category, notes },
   }));
 }) satisfies GetStaticPaths;
 

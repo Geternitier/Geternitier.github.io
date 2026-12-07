@@ -30,9 +30,8 @@ export type Category = keyof typeof categories;
 export const categoryKeys = Object.keys(categories) as Category[];
 
 export const site = {
-  name: 'geternitier',
-  tagline: 'Into the Unknown · 格物与致知',
-  description: '关于数学、机器学习、政治、经济与历史的个人学习笔记。',
+  name: '四维法线的博客',
+  description: '个人学习笔记与专题整理。',
   navigation: [
     { label: '首页', href: '/' },
     { label: '分类', href: '/categories/' },

@@ -1,4 +1,4 @@
-# geternitier
+# 四维法线的博客
 
 关于数学、机器学习、政治、经济与历史的中文知识博客。采用 Astro 5、Tailwind CSS、Markdown / MDX、KaTeX 与 Shiki。
 
@@ -18,7 +18,7 @@ npm run preview
 
 ## 目录
 
-- `src/site.config.ts` 集中设置站点名、标语、导航、学科及 GitHub 链接。
+- `src/site.config.ts` 集中设置站点名、描述、导航、学科及 GitHub 链接。
 - `src/content/notes/` 保存源笔记，内容规则位于 `src/content.config.ts`。
 - `src/pages/` 包含首页、分类、阅读页、RSS、搜索索引及 404。
 - `src/components/`、`src/layouts/` 和 `src/styles/` 提供页面组件、布局与样式。
@@ -35,7 +35,6 @@ description: 用一句话概括读者会读到什么。
 date: 2026-12-07
 category: math
 tags: [线性代数, 阅读笔记]
-featured: false
 draft: false
 ---
 
@@ -48,7 +47,7 @@ $$
 $$
 ~~~
 
-`category` 可填写 `math`、`ml`、`politics`、`economics` 或 `history`。`updated` 可填写最后更新日期。`featured: true` 将笔记纳入首页精选，最新的精选笔记用于公告与阅读入口。`draft: true` 会将文章排除在公开页面、RSS 和索引之外。
+`category` 可填写 `math`、`ml`、`politics`、`economics` 或 `history`。没有已发布笔记的分类会自动隐藏，新增对应 `category` 的 Markdown 笔记并发布后自动显示。`updated` 可填写最后更新日期。`draft: true` 会将文章排除在公开页面、RSS 和索引之外。
 
 图片可以存放在 `public/images/`，在正文使用 `![图注](/images/example.png)` 引用。使用边注时可改用 `.mdx`，导入 `@/components/Sidenote.astro` 后插入 `<Sidenote id="example" title="说明">边注文案</Sidenote>`。请为每条边注使用唯一的 `id`。
 

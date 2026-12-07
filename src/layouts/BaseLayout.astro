@@ -14,7 +14,7 @@ interface Props {
 }
 
 const { title, description = site.description, home = false, noindex = false } = Astro.props;
-const pageTitle = title ? title + ' · ' + site.name : site.name + ' · ' + site.tagline;
+const pageTitle = title ? title + ' · ' + site.name : site.name;
 const canonical = Astro.site && new URL(Astro.url.pathname, Astro.site);
 ---
 <!doctype html>
@@ -32,7 +32,6 @@ const canonical = Astro.site && new URL(Astro.url.pathname, Astro.site);
   </head>
   <body class:list={['site-body', { 'is-home': home }]}>
     <a class="skip-link" href="#main-content">跳转至正文</a>
-    <slot name="announcement" />
     <Header />
     <main id="main-content">
       <slot />

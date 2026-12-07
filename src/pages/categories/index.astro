@@ -2,12 +2,12 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Icon from '@/components/Icon.astro';
 import CategoryArt from '@/components/CategoryArt.astro';
-import { noteUrl, publishedNotes } from '@/lib/notes';
-import { categories, categoryKeys } from '@/site.config';
+import { categoriesWithNotes, noteUrl, publishedNotes } from '@/lib/notes';
+import { categories } from '@/site.config';
 
-const notes = await publishedNotes();
+const activeCategories = categoriesWithNotes(await publishedNotes());
 ---
-<BaseLayout title="分类专栏" description="按数学、机器学习、政治、经济与历史浏览学习笔记。">
+<BaseLayout title="分类专栏" description="按学科浏览已发布的学习笔记。">
   <section class="page-lead">
     <div class="shell">
       <h1>分类专栏</h1>
@@ -15,9 +15,8 @@ const notes = await publishedNotes();
     </div>
   </section>
   <div class="shell category-grid">
-    {categoryKeys.map((category) => {
+    {activeCategories.map(({ category, notes }) => {
       const { name, english, description, color, background } = categories[category];
-      const matches = notes.filter((note) => note.data.category === category);
       return (
         <article class="category-card" style={{ '--accent': color, '--tint': background }}>
           <a class="category-cover" href={'/categories/' + category + '/'} aria-label={'浏览' + name + '专栏'}>
@@ -27,12 +26,11 @@ const notes = await publishedNotes();
             <span class="category-english" lang="en">{english}</span>
             <div class="category-title flex justify-between items-center gap-3">
               <h2><a href={'/categories/' + category + '/'}>{name}</a></h2>
-              <span>{matches.length} 篇笔记</span>
+              <span>{notes.length} 篇笔记</span>
             </div>
             <p>{description}</p>
             <ul class="category-recent">
-              {matches.slice(0, 2).map((note) => <li><a href={noteUrl(note)}><Icon name="diagonal" size={14} />{note.data.title}</a></li>)}
-              {matches.length === 0 && <li>暂无笔记</li>}
+              {notes.slice(0, 2).map((note) => <li><a href={noteUrl(note)}><Icon name="diagonal" size={14} />{note.data.title}</a></li>)}
             </ul>
           </div>
         </article>

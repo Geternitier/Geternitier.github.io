@@ -1,5 +1,5 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
-import type { Category } from '@/site.config';
+import { categoryKeys, type Category } from '@/site.config';
 
 export type Note = CollectionEntry<'notes'>;
 
@@ -10,6 +10,12 @@ export async function publishedNotes(category?: Category) {
   return notes.sort((a, b) =>
     b.data.date.getTime() - a.data.date.getTime() || a.id.localeCompare(b.id),
   );
+}
+
+export function categoriesWithNotes(notes: Note[]) {
+  return categoryKeys
+    .map((category) => ({ category, notes: notes.filter((note) => note.data.category === category) }))
+    .filter(({ notes }) => notes.length > 0);
 }
 
 export function noteUrl(note: Note) {
