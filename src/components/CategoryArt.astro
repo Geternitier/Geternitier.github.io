@@ -1,0 +1,31 @@
+---
+import { categories, type Category } from '@/site.config';
+const { category } = Astro.props as { category: Category };
+---
+<svg class="category-art" viewBox="0 0 260 115" fill="none" stroke={categories[category].color} stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  {category === 'math' && <g>
+    <path opacity=".29" d="M40 29h180M40 57h180M40 85h180M70 17v80M110 17v80M150 17v80M190 17v80" stroke-dasharray="2 4" />
+    <path opacity=".8" d="M44 25c38 0 38 61 86 61s48-61 86-61M44 90c38 0 38-61 86-61s48 61 86 61" />
+    <circle cx="130" cy="29" r="3" fill="currentColor" stroke="none" />
+  </g>}
+  {category === 'ml' && <g>
+    <path opacity=".43" d="m57 37 51-12 49 32 45-25M57 37l51 53 49-33 45 30M57 78l51-53m-51 53 51 12m0-65v65m49-33h56" />
+    <path opacity=".85" d="m57 37 51 53 49-33 45-25" />
+    <circle cx="57" cy="37" r="5" fill="white"/><circle cx="57" cy="78" r="5" fill="white"/><circle cx="108" cy="25" r="5" fill="white"/><circle cx="108" cy="90" r="5" fill="white"/><circle cx="157" cy="57" r="6" fill="white"/><circle cx="202" cy="32" r="5" fill="white"/><circle cx="202" cy="87" r="5" fill="white"/>
+  </g>}
+  {category === 'politics' && <g>
+    <path opacity=".4" d="M130 17v83M59 91h142M74 80h112M70 44h120" stroke-dasharray="2 5"/>
+    <path opacity=".76" d="m76 42 54-20 54 20zm4 39h100v8H80zm10-8V50m27 23V50m26 23V50m27 23V50"/>
+    <circle cx="130" cy="22" r="3" fill="white"/>
+  </g>}
+  {category === 'economics' && <g>
+    <path opacity=".4" d="M54 23v69h160m-84 0V57H54" stroke-dasharray="3 5"/>
+    <path opacity=".8" d="M65 26c37 6 86 47 137 57M65 87c48-16 93-47 137-60"/>
+    <circle cx="130" cy="57" r="5" fill="white"/>
+  </g>}
+  {category === 'history' && <g>
+    <path opacity=".28" d="M45 33h171M45 57h171M45 82h171" stroke-dasharray="2 5"/>
+    <path opacity=".78" d="m59 39 71-20 71 20-71 20zm0 17 71 20 71-20M59 73l71 20 71-20"/>
+    <circle cx="130" cy="59" r="4" fill="white"/>
+  </g>}
+</svg>

@@ -1,0 +1,23 @@
+---
+import CategoryBadge from './CategoryBadge.astro';
+import Icon from './Icon.astro';
+import { formatDate, noteUrl, readingStats, type Note } from '@/lib/notes';
+
+const { note, filterKeys = [] } = Astro.props as { note: Note; filterKeys?: string[] };
+const { title, description, date, category } = note.data;
+const timestamp = formatDate(date);
+---
+<li class="note-item" data-filter-item data-keys={JSON.stringify(filterKeys)}>
+  <a class="note-row" href={noteUrl(note)}>
+    <time class="note-date" datetime={timestamp}>{timestamp}</time>
+    <div class="note-text">
+      <h3>{title}</h3>
+      <p>{description}</p>
+    </div>
+    <div class="note-meta">
+      <CategoryBadge category={category} />
+      <span>{readingStats(note).minutes} 分钟</span>
+    </div>
+    <span class="note-arrow"><Icon name="arrow" size={17} /></span>
+  </a>
+</li>

@@ -1,0 +1,75 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { render } from 'astro:content';
+import 'katex/dist/katex.min.css';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import CategoryBadge from '@/components/CategoryBadge.astro';
+import TableOfContents from '@/components/TableOfContents.astro';
+import ArticleNavigation from '@/components/ArticleNavigation.astro';
+import Icon from '@/components/Icon.astro';
+import { formatDate, publishedNotes, readingStats } from '@/lib/notes';
+import { categories } from '@/site.config';
+
+export const getStaticPaths = (async () => {
+  const notes = await publishedNotes();
+  return notes.map((note, index) => ({
+    params: { slug: note.id },
+    props: {
+      note,
+      previous: notes[index + 1],
+      next: notes[index - 1],
+      related: notes.filter((other) => other.id !== note.id && other.data.category === note.data.category).slice(0, 3),
+    },
+  }));
+}) satisfies GetStaticPaths;
+
+const { note, previous, next, related } = Astro.props;
+const { Content, headings } = await render(note);
+const { title, description, date, updated, category, tags } = note.data;
+const stat = readingStats(note);
+const timestamp = formatDate(date);
+const revised = updated && formatDate(updated);
+const categoryLink = '/categories/' + category + '/';
+const toc = headings.filter(({ depth }) => depth === 2 || depth === 3);
+---
+<BaseLayout title={title} description={description}>
+  <article class="reading shell" data-reading>
+    <TableOfContents headings={toc} />
+    <div class="reading-main">
+      <header class="article-header">
+        <nav class="breadcrumbs" aria-label="面包屑">
+          <a href="/">首页</a><span aria-hidden="true">/</span>
+          <a href="/categories/">分类</a><span aria-hidden="true">/</span>
+          <a href={categoryLink}>{categories[category].name}</a>
+        </nav>
+        <h1>{title}</h1>
+        <p class="article-description">{description}</p>
+        <div class="article-meta">
+          <a href={categoryLink}><CategoryBadge category={category} /></a>
+          <time datetime={timestamp}>{timestamp}</time>
+          <span>{stat.minutes} 分钟阅读</span>
+          {revised && revised !== timestamp && <span>更新于 <time datetime={revised}>{revised}</time></span>}
+        </div>
+        {tags.length > 0 && <ul class="article-tags" aria-label="标签">{tags.map((tag) => <li>{tag}</li>)}</ul>}
+      </header>
+      <div class="prose" data-prose><Content /></div>
+      <ArticleNavigation previous={previous} next={next} related={related} />
+    </div>
+    <aside class="reading-aside" aria-label="文章速览">
+      <div class="glance">
+        <h2>文章速览</h2>
+        <dl>
+          <div><dt>学科</dt><dd><a href={categoryLink}>{categories[category].name}</a></dd></div>
+          <div><dt>字数</dt><dd>{stat.count.toLocaleString('zh-CN')}</dd></div>
+          <div><dt>阅读时长</dt><dd>{stat.minutes} 分钟</dd></div>
+          {tags.length > 0 && <div class="glance-tags"><dt>标签</dt><dd>{tags.join(' · ')}</dd></div>}
+        </dl>
+        <a class="back-top" href="#top"><Icon name="up" size={15} /> 返回顶部</a>
+      </div>
+      <div class="aside-notes" data-aside-notes hidden><h2>边注</h2></div>
+    </aside>
+  </article>
+</BaseLayout>
+<script>
+  import '@/lib/reading';
+</script>

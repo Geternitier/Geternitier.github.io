@@ -1,0 +1,15 @@
+---
+interface Props {
+  id: string;
+  title?: string;
+}
+const { id, title = '边注' } = Astro.props;
+---
+<div class="sidenote-origin" data-sidenote-origin>
+  <a class="sidenote-jump" id={id + '-ref'} href={'#' + id} hidden>阅读边注 · {title}</a>
+  <details id={id} class="sidenote" data-sidenote>
+    <summary>{title}</summary>
+    <div class="sidenote-body"><slot /></div>
+    <a class="sidenote-return" href={'#' + id + '-ref'} hidden>返回正文</a>
+  </details>
+</div>

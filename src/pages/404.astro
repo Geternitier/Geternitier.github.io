@@ -1,0 +1,19 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import HeroArt from '@/components/HeroArt.astro';
+import Icon from '@/components/Icon.astro';
+---
+<BaseLayout title="页面未找到" noindex>
+  <section class="missing-page">
+    <HeroArt />
+    <div class="shell">
+      <p class="missing-code" aria-hidden="true">404</p>
+      <h1>页面未找到</h1>
+      <p>可以返回首页，也可以搜索想读的笔记。</p>
+      <div class="flex flex-wrap justify-center gap-3">
+        <a href="/" class="primary-action">返回首页 <Icon name="arrow" size={16} /></a>
+        <button type="button" data-open-search class="secondary-action"><Icon name="search" size={17} /> 搜索笔记</button>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

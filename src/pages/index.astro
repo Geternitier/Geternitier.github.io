@@ -1,0 +1,48 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import BrandMark from '@/components/BrandMark.astro';
+import HeroArt from '@/components/HeroArt.astro';
+import Icon from '@/components/Icon.astro';
+import NoteList from '@/components/NoteList.astro';
+import { noteUrl, publishedNotes } from '@/lib/notes';
+import { categories, categoryKeys, site } from '@/site.config';
+
+const notes = await publishedNotes();
+const featured = notes.find((note) => note.data.featured) ?? notes[0];
+const filters = categoryKeys.map((key) => ({ key, label: categories[key].name }));
+---
+<BaseLayout home>
+  {featured && (
+    <div slot="announcement" class="announcement shell">
+      <a class="announcement-pill" href={noteUrl(featured)}>
+        <span class="announcement-dot"></span>
+        <span class="announcement-title">精选笔记 · {featured.data.title}</span>
+        <Icon name="arrow" size={15} />
+      </a>
+    </div>
+  )}
+  <section class="hero" aria-labelledby="hero-title">
+    <HeroArt />
+    <div class="shell hero-inner">
+      <h1 id="hero-title" class="hero-title"><BrandMark size={66} /><span>{site.name}</span></h1>
+      <p class="hero-tagline">{site.tagline}</p>
+      <p class="hero-description">{site.description}</p>
+      <div class="entry-grid">
+        <a class="entry-card" href="/categories/">
+          <span class="entry-icon"><Icon name="grid" size={22} /></span>
+          <span class="entry-copy"><strong>浏览分类专栏</strong><span>沿着五门学科的脉络，系统查阅笔记。</span></span>
+          <span class="circle-arrow"><Icon name="arrow" size={16} /></span>
+        </a>
+        <a class="entry-card" href={featured ? noteUrl(featured) : '#recent-notes'}>
+          <span class="entry-icon"><Icon name="book" size={22} /></span>
+          <span class="entry-copy"><strong>开始阅读笔记</strong><span>从精选笔记出发，读懂一个具体问题。</span></span>
+          <span class="circle-arrow"><Icon name="arrow" size={16} /></span>
+        </a>
+      </div>
+    </div>
+  </section>
+  <section id="recent-notes" class="shell recent" aria-labelledby="recent-title">
+    <h2 id="recent-title" class="section-title">近期笔记</h2>
+    <NoteList label="按学科筛选近期笔记" filters={filters} filterBy="category" items={notes} empty="这个学科暂时没有笔记。" />
+  </section>
+</BaseLayout>

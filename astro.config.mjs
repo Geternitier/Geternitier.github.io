@@ -1,0 +1,25 @@
+import { defineConfig } from 'astro/config';
+import mdx from '@astrojs/mdx';
+import sitemap from '@astrojs/sitemap';
+import tailwindcss from '@tailwindcss/vite';
+import remarkMath from 'remark-math';
+import rehypeKatex from 'rehype-katex';
+
+export default defineConfig({
+  output: 'static',
+  site: 'https://geternitier.github.io',
+  trailingSlash: 'always',
+  integrations: [mdx(), sitemap()],
+  markdown: {
+    remarkPlugins: [remarkMath],
+    remarkRehype: {
+      footnoteLabel: '脚注',
+      footnoteBackLabel: '返回正文',
+      footnoteLabelProperties: { className: [] },
+    },
+    rehypePlugins: [rehypeKatex],
+    shikiConfig: { theme: 'github-light' },
+    smartypants: false,
+  },
+  vite: { plugins: [tailwindcss()] },
+});

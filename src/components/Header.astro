@@ -1,0 +1,26 @@
+---
+import BrandMark from './BrandMark.astro';
+import Icon from './Icon.astro';
+import { site } from '@/site.config';
+
+const path = Astro.url.pathname;
+---
+<header class="site-header" id="top">
+  <div class="shell flex items-center justify-between site-header-inner">
+    <a href="/" class="brand flex items-center gap-2">
+      <BrandMark />
+      <span>{site.name}</span>
+    </a>
+    <nav class="site-nav flex items-center" aria-label="主导航">
+      {site.navigation.map(({ label, href }) => (
+        <a href={href} aria-current={(href === '/' ? path === href : path.startsWith(href)) ? 'page' : undefined}>{label}</a>
+      ))}
+      <button type="button" class="search-trigger flex items-center gap-2" data-open-search aria-label="搜索笔记" aria-haspopup="dialog" aria-keyshortcuts="Meta+K Control+K">
+        <Icon name="search" size={15} /><span>搜索</span><kbd data-shortcut>⌘K</kbd>
+      </button>
+      <a href={site.github} class="nav-github" aria-label="GitHub">
+        <Icon name="github" size={19} /><span>GitHub</span><Icon name="diagonal" size={12} />
+      </a>
+    </nav>
+  </div>
+</header>

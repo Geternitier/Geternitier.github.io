@@ -1,0 +1,52 @@
+---
+import NoteCard from './NoteCard.astro';
+import type { Note } from '@/lib/notes';
+
+interface Props {
+  label: string;
+  items: Note[];
+  filters: { key: string; label: string }[];
+  filterBy: 'category' | 'tags';
+  empty?: string;
+}
+const { label, items, filters, filterBy, empty = '暂无笔记。' } = Astro.props;
+---
+<note-list class="note-list">
+  {items.length > 0 && filters.length > 0 && (
+    <div class="filter-pills" role="group" aria-label={label}>
+      <button type="button" data-filter-all aria-pressed="true">全部</button>
+      {filters.map(({ key, label }) => <button type="button" data-filter={key} aria-pressed="false">{label}</button>)}
+    </div>
+  )}
+  <p class="sr-only" role="status" data-filter-status></p>
+  <ul class="note-rows">
+    {items.map((note) => <NoteCard note={note} filterKeys={filterBy === 'category' ? [note.data.category] : note.data.tags} />)}
+  </ul>
+  <p class="empty-state" data-filter-empty hidden={items.length > 0}>{empty}</p>
+</note-list>
+<script>
+  class NoteList extends HTMLElement {
+    connectedCallback() {
+      const filters = this.querySelectorAll<HTMLButtonElement>('[data-filter], [data-filter-all]');
+      const items = [...this.querySelectorAll<HTMLElement>('[data-filter-item]')].map((element) => ({
+        element,
+        keys: JSON.parse(element.dataset.keys ?? '[]') as string[],
+      }));
+      const emptyState = this.querySelector<HTMLElement>('[data-filter-empty]');
+      const status = this.querySelector<HTMLElement>('[data-filter-status]');
+
+      filters.forEach((filter) => filter.addEventListener('click', () => {
+        filters.forEach((button) => button.setAttribute('aria-pressed', String(button === filter)));
+        let count = 0;
+        for (const { element, keys } of items) {
+          const show = filter.dataset.filter === undefined || keys.includes(filter.dataset.filter);
+          element.hidden = !show;
+          if (show) count++;
+        }
+        if (emptyState) emptyState.hidden = count > 0;
+        if (status) status.textContent = '共 ' + count + ' 篇笔记';
+      }));
+    }
+  }
+  customElements.define('note-list', NoteList);
+</script>

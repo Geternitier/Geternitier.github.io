@@ -1,0 +1,25 @@
+---
+import Icon from './Icon.astro';
+import { noteUrl, type Note } from '@/lib/notes';
+
+interface Props {
+  previous?: Note;
+  next?: Note;
+  related: Note[];
+}
+const { previous, next, related } = Astro.props;
+---
+{(previous || next) && (
+  <nav class="article-pagination" aria-label="相邻笔记">
+    {previous && <a href={noteUrl(previous)}><span>← 上一篇</span><strong>{previous.data.title}</strong></a>}
+    {next && <a class="article-next" href={noteUrl(next)}><span>下一篇 →</span><strong>{next.data.title}</strong></a>}
+  </nav>
+)}
+{related.length > 0 && (
+  <section class="article-related" aria-labelledby="related-heading">
+    <h2 id="related-heading">同学科笔记</h2>
+    <ul>
+      {related.map((note) => <li><a href={noteUrl(note)}><span>{note.data.title}</span><Icon name="arrow" size={16} /></a></li>)}
+    </ul>
+  </section>
+)}

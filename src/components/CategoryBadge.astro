@@ -1,0 +1,6 @@
+---
+import { categories, type Category } from '@/site.config';
+const { category } = Astro.props as { category: Category };
+const { name, color, background } = categories[category];
+---
+<span class="category-badge" style={{ color, background }}>{name}</span>

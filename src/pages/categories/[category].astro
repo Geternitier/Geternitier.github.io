@@ -1,0 +1,41 @@
+---
+import type { GetStaticPaths } from 'astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import CategoryArt from '@/components/CategoryArt.astro';
+import NoteList from '@/components/NoteList.astro';
+import { publishedNotes } from '@/lib/notes';
+import { categories, categoryKeys } from '@/site.config';
+
+export const getStaticPaths = (async () => {
+  const notes = await publishedNotes();
+  return categoryKeys.map((category) => ({
+    params: { category },
+    props: { category, notes: notes.filter((note) => note.data.category === category) },
+  }));
+}) satisfies GetStaticPaths;
+
+const { category, notes } = Astro.props;
+const { name, english, description, background, color } = categories[category];
+const filters = [...new Set(notes.flatMap((note) => note.data.tags))]
+  .sort((a, b) => a.localeCompare(b, 'zh-CN'))
+  .map((tag) => ({ key: tag, label: tag }));
+---
+<BaseLayout title={name} description={description}>
+  <section class="page-lead">
+    <div class="shell discipline-lead" style={{ '--accent': color, '--tint': background }}>
+      <div>
+        <nav class="breadcrumbs" aria-label="面包屑"><a href="/">首页</a><span aria-hidden="true">/</span><a href="/categories/">分类</a></nav>
+        <p class="category-english" lang="en">{english}</p>
+        <h1>{name}</h1>
+        <p>{description}</p>
+      </div>
+      <div class="discipline-art"><CategoryArt category={category} /></div>
+    </div>
+  </section>
+  <section class="shell discipline-notes">
+    <div class="flex items-baseline gap-3">
+      <h2 class="section-title">专栏笔记</h2><span class="small-meta">{notes.length} 篇</span>
+    </div>
+    <NoteList label="按标签筛选笔记" items={notes} filterBy="tags" filters={filters} empty="这个专栏暂时没有符合条件的笔记。" />
+  </section>
+</BaseLayout>

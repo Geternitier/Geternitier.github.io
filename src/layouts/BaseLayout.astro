@@ -1,0 +1,43 @@
+---
+import Header from '@/components/Header.astro';
+import Footer from '@/components/Footer.astro';
+import SearchModal from '@/components/SearchModal.astro';
+import { site } from '@/site.config';
+import '@fontsource-variable/inter';
+import '@/styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+  home?: boolean;
+  noindex?: boolean;
+}
+
+const { title, description = site.description, home = false, noindex = false } = Astro.props;
+const pageTitle = title ? title + ' · ' + site.name : site.name + ' · ' + site.tagline;
+const canonical = Astro.site && new URL(Astro.url.pathname, Astro.site);
+---
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content={home ? '#F6F9FF' : '#FFFFFF'} />
+    {noindex && <meta name="robots" content="noindex" />}
+    {!noindex && canonical && <link rel="canonical" href={canonical} />}
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="alternate" type="application/rss+xml" title={site.name} href="/rss.xml" />
+    <title>{pageTitle}</title>
+  </head>
+  <body class:list={['site-body', { 'is-home': home }]}>
+    <a class="skip-link" href="#main-content">跳转至正文</a>
+    <slot name="announcement" />
+    <Header />
+    <main id="main-content">
+      <slot />
+    </main>
+    <Footer />
+    <SearchModal />
+  </body>
+</html>
