@@ -4,12 +4,11 @@ import type { Note } from '@/lib/notes';
 
 interface Props {
   label: string;
-  items: Note[];
+  items: { note: Note; topic: string; filterKeys: string[] }[];
   filters: { key: string; label: string }[];
-  filterBy: 'category' | 'tags';
   empty?: string;
 }
-const { label, items, filters, filterBy, empty = '暂无笔记。' } = Astro.props;
+const { label, items, filters, empty = '暂无笔记。' } = Astro.props;
 ---
 <note-list class="note-list">
   {items.length > 0 && filters.length > 0 && (
@@ -20,7 +19,7 @@ const { label, items, filters, filterBy, empty = '暂无笔记。' } = Astro.pro
   )}
   <p class="sr-only" role="status" data-filter-status></p>
   <ul class="note-rows">
-    {items.map((note) => <NoteCard note={note} filterKeys={filterBy === 'category' ? [note.data.category] : note.data.tags} />)}
+    {items.map((item) => <NoteCard {...item} />)}
   </ul>
   <p class="empty-state" data-filter-empty hidden={items.length > 0}>{empty}</p>
 </note-list>

@@ -3,6 +3,7 @@ export interface SearchEntry {
   description: string;
   url: string;
   category: string;
+  topic: string;
   tags: string[];
   body: string;
 }

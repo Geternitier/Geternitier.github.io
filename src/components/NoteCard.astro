@@ -3,7 +3,7 @@ import CategoryBadge from './CategoryBadge.astro';
 import Icon from './Icon.astro';
 import { formatDate, noteUrl, readingStats, type Note } from '@/lib/notes';
 
-const { note, filterKeys = [] } = Astro.props as { note: Note; filterKeys?: string[] };
+const { note, topic, filterKeys } = Astro.props as { note: Note; topic: string; filterKeys: string[] };
 const { title, description, date, category } = note.data;
 const timestamp = formatDate(date);
 ---
@@ -15,7 +15,7 @@ const timestamp = formatDate(date);
       <p>{description}</p>
     </div>
     <div class="note-meta">
-      <CategoryBadge category={category} />
+      <CategoryBadge category={category} topic={topic} />
       <span>{readingStats(note).minutes} 分钟</span>
     </div>
     <span class="note-arrow"><Icon name="arrow" size={17} /></span>

@@ -18,7 +18,7 @@ npm run preview
 
 ## 目录
 
-- `src/site.config.ts` 集中设置站点名、描述、导航、学科及 GitHub 链接。
+- `src/site.config.ts` 集中设置站点名、描述、导航、学科、专题及 GitHub 链接。
 - `src/content/notes/` 保存源笔记，内容规则位于 `src/content.config.ts`。
 - `src/pages/` 包含首页、分类、阅读页、RSS、搜索索引及 404。
 - `src/components/`、`src/layouts/` 和 `src/styles/` 提供页面组件、布局与样式。
@@ -26,15 +26,16 @@ npm run preview
 
 ## 新增笔记
 
-在 `src/content/notes/` 新建 `my-note.md`。建议文件名用小写英文和连字符，对应 `/notes/my-note/`。
+在 `src/content/notes/<学科>/<专题目录>/` 下新建 Markdown 或 MDX 文件。例如，把下列笔记保存为 `src/content/notes/math/real-analysis/01-measure.md`，构建后会出现「数学 › 实分析」以及 `/categories/math/real-analysis/`。
 
 ~~~md
 ---
-title: 笔记标题
+title: 测度的定义
 description: 用一句话概括读者会读到什么。
 date: 2026-12-07
 category: math
-tags: [线性代数, 阅读笔记]
+order: 1
+tags: [测度]
 draft: false
 ---
 
@@ -47,7 +48,10 @@ $$
 $$
 ~~~
 
-`category` 可填写 `math`、`ml`、`politics`、`economics` 或 `history`。没有已发布笔记的分类会自动隐藏，新增对应 `category` 的 Markdown 笔记并发布后自动显示。`updated` 可填写最后更新日期。`draft: true` 会将文章排除在公开页面、RSS 和索引之外。
+- `category` 填写 `math`、`ml`、`politics`、`economics` 或 `history`。二级专题默认取文件的父目录名。可以在 `src/site.config.ts` 中添加显示名称、英文名和简介，也可以在笔记中用 `topic` 与 `topicSlug` 指定名称与路径。未登记的专题目录会自动出现。没有专题目录或专题字段的笔记归入「综合笔记」。
+- `order` 是专题内的正整数章节号，控制书架默认顺序及阅读页上下篇。省略时可从 `01-`、`02-` 这样的文件名前缀推导。书架也可按 `updated` 倒序排列，省略 `updated` 时使用 `date`。
+- 学科和专题只在有已发布笔记时出现在导航和站点地图中。`draft: true` 会将笔记排除在公开页面、RSS 和搜索索引之外。
+- 示例笔记的阅读链接为 `/notes/math/real-analysis/01-measure/`。移动已经发布的文件时，可以用 `slug` 保留旧地址，例如六篇高等代数笔记继续使用 `/notes/algebra-*/`。
 
 图片可以存放在 `public/images/`，在正文使用 `![图注](/images/example.png)` 引用。使用边注时可改用 `.mdx`，导入 `@/components/Sidenote.astro` 后插入 `<Sidenote id="example" title="说明">边注文案</Sidenote>`。请为每条边注使用唯一的 `id`。
 

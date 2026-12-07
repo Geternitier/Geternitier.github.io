@@ -1,0 +1,321 @@
+<figure class="dram" data-dram>
+  <div class="dram-stage" data-dram-stage>
+    <canvas role="img" aria-label="1T1C DRAM 示意图。字线从上往下逐行刷新，存 1 的电容重新充电后逐渐漏电。"></canvas>
+  </div>
+  <figcaption class="dram-telemetry" aria-hidden="true">
+    <span data-dram-bank>1T1C DRAM BANK</span>
+    <span>ACTIVE <strong data-dram-row>WL00</strong> · V<sub>C</sub>(t) = V<sub>DD</sub> e<sup>−t/τ</sup></span>
+  </figcaption>
+</figure>
+
+<style>
+  .dram { width: min(100%, 740px); margin: 0; }
+  .dram-stage { height: clamp(260px, 42svh, 360px); }
+  canvas { display: block; width: 100%; height: 100%; }
+  .dram-telemetry {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 2px 10px;
+    padding: 6px 10px 0;
+    color: #64748b;
+    font: 400 clamp(.56rem, 1.6vw, .66rem)/1.6 var(--mono);
+    letter-spacing: .04em;
+  }
+  .dram-telemetry strong { color: var(--blue-text); font-weight: 500; }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .dram-stage { cursor: crosshair; }
+  }
+  @media (max-width: 420px) {
+    .dram-telemetry { justify-content: center; padding-inline: 0; }
+  }
+</style>
+
+<script>
+  const cycle = 5400;
+  const radius = 50;
+  const cobalt = '#4d6bfe';
+
+  function cellPaths(hx: number, hy: number) {
+    const wordY = -hy * .76;
+    const bitX = -hx * .8;
+    const gateX = -hx * .22;
+    const gateY = -hy * .30;
+    const channelY = -hy * .08;
+    const busY = hy * .07;
+    const capX = hx * .44;
+    const plate = hx * .33;
+    const capTop = hy * .18;
+    const capBottom = hy * .48;
+    const ground = hy * .76;
+
+    const wordline = new Path2D();
+    wordline.moveTo(-hx, wordY);
+    wordline.lineTo(hx, wordY);
+    const bitline = new Path2D();
+    bitline.moveTo(bitX, -hy);
+    bitline.lineTo(bitX, hy);
+
+    const circuit = new Path2D();
+    // The wordline drives the isolated gate above the MOSFET channel.
+    circuit.moveTo(gateX, wordY);
+    circuit.lineTo(gateX, gateY);
+    circuit.moveTo(-hx * .48, gateY);
+    circuit.lineTo(hx * .04, gateY);
+    circuit.moveTo(-hx * .48, channelY);
+    circuit.lineTo(hx * .04, channelY);
+    // The bitline reaches the source, and the drain reaches the storage plate.
+    circuit.moveTo(bitX, busY);
+    circuit.lineTo(-hx * .44, busY);
+    circuit.lineTo(-hx * .44, channelY);
+    circuit.moveTo(0, channelY);
+    circuit.lineTo(0, busY);
+    circuit.lineTo(capX, busY);
+    circuit.lineTo(capX, capTop);
+    circuit.moveTo(capX - plate, capTop);
+    circuit.lineTo(capX + plate, capTop);
+    circuit.moveTo(capX - plate, capBottom);
+    circuit.lineTo(capX + plate, capBottom);
+    circuit.moveTo(capX, capBottom);
+    circuit.lineTo(capX, ground);
+    circuit.moveTo(capX - plate * .62, ground);
+    circuit.lineTo(capX + plate * .62, ground);
+
+    return { wordline, bitline, circuit, wordY, gateX, capX, plate, capTop, capBottom };
+  }
+
+  interface Cell {
+    row: number;
+    x: number;
+    y: number;
+    fade: number;
+    bit: boolean;
+    leakage: number;
+  }
+
+  function mountDram(figure: HTMLElement) {
+    const canvas = figure.querySelector('canvas')!;
+    const stage = figure.querySelector<HTMLElement>('[data-dram-stage]')!;
+    const bank = figure.querySelector<HTMLElement>('[data-dram-bank]')!;
+    const rowLabel = figure.querySelector<HTMLElement>('[data-dram-row]')!;
+    const context = canvas.getContext('2d');
+    if (!context) return;
+    const ctx = context;
+
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    const pointer = { x: 0, y: 0, targetX: 0, targetY: 0, active: false, power: 0 };
+    let width = 0;
+    let height = 0;
+    let rows = 0;
+    let cells: Cell[] = [];
+    let geometry: ReturnType<typeof cellPaths>;
+    let elapsed = 0;
+    let lastFrame: number | undefined;
+    let lastRow = -1;
+    let frameId = 0;
+    let visible = false;
+
+    function drawCell(cell: Cell, charge: number, pulse: number, x = cell.x, y = cell.y, loupe = 0) {
+      const fade = cell.fade + (1 - cell.fade) * loupe * .82;
+      const energy = Math.min(1, charge + (cell.bit ? .2 : .035) * pulse);
+      const rgb = [154 - 77 * energy, 168 - 61 * energy, 192 + 62 * energy].map(Math.round).join(',');
+      const { wordline, bitline, circuit, wordY, gateX, capX, plate, capTop, capBottom } = geometry;
+
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(1 + .62 * loupe, 1 + .62 * loupe);
+      ctx.strokeStyle = `rgba(77,107,254,${(.12 + .63 * pulse + .08 * charge + .12 * loupe) * fade})`;
+      ctx.lineWidth = .7 + .6 * pulse;
+      ctx.stroke(wordline);
+      ctx.strokeStyle = `rgba(${rgb},${(.12 + .15 * charge + .1 * pulse + .12 * loupe) * fade})`;
+      ctx.lineWidth = .7;
+      ctx.stroke(bitline);
+      ctx.strokeStyle = `rgba(${rgb},${Math.min(1, .19 + .73 * charge + (cell.bit ? .16 : .055) * pulse + .3 * loupe) * fade})`;
+      ctx.lineCap = 'round';
+      ctx.lineWidth = .96 + .24 * loupe;
+      ctx.stroke(circuit);
+
+      if (pulse > 0 || loupe > .3) {
+        ctx.beginPath();
+        ctx.arc(gateX, wordY, 1.25 + .8 * pulse, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(77,107,254,${Math.min(1, .83 * pulse + .35 * loupe) * fade})`;
+        ctx.fill();
+      }
+
+      if (cell.bit) {
+        const mid = (capTop + capBottom) / 2;
+        const barWidth = plate * 1.88 * (.35 + .65 * charge);
+        const barHeight = (capBottom - capTop) * .72;
+        if (charge > .3) {
+          const glow = ctx.createRadialGradient(capX, mid, 0, capX, mid, 8 + pulse * 3);
+          glow.addColorStop(0, `rgba(77,107,254,${.26 * charge * fade})`);
+          glow.addColorStop(1, 'rgba(77,107,254,0)');
+          ctx.fillStyle = glow;
+          ctx.fillRect(capX - 11, mid - 11, 22, 22);
+        }
+        ctx.globalAlpha = Math.min(1, charge * (.88 + .12 * pulse) + .1 * loupe) * fade;
+        ctx.fillStyle = cobalt;
+        ctx.fillRect(capX - barWidth / 2, mid - barHeight / 2, barWidth, barHeight);
+      }
+      ctx.restore();
+    }
+
+    function draw(time: number) {
+      if (!rows) return;
+      ctx.clearRect(0, 0, width, height);
+      const rowPhase = (time % cycle) / cycle * rows;
+      const currentRow = Math.floor(rowPhase);
+      if (currentRow !== lastRow) {
+        rowLabel.textContent = 'WL' + String(currentRow).padStart(2, '0');
+        lastRow = currentRow;
+      }
+
+      const lensCells: { cell: Cell; charge: number; pulse: number; dx: number; dy: number; distance: number }[] = [];
+      // Row-local age wraps to zero on activation, then decays exponentially.
+      for (const cell of cells) {
+        if (cell.fade <= .02) continue;
+        const age = ((rowPhase - cell.row + rows) % rows) / rows;
+        const pulse = cell.row === currentRow ? .3 + .7 * Math.exp(-3 * (rowPhase - currentRow)) : 0;
+        const charge = cell.bit ? Math.exp(-2.35 * age * cell.leakage) : 0;
+        drawCell(cell, charge, pulse);
+
+        if (pointer.power > .02) {
+          const dx = cell.x - pointer.x;
+          const dy = cell.y - pointer.y;
+          const distance = Math.hypot(dx, dy);
+          if (distance < radius) lensCells.push({ cell, charge, pulse, dx, dy, distance });
+        }
+      }
+
+      if (pointer.power <= .02) return;
+      const { x, y, power } = pointer;
+      const glass = ctx.createRadialGradient(x - 10, y - 10, 2, x, y, radius);
+      glass.addColorStop(0, `rgba(255,255,255,${.94 * power})`);
+      glass.addColorStop(.72, `rgba(246,249,255,${.79 * power})`);
+      glass.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(x, y, radius, 0, Math.PI * 2);
+      ctx.clip();
+      ctx.fillStyle = glass;
+      ctx.fillRect(x - radius, y - radius, radius * 2, radius * 2);
+
+      let focused: { x: number; y: number; distance: number; text: string } | undefined;
+      for (const { cell, charge, pulse, dx, dy, distance } of lensCells) {
+        const radial = distance / radius;
+        const dome = Math.cos(radial * Math.PI / 2) ** 2 * power;
+        const push = distance ? Math.sin(radial * Math.PI) * 7 * power / distance : 0;
+        const lensX = cell.x + dx * push;
+        const lensY = cell.y + dy * push;
+        drawCell(cell, charge, pulse, lensX, lensY, dome);
+        if (distance < (focused?.distance ?? radius)) {
+          focused = { x: lensX, y: lensY, distance, text: cell.bit ? Math.round(charge * 100) + '%' : '0' };
+        }
+      }
+
+      if (focused && focused.distance < radius * .6 && power > .35) {
+        const labelX = focused.x + geometry.capX * 1.5;
+        const labelY = focused.y - 8;
+        ctx.font = '600 10px ui-monospace, monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.globalAlpha = power;
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = '#fff';
+        ctx.fillStyle = focused.text === '0' ? '#526078' : '#354fc8';
+        ctx.strokeText(focused.text, labelX, labelY);
+        ctx.fillText(focused.text, labelX, labelY);
+      }
+      ctx.restore();
+      ctx.beginPath();
+      ctx.arc(x, y, radius - 1, 0, Math.PI * 2);
+      ctx.strokeStyle = `rgba(77,107,254,${.21 * power})`;
+      ctx.lineWidth = .85;
+      ctx.stroke();
+    }
+
+    function resize() {
+      const { width: nextWidth, height: nextHeight } = stage.getBoundingClientRect();
+      if (!nextWidth || !nextHeight) return;
+      width = nextWidth;
+      height = nextHeight;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const pitchX = width < 460 ? 23 : 25;
+      const pitchY = width < 460 ? 22 : 23;
+      const cols = Math.max(1, Math.floor((width - 26) / pitchX));
+      rows = Math.max(1, Math.floor((height - 20) / pitchY));
+      geometry = cellPaths(pitchX / 2, pitchY / 2);
+      const startX = (width - (cols - 1) * pitchX) / 2;
+      const startY = (height - (rows - 1) * pitchY) / 2;
+      cells = Array.from({ length: rows * cols }, (_, index) => {
+        const row = Math.floor(index / cols);
+        const col = index % cols;
+        const x = startX + col * pitchX;
+        const y = startY + row * pitchY;
+        const distance = Math.hypot(2 * x / width - 1, 2 * y / height - 1);
+        const hash = Math.sin(row * 12.9898 + col * 78.233) * 43758.5453;
+        return {
+          row, x, y,
+          fade: Math.max(0, 1 - distance ** 3.1),
+          bit: hash - Math.floor(hash) < .5 + .25 * Math.sin(col * .45 + row * .3),
+          leakage: .88 + .24 * Math.abs(Math.sin(row * 3.1 + col * 7.7)),
+        };
+      });
+
+      bank.textContent = `1T1C DRAM BANK · ${rows} WL × ${cols} BL`;
+      draw(reducedMotion.matches ? .38 * cycle : elapsed);
+    }
+
+    function tick(now: number) {
+      const delta = lastFrame === undefined ? 0 : now - lastFrame;
+      lastFrame = now;
+      elapsed = (elapsed + delta) % cycle;
+      pointer.x += (pointer.targetX - pointer.x) * .24;
+      pointer.y += (pointer.targetY - pointer.y) * .24;
+      pointer.power += (Number(pointer.active) - pointer.power) * .16;
+      draw(elapsed);
+      frameId = requestAnimationFrame(tick);
+    }
+
+    function syncPlayback() {
+      if (visible && !document.hidden && !reducedMotion.matches) {
+        if (!frameId) frameId = requestAnimationFrame(tick);
+        return;
+      }
+      if (frameId) cancelAnimationFrame(frameId);
+      frameId = 0;
+      lastFrame = undefined;
+      pointer.power = 0;
+      pointer.active = false;
+      if (reducedMotion.matches && visible) draw(.38 * cycle);
+    }
+
+    stage.addEventListener('pointermove', (event) => {
+      if (event.pointerType === 'touch' || reducedMotion.matches) return;
+      const bounds = stage.getBoundingClientRect();
+      pointer.targetX = event.clientX - bounds.left;
+      pointer.targetY = event.clientY - bounds.top;
+      if (pointer.power < .02) {
+        pointer.x = pointer.targetX;
+        pointer.y = pointer.targetY;
+      }
+      pointer.active = true;
+    });
+    stage.addEventListener('pointerleave', () => { pointer.active = false; });
+    stage.addEventListener('pointercancel', () => { pointer.active = false; });
+    new ResizeObserver(resize).observe(stage);
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      syncPlayback();
+    }).observe(stage);
+    window.addEventListener('resize', resize);
+    document.addEventListener('visibilitychange', syncPlayback);
+    reducedMotion.addEventListener('change', syncPlayback);
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-dram]').forEach(mountDram);
+</script>

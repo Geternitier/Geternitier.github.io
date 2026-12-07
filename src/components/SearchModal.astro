@@ -5,7 +5,7 @@ import Icon from './Icon.astro';
   <div class="search-head">
     <Icon name="search" size={20} />
     <label id="search-label" class="sr-only" for="search-input">搜索笔记</label>
-    <input id="search-input" type="search" placeholder="搜索标题、标签或正文…" autocomplete="off" />
+    <input id="search-input" type="search" placeholder="搜索标题、专题、标签或正文…" autocomplete="off" />
     <button type="button" class="close-search" aria-label="关闭搜索"><Icon name="close" size={18} /></button>
   </div>
   <p class="search-status" data-search-status role="status"></p>
@@ -49,7 +49,7 @@ import Icon from './Icon.astro';
       const matches = terms.length
         ? entries.map((entry) => {
           const title = entry.title.normalize('NFKC').toLowerCase();
-          const metadata = [entry.description, entry.category, ...entry.tags].join(' ').normalize('NFKC').toLowerCase();
+          const metadata = [entry.description, entry.category, entry.topic, ...entry.tags].join(' ').normalize('NFKC').toLowerCase();
           const body = entry.body.normalize('NFKC').toLowerCase();
           const scores = terms.map((term) => title.includes(term) ? 3 : metadata.includes(term) ? 2 : body.includes(term) ? 1 : 0);
           return { entry, score: scores.every(Boolean) ? scores.reduce<number>((total, score) => total + score, 0) : 0 };
@@ -67,7 +67,7 @@ import Icon from './Icon.astro';
         const meta = document.createElement('span');
         link.href = entry.url;
         title.textContent = entry.title;
-        meta.textContent = entry.category + ' · ' + entry.description;
+        meta.textContent = [entry.category, entry.topic].filter(Boolean).join(' / ') + ' · ' + entry.description;
         link.append(title, meta);
         item.append(link);
         results.append(item);

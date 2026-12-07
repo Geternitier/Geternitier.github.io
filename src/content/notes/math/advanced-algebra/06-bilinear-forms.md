@@ -4,6 +4,10 @@ description: "从双线性函数的矩阵表示出发，梳理对称与反对称
 date: 2026-09-07
 category: math
 tags: ["高等代数","双线性函数","二次型"]
+topic: "高等代数"
+topicSlug: "advanced-algebra"
+order: 6
+slug: algebra-bilinear-forms
 ---
 
 ## 6.1 双线性函数

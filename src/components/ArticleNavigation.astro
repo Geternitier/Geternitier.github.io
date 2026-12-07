@@ -17,7 +17,7 @@ const { previous, next, related } = Astro.props;
 )}
 {related.length > 0 && (
   <section class="article-related" aria-labelledby="related-heading">
-    <h2 id="related-heading">同学科笔记</h2>
+    <h2 id="related-heading">相关笔记</h2>
     <ul>
       {related.map((note) => <li><a href={noteUrl(note)}><span>{note.data.title}</span><Icon name="arrow" size={16} /></a></li>)}
     </ul>

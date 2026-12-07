@@ -1,23 +1,97 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import BrandMark from '@/components/BrandMark.astro';
-import HeroArt from '@/components/HeroArt.astro';
+import DramRefreshHero from '@/components/DramRefreshHero.astro';
 import NoteList from '@/components/NoteList.astro';
-import { categoriesWithNotes, publishedNotes } from '@/lib/notes';
-import { categories, site } from '@/site.config';
+import { publishedNotes } from '@/lib/notes';
+import { buildTaxonomy, topicsByNote } from '@/utils/taxonomy';
+import { site } from '@/site.config';
+import '@fontsource-variable/noto-sans-sc';
 
 const notes = await publishedNotes();
-const filters = categoriesWithNotes(notes).map(({ category }) => ({ key: category, label: categories[category].name }));
+const taxonomy = buildTaxonomy(notes);
+const topics = topicsByNote(taxonomy);
+const filters = taxonomy.flatMap((domain) => [
+  { key: domain.category, label: domain.name },
+  ...domain.topics.map((topic) => ({ key: topic.url, label: domain.name + ' / ' + topic.name })),
+]);
+const items = notes.map((note) => {
+  const topic = topics.get(note.id)!;
+  return { note, topic: topic.name, filterKeys: [note.data.category, topic.url] };
+});
 ---
 <BaseLayout home>
-  <section class="hero" aria-labelledby="hero-title">
-    <HeroArt />
-    <div class="shell hero-inner">
-      <h1 id="hero-title" class="hero-title"><BrandMark size={66} /><span>{site.name}</span></h1>
+  <section class="home-hero" aria-labelledby="hero-title">
+    <div class="shell home-hero-center">
+      <h1 id="hero-title">{site.name}</h1>
+      <DramRefreshHero />
     </div>
+    <a class="scroll-cue" href="#recent-notes">
+      向下浏览笔记 <span aria-hidden="true">↓</span>
+    </a>
   </section>
   <section id="recent-notes" class="shell recent" aria-labelledby="recent-title">
-    <h2 id="recent-title" class="section-title">近期笔记</h2>
-    <NoteList label="按学科筛选近期笔记" filters={filters} filterBy="category" items={notes} empty="这个学科暂时没有笔记。" />
+    <div class="recent-heading">
+      <h2 id="recent-title" class="section-title">近期笔记</h2>
+      <a href="/categories/">按学科与专题浏览 <span aria-hidden="true">→</span></a>
+    </div>
+    <NoteList label="按学科或专题筛选近期笔记" filters={filters} items={items} empty="暂无笔记。" />
   </section>
 </BaseLayout>
+
+<style>
+  .home-hero {
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding-top: var(--header-height);
+    background:
+      radial-gradient(64% 56% at 50% 48%, rgb(77 107 254 / .07), rgb(147 197 253 / .04) 48%, transparent 76%),
+      linear-gradient(180deg, #f7faff, #fff 86%);
+  }
+  .home-hero-center {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding-block: 14px 10px;
+  }
+  h1 {
+    margin: 0 0 18px;
+    font-family: "Noto Sans SC Variable", "Inter Variable", "PingFang SC", "Microsoft YaHei", sans-serif;
+    font-size: clamp(1.55rem, 5vw, 2.65rem);
+    font-weight: 200;
+    line-height: 1.25;
+    letter-spacing: .14em;
+    text-indent: .14em;
+    text-align: center;
+    background: linear-gradient(135deg, #1e293b, #3b55e6 56%, #6482ff);
+    background-clip: text;
+    color: transparent;
+  }
+  .scroll-cue {
+    display: grid;
+    justify-items: center;
+    align-self: center;
+    gap: 2px;
+    margin: 6px 0 16px;
+    padding: 5px 12px;
+    color: var(--muted);
+    font: 300 .76rem/1.6 "Noto Sans SC Variable", "Inter Variable", sans-serif;
+    letter-spacing: .08em;
+  }
+  .scroll-cue:hover { color: var(--blue-text); }
+  .scroll-cue span { color: var(--blue-text); animation: breathe 2.2s ease-in-out infinite; }
+  @keyframes breathe {
+    0%, 100% { transform: translateY(0); opacity: .6; }
+    50% { transform: translateY(4px); opacity: 1; }
+  }
+  .recent { padding-top: clamp(1.75rem, 4vw, 3rem); }
+  .recent-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem 1rem; }
+  .recent-heading a { color: var(--blue-text); font-size: .83rem; }
+  .recent-heading a:hover { text-decoration: underline; }
+  @media (prefers-reduced-motion: reduce) {
+    .scroll-cue span { animation: none; }
+  }
+</style>

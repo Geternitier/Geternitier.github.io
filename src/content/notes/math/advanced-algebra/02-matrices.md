@@ -4,6 +4,10 @@ description: "梳理矩阵乘法、可逆性与相抵，并用分块矩阵处理
 date: 2026-10-26
 category: math
 tags: ["高等代数","矩阵","行列式"]
+topic: "高等代数"
+topicSlug: "advanced-algebra"
+order: 2
+slug: algebra-matrices
 ---
 
 ## 3.1 代数结构

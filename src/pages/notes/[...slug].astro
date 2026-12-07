@@ -9,27 +9,38 @@ import ArticleNavigation from '@/components/ArticleNavigation.astro';
 import Icon from '@/components/Icon.astro';
 import { formatDate, publishedNotes, readingStats } from '@/lib/notes';
 import { categories } from '@/site.config';
+import { buildTaxonomy, categoryUrl, topicsByNote } from '@/utils/taxonomy';
 
 export const getStaticPaths = (async () => {
   const notes = await publishedNotes();
-  return notes.map((note, index) => ({
-    params: { slug: note.id },
-    props: {
-      note,
-      previous: notes[index + 1],
-      next: notes[index - 1],
-      related: notes.filter((other) => other.id !== note.id && other.data.category === note.data.category).slice(0, 3),
-    },
-  }));
+  const topics = topicsByNote(buildTaxonomy(notes));
+  return notes.map((note, index) => {
+    const topic = topics.get(note.id)!;
+    const chapter = topic.notes.indexOf(note);
+    const sameTopic = topic.notes.filter((other) => other !== note);
+    const sameCategory = notes.filter((other) =>
+      other !== note && other.data.category === note.data.category && topics.get(other.id) !== topic,
+    );
+    return {
+      params: { slug: note.id },
+      props: {
+        note,
+        topic,
+        previous: sameTopic.length ? topic.notes[chapter - 1] : notes[index + 1],
+        next: sameTopic.length ? topic.notes[chapter + 1] : notes[index - 1],
+        related: [...sameTopic, ...sameCategory].slice(0, 3),
+      },
+    };
+  });
 }) satisfies GetStaticPaths;
 
-const { note, previous, next, related } = Astro.props;
+const { note, topic, previous, next, related } = Astro.props;
 const { Content, headings } = await render(note);
 const { title, description, date, updated, category, tags } = note.data;
 const stat = readingStats(note);
 const timestamp = formatDate(date);
 const revised = updated && formatDate(updated);
-const categoryLink = '/categories/' + category + '/';
+const categoryLink = categoryUrl(category);
 const toc = headings.filter(({ depth }) => depth === 2 || depth === 3);
 ---
 <BaseLayout title={title} description={description}>
@@ -39,8 +50,8 @@ const toc = headings.filter(({ depth }) => depth === 2 || depth === 3);
       <header class="article-header">
         <nav class="breadcrumbs" aria-label="面包屑">
           <a href="/">首页</a><span aria-hidden="true">/</span>
-          <a href="/categories/">分类</a><span aria-hidden="true">/</span>
-          <a href={categoryLink}>{categories[category].name}</a>
+          <a href={categoryLink}>{categories[category].name}</a><span aria-hidden="true">/</span>
+          <a href={topic.url}>{topic.name}</a>
         </nav>
         <h1>{title}</h1>
         <p class="article-description">{description}</p>

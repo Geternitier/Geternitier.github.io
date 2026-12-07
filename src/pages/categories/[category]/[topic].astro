@@ -1,0 +1,17 @@
+---
+import type { GetStaticPaths } from 'astro';
+import CategoryDirectory from '@/components/CategoryDirectory.astro';
+import { publishedNotes } from '@/lib/notes';
+import { buildTaxonomy } from '@/utils/taxonomy';
+
+export const getStaticPaths = (async () => {
+  const taxonomy = buildTaxonomy(await publishedNotes());
+  return taxonomy.flatMap((domain) => domain.topics.map((topic) => ({
+    params: { category: domain.category, topic: topic.slug },
+    props: { taxonomy, domain, topic },
+  })));
+}) satisfies GetStaticPaths;
+
+const { taxonomy, domain, topic } = Astro.props;
+---
+<CategoryDirectory taxonomy={taxonomy} domain={domain} topic={topic} />

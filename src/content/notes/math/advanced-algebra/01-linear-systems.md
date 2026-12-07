@@ -5,6 +5,10 @@ date: 2026-10-26
 category: math
 tags: ["高等代数","线性方程组","行列式"]
 featured: true
+topic: "高等代数"
+topicSlug: "advanced-algebra"
+order: 1
+slug: algebra-linear-systems
 ---
 
 ## 1.1 矩阵形式定义

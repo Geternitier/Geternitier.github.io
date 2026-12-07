@@ -4,6 +4,10 @@ description: "从向量空间公理出发，串联线性相关、基与维数、
 date: 2026-10-26
 category: math
 tags: ["高等代数","向量空间","维数"]
+topic: "高等代数"
+topicSlug: "advanced-algebra"
+order: 3
+slug: algebra-vector-spaces
 ---
 
 ## 2.1 代数定义

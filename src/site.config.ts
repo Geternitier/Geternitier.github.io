@@ -29,6 +29,23 @@ export const categories = {
 export type Category = keyof typeof categories;
 export const categoryKeys = Object.keys(categories) as Category[];
 
+interface TopicMetadata {
+  name: string;
+  english: string;
+  description: string;
+}
+
+export const topics: Readonly<Record<string, TopicMetadata>> = {
+  general: { name: '综合笔记', english: 'General Notes', description: '该学科内跨专题的学习笔记。' },
+  'advanced-algebra': { name: '高等代数', english: 'Advanced Algebra', description: '以线性方程组、矩阵与线性空间为主线的代数学基础笔记。' },
+  'mathematical-analysis': { name: '数学分析', english: 'Mathematical Analysis', description: '实数、极限、微积分与级数收敛。' },
+  'real-analysis': { name: '实分析', english: 'Real Analysis', description: '测度空间、勒贝格积分、收敛定理与 Lp 空间。' },
+  probability: { name: '概率论与数理统计', english: 'Probability and Statistics', description: '随机变量、分布、极限定理与统计推断。' },
+  optimization: { name: '优化理论', english: 'Optimization', description: '凸分析、迭代方法与非凸优化。' },
+  'deep-learning': { name: '深度学习', english: 'Deep Learning', description: '表示学习、注意力机制与模型训练。' },
+  'institutional-econ': { name: '制度经济学', english: 'Institutional Economics', description: '产权、交易费用与制度变迁。' },
+};
+
 export const site = {
   name: '四维法线的博客',
   description: '个人学习笔记与专题整理。',

@@ -1,6 +1,12 @@
 ---
 import { categories, type Category } from '@/site.config';
-const { category } = Astro.props as { category: Category };
+
+interface Props {
+  category: Category;
+  topic?: string;
+}
+
+const { category, topic } = Astro.props;
 const { name, color, background } = categories[category];
 ---
-<span class="category-badge" style={{ color, background }}>{name}</span>
+<span class="category-badge" style={{ color, background }}>{topic ? name + ' / ' + topic : name}</span>

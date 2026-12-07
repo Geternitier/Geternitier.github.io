@@ -4,6 +4,10 @@ description: "围绕线性映射、相似对角化和 Jordan 标准形，整理�
 date: 2026-09-07
 category: math
 tags: ["高等代数","线性映射","矩阵"]
+topic: "高等代数"
+topicSlug: "advanced-algebra"
+order: 4
+slug: algebra-linear-maps
 ---
 
 ## 5.1 代数定义

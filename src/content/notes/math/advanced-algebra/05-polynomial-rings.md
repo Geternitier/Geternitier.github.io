@@ -4,6 +4,10 @@ description: "从一元多项式的代数结构切入，依次梳理整除、最
 date: 2026-09-07
 category: math
 tags: ["高等代数","多项式","唯一分解"]
+topic: "高等代数"
+topicSlug: "advanced-algebra"
+order: 5
+slug: algebra-polynomial-rings
 ---
 
 ## 4.1 代数结构

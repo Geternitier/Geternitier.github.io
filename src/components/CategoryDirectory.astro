@@ -1,0 +1,322 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Icon from '@/components/Icon.astro';
+import { formatDate, noteUrl } from '@/lib/notes';
+import { chapterOrder, updatedAt, type Taxonomy } from '@/utils/taxonomy';
+
+type Domain = Taxonomy[number];
+type Topic = Domain['topics'][number];
+
+interface Props {
+  taxonomy: Taxonomy;
+  domain?: Domain;
+  topic?: Topic;
+}
+
+const { taxonomy, domain, topic } = Astro.props;
+const shelves = (domain ? [domain] : taxonomy).flatMap((entry) =>
+  (topic ? [topic] : entry.topics).map((shelf) => ({ domain: entry, topic: shelf })),
+);
+const totalNotes = taxonomy.reduce((sum, entry) => sum + entry.count, 0);
+const totalTopics = taxonomy.reduce((sum, entry) => sum + entry.topics.length, 0);
+const tags = [...new Set(topic?.notes.flatMap((note) => note.data.tags) ?? [])]
+  .sort((a, b) => a.localeCompare(b, 'zh-CN'));
+const heading = '学科与专题目录';
+---
+<BaseLayout title={topic?.name ?? domain?.name ?? heading} description={topic?.description ?? domain?.description}>
+  <section class="directory" aria-labelledby="directory-title" data-directory>
+    <div class="shell">
+      <header class="directory-top">
+        <div>
+          <h1 id="directory-title">{heading}</h1>
+          <p>共 {taxonomy.length} 个已启用学科 · {totalTopics} 个专题 · {totalNotes} 篇笔记</p>
+        </div>
+        {shelves.length > 0 && (
+          <label class="directory-search" hidden data-directory-control>
+            <Icon name="search" size={16} />
+            <span class="sr-only">筛选章节、专题或标签</span>
+            <input type="search" placeholder="筛选章节、专题或标签…" autocomplete="off" />
+          </label>
+        )}
+      </header>
+
+      <div class="directory-grid">
+        <nav class="topic-tree" aria-label="学科与专题">
+          <a class="tree-all" href="/categories/" aria-current={!domain ? 'page' : undefined}>
+            <span>全部笔记</span><span class="count">{totalNotes}</span>
+          </a>
+          {taxonomy.map((entry) => (
+            <div class="tree-domain">
+              <a href={entry.url} aria-current={domain?.category === entry.category && !topic ? 'page' : undefined}>
+                <span class="tree-domain-name"><span class="domain-dot" style={{ background: entry.color }}></span>{entry.name}</span>
+                <span class="count">{entry.count}</span>
+              </a>
+              <ul class="tree-topics">
+                {entry.topics.map((branch) => (
+                  <li><a href={branch.url} aria-current={topic?.url === branch.url ? 'page' : undefined}>
+                    <span>{branch.name}</span><span class="count">{branch.notes.length}</span>
+                  </a></li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </nav>
+
+        <div class="shelf-stack">
+          <div class="directory-toolbar">
+            <nav class="breadcrumbs" aria-label="面包屑">
+              {domain ? <a href="/categories/">全部分类</a> : <strong aria-current="page">全部分类</strong>}
+              {domain && <span aria-hidden="true">/</span>}
+              {domain && (topic ? <a href={domain.url}>{domain.name}</a> : <strong aria-current="page">{domain.name}</strong>)}
+              {topic && <span aria-hidden="true">/</span>}
+              {topic && <strong aria-current="page">{topic.name}</strong>}
+            </nav>
+            {shelves.length > 0 && (
+              <div class="sort-group" role="group" aria-label="章节排序" hidden data-directory-control>
+                <button type="button" data-sort="chapter" aria-pressed="true">按章节序号</button>
+                <button type="button" data-sort="updated" aria-pressed="false">按更新时间</button>
+              </div>
+            )}
+          </div>
+          {tags.length > 0 && (
+            <div class="filter-pills directory-tags" role="group" aria-label="按专题标签筛选" hidden data-directory-control>
+              <button type="button" data-tag-all aria-pressed="true">全部标签</button>
+              {tags.map((tag) => <button type="button" data-tag={tag} aria-pressed="false">{tag}</button>)}
+            </div>
+          )}
+          <p class="sr-only" role="status" data-directory-status></p>
+
+          {shelves.map(({ domain: entry, topic: shelf }) => (
+            <section class="topic-shelf" data-shelf aria-label={shelf.name}>
+              <header class="shelf-header">
+                <div>
+                  <div class="shelf-title">
+                    <span class="domain-dot" style={{ background: entry.color }}></span>
+                    <h2>{shelf.name}</h2>
+                    <span class="shelf-subtitle">{entry.name}{shelf.english && <> · <span lang="en">{shelf.english}</span></>}</span>
+                  </div>
+                  {topic && shelf.description && <p class="shelf-description">{shelf.description}</p>}
+                </div>
+                <div class="shelf-meta">
+                  <span class="shelf-count"><span data-shelf-count>{shelf.notes.length}</span> 篇</span>
+                  {!topic && <a href={shelf.url}>专注本专题 <span aria-hidden="true">→</span></a>}
+                </div>
+              </header>
+
+              <ul class:list={['chapter-grid', { 'is-single': topic }]} data-chapter-grid>
+                {shelf.notes.map((note, index) => {
+                  const { title, description, tags } = note.data;
+                  const prefix = shelf.name + ' · ';
+                  const displayTitle = title.startsWith(prefix) ? title.slice(prefix.length) : title;
+                  const order = chapterOrder(note);
+                  const date = updatedAt(note);
+                  const timestamp = formatDate(date);
+                  return (
+                    <li data-chapter={index} data-updated={date.getTime()}
+                      data-terms={[title, description, shelf.name, shelf.english, entry.name, ...tags].join(' ')}
+                      data-tags={JSON.stringify(tags)}>
+                      <a class="chapter-item" href={noteUrl(note)}>
+                        {order !== undefined && <span class="chapter-number">{String(order).padStart(2, '0')}</span>}
+                        <div class="chapter-copy">
+                          <h3>{displayTitle}</h3>
+                          <p>{description}</p>
+                          <div class="chapter-meta">
+                            <time datetime={timestamp}>{timestamp}</time>
+                            {tags.map((tag) => <span class="mini-tag">#{tag}</span>)}
+                          </div>
+                        </div>
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          ))}
+          <p class="empty-state" data-directory-empty hidden={shelves.length > 0}>
+            {shelves.length ? '未找到符合条件的笔记。' : '暂无笔记。'}
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .directory { padding-block: clamp(1.6rem, 4vw, 3rem); background: linear-gradient(180deg, var(--paper), #fff 180px); }
+  .directory-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: .9rem 1.2rem;
+    margin-bottom: 1.4rem;
+    padding-bottom: 1.15rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .directory-top h1 { font-size: clamp(1.5rem, 3.2vw, 2rem); font-weight: 350; letter-spacing: .04em; }
+  .directory-top p { margin-top: .28rem; color: var(--muted); font-size: .82rem; }
+  .directory-search {
+    display: flex;
+    align-items: center;
+    gap: .48rem;
+    width: min(100%, 250px);
+    padding: .38rem .75rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: #fff;
+    color: var(--muted);
+  }
+  .directory-search:focus-within { border-color: var(--blue); }
+  .directory-search input { width: 100%; min-width: 0; padding: .1rem; color: var(--ink); font-size: .85rem; }
+  .directory-search input:focus-visible { outline: none; }
+  .directory-grid { display: grid; grid-template-columns: 232px minmax(0, 1fr); gap: 24px; align-items: start; }
+
+  .topic-tree {
+    position: sticky;
+    top: 1rem;
+    max-height: calc(100svh - 2rem);
+    overflow: auto;
+    padding: .7rem;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: #fff;
+  }
+  .topic-tree a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .6rem;
+    padding: .42rem .6rem;
+    border-radius: 8px;
+    font-size: .84rem;
+    overflow-wrap: anywhere;
+  }
+  .topic-tree a:focus-visible, .chapter-item:focus-visible { outline-offset: -2px; }
+  .topic-tree a:hover { color: var(--blue-text); background: var(--paper); }
+  .topic-tree [aria-current] { color: var(--blue-text); background: var(--soft); font-weight: 650; }
+  .tree-all { font-weight: 550; }
+  .tree-domain { border-top: 1px solid var(--border); margin-top: .35rem; padding-top: .35rem; }
+  .tree-domain-name { display: inline-flex; align-items: center; gap: .46rem; font-weight: 600; }
+  .domain-dot { width: 7px; height: 7px; flex: none; border-radius: 50%; }
+  .count { font: 400 .71rem/1.4 var(--mono); color: var(--muted); }
+  .tree-topics { margin: .2rem 0 .18rem .76rem; padding-left: .55rem; border-left: 1px solid #dce7fa; }
+  .tree-topics a { color: var(--muted); font-size: .78rem; }
+
+  .shelf-stack { display: grid; gap: 1rem; }
+  .directory-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .55rem; }
+  .breadcrumbs strong { color: var(--ink); font-weight: 600; }
+  .sort-group { display: inline-flex; gap: 3px; padding: 3px; border-radius: 8px; background: #f3f6fc; }
+  .sort-group button { padding: .28rem .56rem; border-radius: 6px; color: var(--muted); font-size: .76rem; }
+  .sort-group button:hover, .sort-group [aria-pressed="true"] { color: var(--blue-text); }
+  .sort-group [aria-pressed="true"] { background: #fff; font-weight: 600; box-shadow: 0 1px 3px rgb(15 23 42 / .08); }
+  .directory-tags { margin: 0; }
+
+  .topic-shelf { overflow: hidden; border: 1px solid var(--border); border-radius: 16px; box-shadow: 0 4px 18px -12px rgb(77 107 254 / .16); }
+  .shelf-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: .6rem;
+    padding: .9rem 1.1rem;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(90deg, var(--paper), #fff 72%);
+  }
+  .shelf-title, .shelf-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+  .shelf-title h2 { font-size: 1.04rem; font-weight: 650; }
+  .shelf-subtitle { font: 400 .73rem/1.5 var(--mono); color: var(--muted); }
+  .shelf-description { margin-top: .28rem; color: var(--muted); font-size: .82rem; }
+  .shelf-meta { font-size: .78rem; color: var(--blue-text); }
+  .shelf-count { padding: .16rem .48rem; border-radius: 999px; background: var(--soft); font-family: var(--mono); }
+  .shelf-meta a:hover { text-decoration: underline; }
+  .chapter-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: #eef3fa; }
+  .chapter-grid.is-single { grid-template-columns: minmax(0, 1fr); }
+  .chapter-grid > li { min-width: 0; }
+  .chapter-item { display: flex; align-items: start; gap: .72rem; height: 100%; padding: .82rem 1rem; background: #fff; }
+  .chapter-item:hover { background: var(--paper); }
+  .chapter-number { flex: none; padding: .15rem .42rem; border-radius: 6px; background: var(--soft); color: var(--blue-text); font: 550 .75rem/1.5 var(--mono); }
+  .chapter-copy { min-width: 0; }
+  .chapter-copy h3 { font-size: .92rem; font-weight: 580; line-height: 1.45; overflow-wrap: anywhere; }
+  .chapter-item:hover h3 { color: var(--blue-text); }
+  .chapter-copy p { margin-block: .2rem .4rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-size: .77rem; }
+  .chapter-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .24rem .38rem; color: var(--muted); font: 400 .69rem/1.5 var(--mono); }
+  .mini-tag { padding: .05rem .32rem; border-radius: 4px; background: #f3f6fc; overflow-wrap: anywhere; }
+
+  @media (max-width: 760px) {
+    .directory-grid { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+    .topic-tree { position: static; display: flex; gap: .3rem; padding: .36rem; max-height: none; }
+    .topic-tree a { justify-content: start; gap: .38rem; white-space: nowrap; }
+    .tree-domain, .tree-topics { display: flex; gap: .15rem; margin: 0; padding-block: 0; border-top: 0; }
+    .tree-domain { padding-left: .2rem; border-left: 1px solid var(--border); }
+    .tree-topics { padding-left: .24rem; }
+  }
+  @media (max-width: 600px) {
+    .directory-search { width: 100%; }
+    .chapter-grid { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>
+
+<script>
+  const searchText = (value: string) => value.normalize('NFKC').toLowerCase();
+
+  document.querySelectorAll<HTMLElement>('[data-directory]').forEach((directory) => {
+    const search = directory.querySelector<HTMLInputElement>('input[type="search"]');
+    if (!search) return;
+    const sortButtons = [...directory.querySelectorAll<HTMLButtonElement>('[data-sort]')];
+    const tagButtons = [...directory.querySelectorAll<HTMLButtonElement>('[data-tag], [data-tag-all]')];
+    const empty = directory.querySelector<HTMLElement>('[data-directory-empty]')!;
+    const status = directory.querySelector<HTMLElement>('[data-directory-status]')!;
+    const shelves = [...directory.querySelectorAll<HTMLElement>('[data-shelf]')].map((element) => {
+      const grid = element.querySelector<HTMLElement>('[data-chapter-grid]')!;
+      return {
+        element,
+        grid,
+        count: element.querySelector<HTMLElement>('[data-shelf-count]')!,
+        chapters: [...grid.querySelectorAll<HTMLElement>('[data-chapter]')].map((chapter) => ({
+          element: chapter,
+          position: Number(chapter.dataset.chapter),
+          updated: Number(chapter.dataset.updated),
+          terms: searchText(chapter.dataset.terms ?? ''),
+          tags: JSON.parse(chapter.dataset.tags ?? '[]') as string[],
+        })),
+      };
+    });
+    let activeTag: string | undefined;
+
+    function filter() {
+      const terms = searchText(search!.value).trim().split(/\s+/).filter(Boolean);
+      let total = 0;
+      for (const shelf of shelves) {
+        let count = 0;
+        for (const chapter of shelf.chapters) {
+          const match = (!activeTag || chapter.tags.includes(activeTag)) &&
+            terms.every((term) => chapter.terms.includes(term));
+          chapter.element.hidden = !match;
+          if (match) count++;
+        }
+        shelf.element.hidden = count === 0;
+        shelf.count.textContent = String(count);
+        total += count;
+      }
+      empty.hidden = total > 0;
+      status.textContent = '共 ' + total + ' 篇笔记';
+    }
+
+    search.addEventListener('input', filter);
+    tagButtons.forEach((button) => button.addEventListener('click', () => {
+      activeTag = button.dataset.tag;
+      tagButtons.forEach((tag) => tag.setAttribute('aria-pressed', String(tag === button)));
+      filter();
+    }));
+    sortButtons.forEach((button) => button.addEventListener('click', () => {
+      sortButtons.forEach((sort) => sort.setAttribute('aria-pressed', String(sort === button)));
+      for (const { chapters, grid } of shelves) {
+        const ordered = button.dataset.sort === 'updated'
+          ? [...chapters].sort((a, b) => b.updated - a.updated || b.position - a.position)
+          : chapters;
+        grid.append(...ordered.map((chapter) => chapter.element));
+      }
+    }));
+    directory.querySelectorAll<HTMLElement>('[data-directory-control]').forEach((control) => { control.hidden = false; });
+  });
+</script>
