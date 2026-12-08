@@ -152,8 +152,11 @@ button { cursor: pointer; }
 .toc nav { padding-inline-end: 13px; }
 .toc a { position: relative; display: flex; align-items: baseline; gap: .4rem; border-radius: 6px; color: var(--muted); font-size: .79rem; line-height: 1.5; padding: .4rem .46rem; overflow-wrap: anywhere; }
 .toc a:focus-visible { outline-offset: -2px; }
-.toc .toc-child a { padding-left: .62rem; }
 .toc-code { flex: none; color: var(--muted); font: .68rem/1.5 var(--mono); }
+.toc-subarray + .toc-subarray { margin-top: .28rem; }
+.toc-subarray > a { color: var(--ink); font-weight: 650; }
+.toc-subarray > a .toc-code { min-width: 4ch; color: var(--blue-text); font-weight: 620; }
+.toc-wordlines { margin-inline-start: .52rem; padding-inline-start: .42rem; border-inline-start: 1px solid var(--border); }
 .toc a:hover, .toc [aria-current="location"], .toc [aria-current="location"] .toc-code { color: var(--blue-text); }
 .toc [aria-current="location"] { background: var(--soft); font-weight: 650; }
 .toc [aria-current="location"]::after { content: ""; position: absolute; top: 50%; left: 100%; width: 13px; height: 1.5px; background: linear-gradient(90deg, var(--blue), transparent); }
@@ -183,8 +186,9 @@ button { cursor: pointer; }
 .prose > :first-child { margin-top: 0; }
 .prose h2, .prose h3, .prose h4 { color: var(--ink); line-height: 1.42; font-weight: 690; letter-spacing: -.028em; margin-block: 1.85em .6em; }
 .prose h2 { font-size: 1.48em; }
-.prose h2[data-wordline]::before { content: attr(data-wordline) / ""; display: inline-block; margin-inline-end: .6em; padding: .15rem .34rem; border-radius: 4px; background: var(--soft); color: var(--blue-text); font: 560 .67rem/1.45 var(--mono); letter-spacing: 0; vertical-align: .22em; }
+.prose [data-row-code]::before { content: attr(data-row-code) / ""; display: inline-block; margin-inline-end: .6em; padding: .15rem .34rem; border-radius: 4px; background: var(--soft); color: var(--blue-text); font: 560 .67rem/1.45 var(--mono); letter-spacing: 0; vertical-align: .22em; }
 .prose h3 { font-size: 1.16em; }
+.prose h3[data-row-code]::before { background: var(--paper); color: var(--muted); }
 .prose h4 { font-size: 1.02em; }
 .prose strong { color: var(--ink); font-weight: 680; }
 .prose a, .aside-notes a { color: var(--blue-text); text-decoration: underline; text-decoration-color: #b9c8fd; text-underline-offset: .2em; overflow-wrap: anywhere; }

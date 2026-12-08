@@ -41,8 +41,8 @@ const revised = formatDate(bank.updated);
     <div class="shell row-buffer-inner">
       <div class="row-buffer-open">
         {rows.length > 0 && <span class="dram-code">ROW HIT</span>}
-        <span>OPEN ROW</span>
-        <strong data-open-row>{rows[0]?.code ?? '—'}</strong>
+        <span>OPEN ROW:</span>
+        <strong data-open-row>{rows[0]?.address ?? '—'}</strong>
         <span class="row-buffer-title" data-row-title>{rows[0]?.text}</span>
       </div>
       <output data-reading-percent aria-hidden="true">0%</output>
@@ -70,7 +70,8 @@ const revised = formatDate(bank.updated);
         <h2>BANK TELEMETRY</h2>
         <dl>
           <div><dt>ADDRESS</dt><dd class="dram-address">{bank.address}</dd></div>
-          <div><dt>ROWS</dt><dd>{rows.length}</dd></div>
+          <div><dt>SUBARRAYS</dt><dd>{metrics.subarrays}</dd></div>
+          <div><dt>WORDLINES</dt><dd>{metrics.wordlines}</dd></div>
           {metrics.formulas > 0
             ? <div><dt>KATEX</dt><dd data-formula-count>{metrics.formulas}</dd></div>
             : <div><dt>WORDS</dt><dd>{metrics.words}</dd></div>}

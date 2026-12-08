@@ -1,6 +1,5 @@
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import type { MarkdownHeading } from 'astro';
-import { wordline } from '@/utils/rehype-note-metrics.mjs';
 
 export type Note = CollectionEntry<'notes'>;
 
@@ -27,16 +26,25 @@ interface NoteMetrics {
   formulas: number;
   words: number;
   minutes: number;
+  subarrays: number;
+  wordlines: number;
+  rowAddresses: RowAddress[];
 }
 
-export type NoteRow = MarkdownHeading & { code: string };
+interface RowAddress {
+  code: string;
+  address: string;
+}
+
+export type NoteRow = MarkdownHeading & RowAddress;
 
 export async function renderNote(note: Note) {
   const { Content, headings, remarkPluginFrontmatter } = await render(note);
-  const rows: NoteRow[] = headings
-    .filter(({ depth, slug }) => (depth === 2 || depth === 3) && slug !== 'footnote-label')
-    .map((heading, index) => ({ ...heading, code: wordline(index) }));
   const metrics = remarkPluginFrontmatter.dramMetrics as NoteMetrics | undefined;
   if (!metrics) throw new Error(`Missing reading metrics for ${notePath(note)}`);
+  // The rehype plugin and Astro collect the same headings in document order.
+  const rows: NoteRow[] = headings
+    .filter(({ depth, slug }) => (depth === 2 || depth === 3) && slug !== 'footnote-label')
+    .map((heading, index) => ({ ...heading, ...metrics.rowAddresses[index] }));
   return { Content, rows, metrics };
 }

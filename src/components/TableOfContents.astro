@@ -5,6 +5,17 @@ interface Props {
   headings: NoteRow[];
 }
 const { headings } = Astro.props;
+const entries: { heading: NoteRow; children: NoteRow[] }[] = [];
+let subarrayChildren: NoteRow[] | undefined;
+for (const heading of headings) {
+  if (heading.depth === 3 && subarrayChildren) {
+    subarrayChildren.push(heading);
+  } else {
+    const children: NoteRow[] = [];
+    entries.push({ heading, children });
+    if (heading.depth === 2) subarrayChildren = children;
+  }
+}
 ---
 {headings.length > 0 && (
   <aside class="toc-column">
@@ -12,12 +23,23 @@ const { headings } = Astro.props;
       <summary>ROW DECODER</summary>
       <nav aria-label="章节目录">
         <ul>
-          {headings.map(({ depth, slug, text, code }, index) => (
-            <li class:list={{ 'toc-child': depth === 3 }}>
-              <a href={'#' + encodeURIComponent(slug)} data-heading={slug} data-wordline={code}
+          {entries.map(({ heading: { depth, slug, text, code, address }, children }, index) => (
+            <li class:list={{ 'toc-subarray': depth === 2 }}>
+              <a href={'#' + encodeURIComponent(slug)} data-heading={slug} data-row-address={address}
                 aria-current={index === 0 ? 'location' : undefined}>
                 <span class="toc-code">{code}</span><span data-heading-title>{text}</span>
               </a>
+              {children.length > 0 && (
+                <ul class="toc-wordlines">
+                  {children.map((child) => (
+                    <li>
+                      <a href={'#' + encodeURIComponent(child.slug)} data-heading={child.slug} data-row-address={child.address}>
+                        <span class="toc-code">{child.code}</span><span data-heading-title>{child.text}</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </li>
           ))}
         </ul>

@@ -19,7 +19,8 @@ export default defineConfig({
       footnoteBackLabel: '返回正文',
       footnoteLabelProperties: { className: [] },
     },
-    rehypePlugins: [rehypeKatex, rehypeCjkSpacing, rehypeNoteMetrics],
+    // The tuple changes Astro's config digest and invalidates cached flat row metadata.
+    rehypePlugins: [rehypeKatex, rehypeCjkSpacing, [rehypeNoteMetrics, {}]],
     shikiConfig: { theme: 'github-light' },
     smartypants: false,
   },

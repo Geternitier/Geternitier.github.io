@@ -9,8 +9,8 @@ const progress = buffer.querySelector<HTMLProgressElement>('progress')!;
 const headings = [...reading.querySelectorAll<HTMLAnchorElement>('[data-heading]')].flatMap((link) => {
   const heading = document.getElementById(link.dataset.heading ?? '');
   if (!heading) return [];
-  const code = link.dataset.wordline ?? '';
-  return [{ heading, link, code, title: link.querySelector('[data-heading-title]')?.textContent ?? '' }];
+  const address = link.dataset.rowAddress ?? '';
+  return [{ heading, link, address, title: link.querySelector('[data-heading-title]')?.textContent ?? '' }];
 });
 
 let active: (typeof headings)[number] | undefined;
@@ -26,7 +26,7 @@ function updateReading() {
   if (current && current !== active) {
     active?.link.removeAttribute('aria-current');
     current.link.setAttribute('aria-current', 'location');
-    openRow.textContent = current.code;
+    openRow.textContent = current.address;
     rowTitle.textContent = current.title;
     active = current;
   }

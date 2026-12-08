@@ -1,12 +1,10 @@
-/** @param {number} index */
-export function wordline(index) {
-  return 'WL' + String(index).padStart(2, '0');
-}
-
 export default function rehypeNoteMetrics() {
   return (tree, file) => {
     let formulas = 0;
-    let rows = 0;
+    let subarrays = 0;
+    let nextWordline = 0;
+    let subarray;
+    const rowAddresses = [];
     const prose = [];
 
     function visit(node) {
@@ -16,8 +14,16 @@ export default function rehypeNoteMetrics() {
         return;
       }
       if ((node.tagName === 'h2' || node.tagName === 'h3') && node.properties.id !== 'footnote-label') {
-        if (node.tagName === 'h2') node.properties.dataWordline = wordline(rows);
-        rows++;
+        if (node.tagName === 'h2') {
+          subarray = 'SA' + subarrays++;
+          nextWordline = 0;
+          node.properties.dataRowCode = subarray;
+          rowAddresses.push({ code: subarray, address: subarray });
+        } else {
+          const code = 'WL' + String(nextWordline++).padStart(2, '0');
+          node.properties.dataRowCode = code;
+          rowAddresses.push({ code, address: subarray ? `${subarray}·${code}` : code });
+        }
       }
       if (['pre', 'code', 'script', 'style'].includes(node.tagName)) return;
       if (node.type === 'text') prose.push(node.value);
@@ -32,6 +38,9 @@ export default function rehypeNoteMetrics() {
       formulas,
       words: han + words,
       minutes: Math.max(1, Math.ceil(han / 350 + words / 200)),
+      subarrays,
+      wordlines: rowAddresses.length - subarrays,
+      rowAddresses,
     };
   };
 }

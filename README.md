@@ -49,7 +49,7 @@ $$
 
 - **Rank** 取一级学科目录，按 `src/site.config.ts` 的学科顺序为有已发布笔记的学科分配 `RK0`、`RK1` 等。旧笔记可用 `category` 指定学科。
 - **Chip** 默认取笔记的父目录，在各 Rank 内按专题配置顺序编为 `CHP0`、`CHP1` 等。未登记的专题自动出现，按目录名排序并排在已配置专题之后。可配置中文名、英文名和简介，或用 `topic`、`topicSlug` 定制名称与路径。没有专题目录或专题字段的笔记归入「综合笔记」。
-- **Bank** 在各 Chip 内按 `order` 分配 `BK01`、`BK02` 等。没填 `order` 的笔记排在有序笔记之后，按 `date` 从早到晚排列。分类页也可按 `updated` 倒序浏览，缺省用 `date`。完整地址如 `RK0·CHP0·BK01`，文章的 H2、H3 依次获得 `WL00`、`WL01` 等编号。
+- **Bank** 在各 Chip 内按 `order` 分配 `BK01`、`BK02` 等。没填 `order` 的笔记排在有序笔记之后，按 `date` 从早到晚排列。分类页也可按 `updated` 倒序浏览，缺省用 `date`。完整地址如 `RK0·CHP0·BK01`。文章的 H2 依次获得 Subarray 编号 `SA0`、`SA1` 等，每个 Subarray 内的 H3 独立从 `WL00` 开始编号。
 - 空 Rank 和空 Chip 不生成公开路由，`draft: true` 不参与编址、RSS 或搜索。编号随已发布内容和配置顺序重新计算。
 - 示例笔记的阅读链接为 `/notes/math/real-analysis/01-measure/`。移动已发布笔记时，可用 `slug` 保留原地址。六篇高等代数笔记继续使用 `/notes/algebra-*/`。
 
