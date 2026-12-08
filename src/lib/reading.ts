@@ -99,14 +99,6 @@ for (const pre of prose.querySelectorAll<HTMLPreElement>('pre')) {
   shell.append(toolbar, pre);
 }
 
-for (const table of prose.querySelectorAll('table')) {
-  if (table.parentElement?.classList.contains('table-scroll')) continue;
-  const wrapper = document.createElement('div');
-  wrapper.className = 'table-scroll';
-  table.before(wrapper);
-  wrapper.append(table);
-}
-
 const sidePanel = reading.querySelector<HTMLElement>('[data-aside-notes]')!;
 const footnotes = prose.querySelector<HTMLElement>('[data-footnotes]');
 const sidenotes = [...prose.querySelectorAll<HTMLElement>('[data-sidenote-origin]')].flatMap((origin) => {

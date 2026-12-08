@@ -200,17 +200,16 @@ button { cursor: pointer; }
 .prose blockquote > :last-child { margin-bottom: 0; }
 .prose blockquote .katex-display { background: #fff; }
 .prose figure { margin-block: 1.35em; text-align: center; }
-.prose figure > p, .prose figcaption > p { margin-block: 0; }
+.prose :is(figure, figcaption, .table-caption, caption) > p { margin-block: 0; }
 .prose img { max-width: 100%; height: auto; border-radius: 12px; }
 .prose figure img { display: block; margin-inline: auto; padding: .6rem; border: 1px solid var(--border); background: #fff; }
-.prose figcaption { color: var(--muted); font-size: .84rem; text-align: center; margin-top: .55em; }
-.prose .table-caption { display: block; width: 100%; margin-block: 1.25em .45em; color: var(--muted); font-size: .86rem; line-height: 1.6; text-align: center; }
-.prose .table-caption > p { margin-block: 0; }
-.prose .table-caption + .table-scroll { margin-top: .35em; }
+.prose :is(figcaption, .table-caption, caption) { color: var(--muted); font-size: .84rem; text-align: center; margin-top: .55em; }
+.prose .table-caption { display: block; width: 100%; margin-bottom: 1.35rem; }
 .prose hr { border-color: var(--border); margin-block: 2.35em; }
 .prose .table-scroll { display: block; width: 100%; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.prose .table-scroll:has(+ .table-caption) { margin-bottom: 0; }
 .prose table { display: table; width: 100%; border-collapse: separate; border-spacing: 0; font-size: .88em; }
-.prose caption { display: table-caption; caption-side: top; margin-bottom: .45em; color: var(--muted); font-size: .86rem; line-height: 1.6; text-align: center; }
+.prose caption { display: table-caption; caption-side: bottom; }
 .prose :is(th, td) { padding: .58em .76em; border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); text-align: left; }
 .prose :is(th, td) > p { margin-block: 0; }
 .prose :is(th, td) > p + p { margin-top: .45em; }
