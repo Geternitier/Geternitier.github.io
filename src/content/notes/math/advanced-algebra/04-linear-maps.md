@@ -1,5 +1,5 @@
 ---
-title: "高等代数 · 线性映射"
+title: "线性映射"
 description: "围绕线性映射、相似对角化和 Jordan 标准形，整理如何借助合适的基理解算子。"
 date: 2026-09-07
 category: math

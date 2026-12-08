@@ -4,7 +4,7 @@ import Icon from './Icon.astro';
 <dialog id="note-search" class="search-dialog" aria-labelledby="search-label">
   <div class="search-head">
     <label id="search-label" for="search-input">BUS LOOKUP</label>
-    <input id="search-input" type="search" placeholder="标题、专题、标签或地址" autocomplete="off" />
+    <input id="search-input" type="search" placeholder="标题、专题或物理地址" autocomplete="off" />
     <button type="button" class="close-search" aria-label="关闭搜索"><Icon name="close" size={18} /></button>
   </div>
   <p class="search-status" data-search-status role="status"></p>
@@ -72,7 +72,7 @@ import Icon from './Icon.astro';
         const meta = document.createElement('span');
         link.href = entry.url;
         title.textContent = entry.title;
-        meta.textContent = [entry.category, entry.topic].filter(Boolean).join(' / ') + ' · ' + entry.description;
+        meta.textContent = [entry.category, entry.topic].filter(Boolean).join(' / ');
         const copy = document.createElement('div');
         const address = document.createElement('code');
         address.className = 'dram-address';

@@ -8,7 +8,7 @@ interface Props {
 }
 
 const { bank } = Astro.props;
-const { title, description } = bank.note.data;
+const { title } = bank.note.data;
 const { metrics } = await renderNote(bank.note);
 const timestamp = formatDate(bank.updated);
 const ageDays = Math.max(0, (Date.now() - bank.updated.getTime()) / 86_400_000);
@@ -19,7 +19,6 @@ const recency = Math.exp(-ageDays / 90);
     <span class="dram-address">{bank.address}</span>
     <div class="note-text">
       <h3>{title}</h3>
-      <p>{description}</p>
     </div>
     <div class="note-meta">
       <div class="note-recency">

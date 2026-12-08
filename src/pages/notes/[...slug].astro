@@ -5,6 +5,8 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import TableOfContents from '@/components/TableOfContents.astro';
 import ArticleNavigation from '@/components/ArticleNavigation.astro';
 import { formatDate, publishedNotes, renderNote } from '@/lib/notes';
+import { site } from '@/site.config';
+import { formatWordCount } from '@/utils/category-directory';
 import { addressBus, banksByNote, buildTaxonomy } from '@/utils/taxonomy';
 
 export const getStaticPaths = (async () => {
@@ -32,11 +34,11 @@ export const getStaticPaths = (async () => {
 
 const { bank, chip, rank, previous, next, related } = Astro.props;
 const { Content, rows, metrics } = await renderNote(bank.note);
-const { title, description, date, tags } = bank.note.data;
+const { title, description, date } = bank.note.data;
 const timestamp = formatDate(date);
 const revised = formatDate(bank.updated);
 ---
-<BaseLayout title={title} description={description} bus={addressBus(rank, chip, bank)} reading>
+<BaseLayout documentTitle={`${title} · ${chip.name} | ${site.name}`} description={description} bus={addressBus(rank, chip, bank)} reading>
   <div class="row-buffer" data-row-buffer>
     <div class="shell row-buffer-inner">
       <div class="row-buffer-open">
@@ -54,13 +56,12 @@ const revised = formatDate(bank.updated);
     <div class="reading-main">
       <header class="article-header">
         <h1>{title}</h1>
-        <p class="article-description">{description}</p>
         <div class="article-meta">
           <time datetime={timestamp}>{timestamp}</time>
+          <span>{formatWordCount(metrics.words)}</span>
           <span>{metrics.minutes} 分钟阅读</span>
           {revised !== timestamp && <span>更新于 <time datetime={revised}>{revised}</time></span>}
         </div>
-        {tags.length > 0 && <ul class="article-tags" aria-label="标签">{tags.map((tag) => <li>{tag}</li>)}</ul>}
       </header>
       <div class="prose" data-prose><Content /></div>
       <ArticleNavigation previous={previous} next={next} related={related} />

@@ -1,5 +1,5 @@
 ---
-title: "计算机系统 · 存储"
+title: "存储"
 description: "贯通 DRAM/SRAM/Cache 与外存硬件结构，并深入虚拟内存、分页分段、伙伴系统与地址转换。"
 date: 2026-12-07
 category: cs

@@ -1,5 +1,5 @@
 ---
-title: "计算机系统 · 数字电路"
+title: "数字电路"
 description: "梳理数制编码、IEEE 754 浮点、海明码与 CRC、逻辑代数化简及组合与时序逻辑电路设计。"
 date: 2026-12-07
 category: cs

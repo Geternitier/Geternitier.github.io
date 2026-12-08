@@ -2,15 +2,42 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import DramRefreshHero from '@/components/DramRefreshHero.astro';
 import DimmRank from '@/components/DimmRank.astro';
-import NoteList from '@/components/NoteList.astro';
-import { publishedNotes } from '@/lib/notes';
+import { formatDate, publishedNotes, renderNote } from '@/lib/notes';
+import { formatWordCount } from '@/utils/category-directory';
 import { buildTaxonomy } from '@/utils/taxonomy';
 import { site } from '@/site.config';
 import '@fontsource-variable/noto-sans-sc';
 
 const taxonomy = buildTaxonomy(await publishedNotes());
-const banks = taxonomy.flatMap((rank) => rank.chips.flatMap((chip) => chip.banks))
-  .sort((a, b) => b.updated.getTime() - a.updated.getTime());
+const recentGroups = await Promise.all(
+  taxonomy
+    .flatMap((rank) =>
+      rank.chips.map((chip) => ({
+        rank,
+        chip,
+        latest: Math.max(...chip.banks.map((bank) => bank.updated.getTime())),
+      })),
+    )
+    .sort((a, b) =>
+      b.latest - a.latest
+      || a.rank.rankCode.localeCompare(b.rank.rankCode)
+      || a.chip.chipCode.localeCompare(b.chip.chipCode),
+    )
+    .map(async ({ rank, chip }) => ({
+      rank,
+      chip,
+      banks: await Promise.all(
+        chip.banks.map(async (bank) => {
+          const { metrics } = await renderNote(bank.note);
+          return {
+            bank,
+            words: formatWordCount(metrics.words),
+            timestamp: formatDate(bank.updated),
+          };
+        }),
+      ),
+    })),
+);
 ---
 <BaseLayout home bus={[{ label: 'AUTO-REFRESH', href: '/' }]}>
   <section class="home-hero" aria-labelledby="hero-title">
@@ -33,7 +60,40 @@ const banks = taxonomy.flatMap((rank) => rank.chips.flatMap((chip) => chip.banks
     )}
     <section aria-labelledby="recent-title">
       <h2 id="recent-title" class="dram-layer-label">RECENT BANK ACCESS</h2>
-      <NoteList banks={banks} />
+      {recentGroups.length > 0 ? (
+        <div class="recent-groups">
+          {recentGroups.map(({ rank, chip, banks }) => (
+            <section class="recent-group" aria-label={`${rank.name} / ${chip.name}`}>
+              <header class="recent-group-head">
+                <div class="recent-group-title">
+                  <span class="dram-code">{rank.rankCode}·{chip.chipCode}</span>
+                  <span class="recent-group-rank">{rank.name}</span>
+                  <span class="recent-group-sep" aria-hidden="true">/</span>
+                  <h3>{chip.name}</h3>
+                  <span class="recent-group-count">{banks.length} 篇</span>
+                </div>
+                <a class="recent-group-link" href={chip.url}>进入专题 →</a>
+              </header>
+              <ul class="recent-bank-grid">
+                {banks.map(({ bank, words, timestamp }) => (
+                  <li>
+                    <a class="recent-bank-row" href={bank.url}>
+                      <span class="recent-bank-main">
+                        <span class="dram-code">{bank.bankCode}</span>
+                        <span class="recent-bank-title">{bank.note.data.title}</span>
+                      </span>
+                      <span class="recent-bank-meta">
+                        <span>{words}</span>
+                        <time datetime={timestamp}>{timestamp}</time>
+                      </span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </div>
+      ) : <p class="empty-state">暂无笔记</p>}
     </section>
   </div>
 </BaseLayout>
@@ -88,6 +148,97 @@ const banks = taxonomy.flatMap((rank) => rank.chips.flatMap((chip) => chip.banks
     50% { transform: translateY(4px); opacity: 1; }
   }
   .recent { display: grid; gap: clamp(1.45rem, 3.5vw, 2.3rem); padding-top: clamp(1.75rem, 4vw, 3rem); }
+  .recent-groups { display: grid; gap: .95rem; }
+  .recent-group {
+    border: 1px solid #dce6fa;
+    border-radius: 14px;
+    background: #fff;
+    overflow: hidden;
+  }
+  .recent-group-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: .45rem .85rem;
+    padding: .7rem .95rem;
+    background: var(--paper);
+    border-bottom: 1px solid var(--border);
+  }
+  .recent-group-title {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .36rem .5rem;
+    min-width: 0;
+  }
+  .recent-group-rank { color: var(--muted); font-size: .8rem; font-weight: 550; }
+  .recent-group-sep { color: #9aa7bf; font-size: .78rem; }
+  .recent-group-title h3 { color: var(--ink); font-size: .95rem; font-weight: 660; line-height: 1.4; }
+  .recent-group-count { color: var(--muted); font: 500 .72rem/1.5 var(--mono); }
+  .recent-group-link {
+    color: var(--blue-text);
+    font-size: .78rem;
+    font-weight: 600;
+    white-space: nowrap;
+    padding: .16rem .42rem;
+    border-radius: 6px;
+    transition: background .16s;
+  }
+  .recent-group-link:is(:hover, :focus-visible) { background: var(--soft); }
+  .recent-bank-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .48rem;
+    padding: .65rem;
+  }
+  .recent-bank-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .6rem;
+    min-width: 0;
+    padding: .6rem .78rem;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: #fff;
+    transition: background .16s, border-color .16s;
+  }
+  .recent-bank-row:is(:hover, :focus-visible) { background: var(--paper); border-color: #b6c5fc; }
+  .recent-bank-main {
+    display: flex;
+    align-items: center;
+    gap: .52rem;
+    min-width: 0;
+  }
+  .recent-bank-title {
+    color: var(--ink);
+    font-size: .9rem;
+    font-weight: 640;
+    line-height: 1.4;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .recent-bank-row:is(:hover, :focus-visible) .recent-bank-title { color: var(--blue-text); }
+  .recent-bank-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    flex: none;
+    color: var(--muted);
+    font: .71rem/1.5 var(--mono);
+    white-space: nowrap;
+  }
+  @media (max-width: 720px) {
+    .recent-bank-grid { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 420px) {
+    .recent-group-head { padding: .62rem .75rem; }
+    .recent-bank-grid { padding: .52rem; gap: .4rem; }
+    .recent-bank-row { padding: .56rem .65rem; gap: .45rem; }
+    .recent-bank-meta { gap: .38rem; font-size: .67rem; }
+  }
   @media (prefers-reduced-motion: reduce) {
     .scroll-cue span { animation: none; }
   }

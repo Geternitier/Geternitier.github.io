@@ -1,5 +1,5 @@
 ---
-title: "计算机系统 · 总线与 I/O"
+title: "总线与 I/O"
 description: "整理总线事务与定时、I/O 接口与中断 DMA、设备管理缓冲假脱机以及文件系统的逻辑与物理实现。"
 date: 2026-12-07
 category: cs

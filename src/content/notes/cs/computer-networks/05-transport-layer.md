@@ -1,5 +1,5 @@
 ---
-title: "计算机网络 · 传输层"
+title: "传输层"
 description: "对比 UDP 与 TCP 机制，深入拆解三次握手与四次挥手、可靠传输、流量控制及拥塞控制算法。"
 date: 2026-12-07
 category: cs

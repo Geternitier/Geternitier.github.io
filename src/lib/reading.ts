@@ -100,6 +100,7 @@ for (const pre of prose.querySelectorAll<HTMLPreElement>('pre')) {
 }
 
 for (const table of prose.querySelectorAll('table')) {
+  if (table.parentElement?.classList.contains('table-scroll')) continue;
   const wrapper = document.createElement('div');
   wrapper.className = 'table-scroll';
   table.before(wrapper);

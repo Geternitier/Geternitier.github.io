@@ -1,5 +1,5 @@
 ---
-title: "计算机网络 · 网络层"
+title: "网络层"
 description: "系统梳理 IPv4/IPv6 编址、ARP/NAT/DHCP、RIP/OSPF/BGP 路由协议及 IP 分组转发与 ICMP。"
 date: 2026-12-07
 category: cs

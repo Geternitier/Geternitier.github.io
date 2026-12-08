@@ -1,5 +1,5 @@
 ---
-title: "高等代数 · 线性方程组"
+title: "线性方程组"
 description: "从矩阵记号和高斯消元出发，整理解的结构、行列式及拉普拉斯展开。"
 date: 2026-10-26
 category: math

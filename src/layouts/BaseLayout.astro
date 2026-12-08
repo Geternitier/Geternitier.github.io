@@ -9,6 +9,7 @@ import '@/styles/global.css';
 
 interface Props {
   title?: string;
+  documentTitle?: string;
   description?: string;
   home?: boolean;
   noindex?: boolean;
@@ -16,8 +17,8 @@ interface Props {
   reading?: boolean;
 }
 
-const { title, description = site.description, home = false, noindex = false, reading = false, bus = [] } = Astro.props;
-const pageTitle = title ? title + ' · ' + site.name : site.name;
+const { title, documentTitle, description = site.description, home = false, noindex = false, reading = false, bus = [] } = Astro.props;
+const pageTitle = documentTitle ?? (title ? title + ' · ' + site.name : site.name);
 const canonical = Astro.site && new URL(Astro.url.pathname, Astro.site);
 ---
 <!doctype html>

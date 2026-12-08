@@ -1,5 +1,5 @@
 ---
-title: "高等代数 · 多项式环"
+title: "多项式环"
 description: "从一元多项式的代数结构切入，依次梳理整除、最大公因式和唯一分解。"
 date: 2026-09-07
 category: math

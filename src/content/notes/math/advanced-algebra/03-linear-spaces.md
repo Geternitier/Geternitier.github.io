@@ -1,5 +1,5 @@
 ---
-title: "高等代数 · 线性空间"
+title: "线性空间"
 description: "从向量空间公理出发，串联线性相关、基与维数、秩、子空间和商空间。"
 date: 2026-10-26
 category: math

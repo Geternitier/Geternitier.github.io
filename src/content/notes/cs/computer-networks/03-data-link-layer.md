@@ -1,5 +1,5 @@
 ---
-title: "计算机网络 · 数据链路层"
+title: "数据链路层"
 description: "围绕成帧透明传输、差错与流量控制、CSMA/CD 与 CSMA/CA、PPP 及以太网交换机与 VLAN 展开。"
 date: 2026-12-07
 category: cs

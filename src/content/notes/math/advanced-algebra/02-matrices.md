@@ -1,5 +1,5 @@
 ---
-title: "高等代数 · 矩阵"
+title: "矩阵"
 description: "梳理矩阵乘法、可逆性与相抵，并用分块矩阵处理复杂运算。"
 date: 2026-10-26
 category: math

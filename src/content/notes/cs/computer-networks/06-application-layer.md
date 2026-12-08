@@ -1,5 +1,5 @@
 ---
-title: "计算机网络 · 应用层"
+title: "应用层"
 description: "梳理 DNS 域名解析、FTP 文件传输、电子邮件协议簇与 HTTP 连接模型、报文结构及状态码。"
 date: 2026-12-07
 category: cs
