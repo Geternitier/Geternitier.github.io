@@ -1,5 +1,28 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" fill="none">
-  <rect width="40" height="40" rx="12" fill="#e9eeff"/>
-  <path d="M8.5 25.5c2.8-8.6 8-13.4 13.3-12.3 4.9 1 6 6.7 1.7 10.8-4 3.8-10.2 3.1-12.8-.5" stroke="#4D6BFE" stroke-width="2.8" stroke-linecap="round"/>
-  <circle cx="28" cy="12.5" r="2.85" fill="#4D6BFE"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="dram-icon-bg" x1="32" y1="2" x2="32" y2="62" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="58%" stop-color="#F4F7FF"/>
+      <stop offset="100%" stop-color="#E7EEFF"/>
+    </linearGradient>
+    <linearGradient id="dram-icon-bank-active" x1="22" y1="40" x2="42" y2="51" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#5876FF"/>
+      <stop offset="100%" stop-color="#354FC8"/>
+    </linearGradient>
+    <linearGradient id="dram-icon-vec" x1="32" y1="10" x2="32" y2="40" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4D6BFE"/>
+      <stop offset="100%" stop-color="#2D46BE"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#dram-icon-bg)" stroke="#CCD9FC" stroke-width="1.5"/>
+  <path d="M16 45.8L32 55L48 45.8" stroke="#B4C4FC" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M32 27.3L41.2 32.6L32 37.9L22.8 32.6Z" fill="#D5E0FE"/>
+  <path d="M21.2 33.7L30.4 39L21.2 44.3L12 39Z" fill="#90A6FF"/>
+  <path d="M42.8 33.7L52 39L42.8 44.3L33.6 39Z" fill="#6B86FF"/>
+  <path d="M32 40.1L41.2 45.4L32 50.7L22.8 45.4Z" fill="url(#dram-icon-bank-active)"/>
+  <path d="M32 37.5V25.5" stroke="#F6F9FF" stroke-width="6.8" stroke-linecap="round"/>
+  <path d="M32 31.2L38.5 27.5V35.2" stroke="#4D6BFE" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M32 39V12.5" stroke="url(#dram-icon-vec)" stroke-width="4.2" stroke-linecap="round"/>
+  <path d="M24.2 19.6L32 11.2L39.8 19.6" stroke="#354FC8" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="32" cy="39" r="3.4" fill="#2D46BE"/>
 </svg>
