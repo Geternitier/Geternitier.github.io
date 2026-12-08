@@ -211,10 +211,22 @@ button { cursor: pointer; }
 .prose tr:last-child td:last-child { border-bottom-right-radius: 10px; }
 
 .prose .katex { font-size: 1.08em; }
-.prose .katex-display { display: block; overflow: auto hidden; border: 1px solid var(--border); border-radius: 12px; margin: 1.2em 0; position: relative; padding: 1.6em .9em .85em; background: var(--paper); }
+.prose .katex:not(.katex-display *) { display: inline; overflow: visible; }
+.prose .katex-display {
+  display: block;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: #d2deec transparent;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  margin: 1.2em 0;
+  position: relative;
+  padding: 1.6em .9em 1.15em;
+  background: var(--paper);
+}
 .prose .katex-display::before { content: "1C" / ""; position: absolute; top: .38rem; right: .62rem; color: #6d80ae; font: .62rem/1.3 var(--mono); }
 .prose .katex-display > .katex { display: block; width: max-content; min-width: 100%; }
-.prose .katex:not(.katex-display > .katex) { display: inline-block; max-width: 100%; overflow-x: auto; overflow-y: hidden; vertical-align: -.87em; padding-block: .17em .48em; }
 .prose code, .prose pre, .code-toolbar { font-family: var(--mono); }
 .prose :not(pre) > code { background: var(--soft); color: #344786; border-radius: 5px; padding: .14em .33em; font-size: .86em; overflow-wrap: anywhere; }
 .prose pre { white-space: pre; overflow: auto; padding: 1rem; border: 1px solid var(--border); border-radius: 12px; font-size: .83rem; line-height: 1.65; }
@@ -260,6 +272,7 @@ button { cursor: pointer; }
   .toc[open] summary { margin-bottom: .45rem; }
   .article-header { padding-bottom: 1rem; }
   .prose { line-height: 1.8; }
+  .prose .katex:not(.katex-display *) { font-size: 1em; }
 }
 @media (max-width: 650px) {
   .shell, .reading { width: calc(100% - 2rem); }
