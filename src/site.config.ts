@@ -4,6 +4,11 @@ export const categories = {
     description: '沿着定义、证明和反例追问形式背后的结构。',
     background: '#EFF6FF', color: '#1D4ED8',
   },
+  cs: {
+    name: '计算机科学', english: 'Computer Science',
+    description: '从数字电路、存储层次到网络协议，逐层拆解现代计算系统的底层机理。',
+    background: '#F0FDFA', color: '#0F766E',
+  },
   ml: {
     name: '机器学习', english: 'Machine Learning',
     description: '从目标函数到可复现的实验，理解模型如何学会预测。',
@@ -41,6 +46,8 @@ export const topics: Readonly<Record<string, TopicMetadata>> = {
   'mathematical-analysis': { name: '数学分析', english: 'Mathematical Analysis', description: '实数、极限、微积分与级数收敛。' },
   'real-analysis': { name: '实分析', english: 'Real Analysis', description: '测度空间、勒贝格积分、收敛定理与 Lp 空间。' },
   probability: { name: '概率论与数理统计', english: 'Probability and Statistics', description: '随机变量、分布、极限定理与统计推断。' },
+  'computer-networks': { name: '计算机网络', english: 'Computer Networks', description: '沿五层协议栈自底向上，梳理物理传输、介质访问、路由转发、可靠传输与应用层协议。' },
+  'computer-systems': { name: '计算机系统', english: 'Computer Systems', description: '贯通数字电路、存储层次、指令流水线与操作系统，理解软硬件协同工作的底层机制。' },
   optimization: { name: '优化理论', english: 'Optimization', description: '凸分析、迭代方法与非凸优化。' },
   'deep-learning': { name: '深度学习', english: 'Deep Learning', description: '表示学习、注意力机制与模型训练。' },
   'institutional-econ': { name: '制度经济学', english: 'Institutional Economics', description: '产权、交易费用与制度变迁。' },

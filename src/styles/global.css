@@ -201,18 +201,29 @@ button { cursor: pointer; }
 .prose blockquote { border-left: 3px solid #8599ff; border-radius: 0 12px 12px 0; background: var(--paper); color: #344363; padding: .65em 1.05em; font-family: var(--serif); }
 .prose blockquote > :first-child { margin-top: 0; }
 .prose blockquote > :last-child { margin-bottom: 0; }
+.prose blockquote .katex-display { background: #fff; }
+.prose figure { margin-block: 1.35em; text-align: center; }
+.prose figure > p, .prose figcaption > p { margin-block: 0; }
 .prose img { max-width: 100%; height: auto; border-radius: 12px; }
+.prose figure img { display: block; margin-inline: auto; padding: .6rem; border: 1px solid var(--border); background: #fff; }
 .prose figcaption { color: var(--muted); font-size: .84rem; text-align: center; margin-top: .55em; }
+.prose .table-caption { margin-block: 1.25em .45em; color: var(--muted); font-size: .86rem; text-align: center; }
+.prose .table-caption > p { margin-block: 0; }
+.prose .table-caption + .table-scroll { margin-top: .35em; }
 .prose hr { border-color: var(--border); margin-block: 2.35em; }
 .prose .table-scroll { overflow-x: auto; }
 .prose table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: .88em; }
 .prose :is(th, td) { padding: .58em .76em; border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); text-align: left; }
+.prose :is(th, td) > p { margin-block: 0; }
+.prose :is(th, td) > p + p { margin-top: .45em; }
 .prose :is(th, td):first-child { border-left: 1px solid var(--border); }
 .prose th { border-top: 1px solid var(--border); background: var(--paper); color: var(--ink); font-weight: 660; }
 .prose th:first-child { border-top-left-radius: 10px; }
 .prose th:last-child { border-top-right-radius: 10px; }
 .prose tr:last-child td:first-child { border-bottom-left-radius: 10px; }
 .prose tr:last-child td:last-child { border-bottom-right-radius: 10px; }
+.prose table.complex-table { border-collapse: collapse; border: 1px solid var(--border); }
+.prose table.complex-table :is(th, td) { border: 1px solid var(--border); border-radius: 0; vertical-align: middle; }
 
 .prose .katex { font-size: 1.08em; }
 .prose .katex:not(.katex-display *) { display: inline; overflow: visible; }
