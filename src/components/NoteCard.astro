@@ -1,5 +1,6 @@
 ---
 import { formatDate, renderNote } from '@/lib/notes';
+import { formatWordCount } from '@/utils/category-directory';
 import type { Bank } from '@/utils/taxonomy';
 
 interface Props {
@@ -25,7 +26,7 @@ const recency = Math.exp(-ageDays / 90);
         <span aria-hidden="true" style={{ '--recency': recency }}></span>
         <time datetime={timestamp}>{timestamp}</time>
       </div>
-      <span>{metrics.formulas > 0 && <>{metrics.formulas} 公式 · </>}{metrics.minutes} 分钟</span>
+      <span>{formatWordCount(metrics.words)} · {metrics.minutes} 分钟</span>
     </div>
   </a>
 </li>

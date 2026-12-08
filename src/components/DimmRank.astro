@@ -25,7 +25,7 @@ const { rank, selected = false, current = false, showChips = false } = Astro.pro
       ))}
     </ul>
   )}
-  {selected && <span class="dimm-trace" aria-hidden="true"><b>CS# → {rank.rankCode}</b></span>}
+  <span class="dimm-trace" aria-hidden="true" hidden={!selected}><b>CS# → {rank.rankCode}</b></span>
 </div>
 
 <style>
@@ -48,7 +48,7 @@ const { rank, selected = false, current = false, showChips = false } = Astro.pro
   }
   .dimm-rank:is(:hover, :focus-within) { border-color: #b6c5fc; background: #fcfdff; }
   .dimm-rank.is-selected { border-color: var(--blue); background: var(--paper); }
-  .dimm-rank.is-selected::after { background: repeating-linear-gradient(90deg, #869aff 0 5px, transparent 5px 9px); }
+  .dimm-rank.is-selected::after { background: repeating-linear-gradient(90deg, #cca45d 0 5px, transparent 5px 9px); }
   .dimm-core { display: grid; align-content: start; gap: .45rem; padding: .8rem .95rem .6rem; border-radius: 12px; }
   .dimm-core:focus-visible { outline-offset: -3px; }
   .dimm-meta { display: flex; align-items: center; justify-content: space-between; gap: .45rem; font: .68rem/1.5 var(--mono); color: var(--muted); }

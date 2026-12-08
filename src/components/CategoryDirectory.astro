@@ -2,8 +2,9 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import DimmRank from '@/components/DimmRank.astro';
 import Icon from '@/components/Icon.astro';
-import { formatDate, renderNote } from '@/lib/notes';
-import { addressBus, type Chip, type Rank, type Taxonomy } from '@/utils/taxonomy';
+import { renderNote } from '@/lib/notes';
+import { bankCapacity, dieColumns, directoryPage, directoryUrl, formatWordCount, type DirectoryRank } from '@/utils/category-directory';
+import type { Chip, Rank, Taxonomy } from '@/utils/taxonomy';
 
 interface Props {
   taxonomy: Taxonomy;
@@ -12,16 +13,25 @@ interface Props {
 }
 
 const { taxonomy, domain, topic } = Astro.props;
-const rank = domain ?? taxonomy[0];
-const chip = topic ?? rank?.chips[0];
-const bus = domain ? addressBus(domain, topic) : [{ label: 'DIMM', href: '/categories/' }];
-const title = [domain?.name, topic?.name].filter(Boolean).join(' · ') || '分类';
-const banks = await Promise.all((chip?.banks ?? []).map(async (bank) => {
-  const { metrics } = await renderNote(bank.note);
-  return { ...bank, metrics };
-}));
+const ranks: DirectoryRank[] = await Promise.all(taxonomy.map(async ({ url, rankCode, name, description, chips }) => ({
+  url, rankCode, name, description,
+  chips: await Promise.all(chips.map(async ({ url, chipCode, name: chipName, english, description, banks }) => ({
+    url, chipCode, name: chipName, english, description,
+    banks: await Promise.all(banks.map(async ({ note, url, bankCode, address, updated }) => {
+      const { title, description, tags } = note.data;
+      const { metrics } = await renderNote(note);
+      const prefix = chipName + ' · ';
+      return {
+        url, bankCode, words: metrics.words, updated: updated.getTime(),
+        title: title.startsWith(prefix) ? title.slice(prefix.length) : title,
+        terms: [bankCode, address, title, description, chipName, english, name, ...tags].join(' '),
+      };
+    })),
+  }))),
+})));
+const { rank, chip, title, description, bus, rankCurrent, chipCurrent } = directoryPage(ranks, topic?.url ?? domain?.url ?? directoryUrl)!;
 ---
-<BaseLayout title={title} description={topic?.description ?? domain?.description} bus={bus}>
+<BaseLayout title={title} description={description} bus={bus}>
   <div class="directory">
     <div class="shell">
       <header class="directory-heading">
@@ -31,50 +41,50 @@ const banks = await Promise.all((chip?.banks ?? []).map(async (bank) => {
         <>
           <section class="rank-layer" aria-labelledby="rank-label">
             <h2 id="rank-label" class="dram-layer-label">RANK</h2>
-            <div class="dimm-grid">
+            <div class="dimm-grid" data-rank-grid>
               {taxonomy.map((entry) => (
-                <DimmRank rank={entry} selected={entry.category === rank.category} current={entry.category === domain?.category && !topic} />
+                <DimmRank rank={entry} selected={entry.url === rank.url} current={entry.url === rank.url && rankCurrent} />
               ))}
             </div>
           </section>
 
           <section aria-labelledby="chip-label">
             <h2 id="chip-label" class="dram-layer-label">CHIP</h2>
-            <div class="chip-grid">
+            <div class="chip-grid" data-chip-grid>
               {rank.chips.map((branch) => {
-                const selected = branch.slug === chip.slug;
+                const selected = branch === chip;
                 const count = branch.banks.length;
-                const columns = Math.max(3, Math.ceil(Math.sqrt(count)));
                 return (
                   <a class:list={['chip-package', { 'is-selected': selected }]} href={branch.url}
-                    aria-current={branch.slug === topic?.slug ? 'page' : undefined}>
+                    aria-current={selected && chipCurrent ? 'page' : undefined}>
                     <div class="chip-top">
-                      <span class="chip-address"><i aria-hidden="true"></i>{rank.rankCode} · {branch.chipCode}</span>
-                      <span class="chip-capacity">{selected && <b>CS# ACTIVE</b>}{count} {count === 1 ? 'BANK' : 'BANKS'}</span>
+                      <span class="chip-address"><i aria-hidden="true"></i><span>{rank.rankCode} · {branch.chipCode}</span></span>
+                      <span class="chip-capacity"><b hidden={!selected}>CS# ACTIVE</b><span>{bankCapacity(count)}</span></span>
                     </div>
                     <div class="chip-mid">
                       <div>
                         <h3>{branch.name}</h3>
-                        {branch.english && <span class="chip-english" lang="en">{branch.english}</span>}
+                        <span class="chip-english" lang="en" hidden={!branch.english}>{branch.english}</span>
                       </div>
-                      <div class="mini-die" style={{ '--die-columns': columns }} aria-hidden="true">
+                      <div class="mini-die" style={{ '--die-columns': dieColumns(count) }} aria-hidden="true">
                         {Array.from({ length: Math.max(6, count) }, (_, index) => (
-                          <span class:list={{ filled: index < count }} style={{ '--die-index': index }}></span>
+                          <span class:list={{ filled: index < count }}></span>
                         ))}
                       </div>
                     </div>
-                    {branch.description && <p>{branch.description}</p>}
+                    <p hidden={!branch.description}>{branch.description}</p>
                   </a>
                 );
               })}
             </div>
+            <div class="chip-trace" aria-hidden="true"><b>CS# → {chip.chipCode}</b></div>
           </section>
 
           <section class="bank-layer" aria-labelledby="bank-label" data-directory>
             <h2 id="bank-label" class="dram-layer-label">BANK ARRAY</h2>
             <div class="bank-panel">
               <header class="bank-panel-head">
-                <h3><span class="dram-code">{chip.chipCode}</span>{chip.name}<span class="bank-capacity">{chip.banks.length} {chip.banks.length === 1 ? 'BANK' : 'BANKS'}</span></h3>
+                <h3><span class="dram-code">{chip.chipCode}</span><span data-bank-name>{chip.name}</span><span class="bank-capacity">{bankCapacity(chip.banks.length)}</span></h3>
                 <div class="bank-controls" data-directory-control hidden>
                   <div class="sort-group" role="group" aria-label="排序">
                     <button type="button" data-sort="chapter" aria-pressed="true">按序号</button>
@@ -88,31 +98,23 @@ const banks = await Promise.all((chip?.banks ?? []).map(async (bank) => {
                 </div>
               </header>
               <ul class="bank-matrix" data-bank-grid>
-                {banks.map((bank, index) => {
-                  const { title, description, tags } = bank.note.data;
-                  const prefix = chip.name + ' · ';
-                  const timestamp = formatDate(bank.updated);
-                  const { formulas, words } = bank.metrics;
-                  return (
-                    <li data-position={index} data-updated={bank.updated.getTime()}
-                      data-terms={[bank.bankCode, bank.address, title, description, chip.name, chip.english, rank.name, ...tags].join(' ')}>
-                      <a class="bank-tile" href={bank.url}>
-                        <div class="bank-tile-head">
-                          <span class="dram-code">{bank.bankCode}</span>
-                          <span class="bank-stat">{formulas > 0 ? formulas + ' KaTeX' : words + ' 字'} · <time datetime={timestamp}>{timestamp}</time></span>
-                        </div>
-                        <h4>{title.startsWith(prefix) ? title.slice(prefix.length) : title}</h4>
-                        <p>{description}</p>
-                        {tags.length > 0 && <div class="bank-tags">{tags.map((tag) => <span>#{tag}</span>)}</div>}
-                      </a>
-                    </li>
-                  );
-                })}
+                {chip.banks.map((bank) => (
+                  <li>
+                    <a class="bank-tile" href={bank.url}>
+                      <div class="bank-tile-head">
+                        <span class="dram-code">{bank.bankCode}</span>
+                        <span class="bank-stat">{formatWordCount(bank.words)}</span>
+                      </div>
+                      <h4>{bank.title}</h4>
+                    </a>
+                  </li>
+                ))}
               </ul>
               <p class="directory-empty" data-directory-empty role="status" hidden>无匹配笔记</p>
               <p class="sr-only" data-directory-status role="status"></p>
             </div>
           </section>
+          <script type="application/json" id="directory-data" set:html={JSON.stringify(ranks).replaceAll('<', '\\u003c')} />
         </>
       ) : <p class="empty-state">暂无笔记</p>}
     </div>
@@ -175,8 +177,10 @@ const banks = await Promise.all((chip?.banks ?? []).map(async (bank) => {
   .mini-die span { aspect-ratio: 1.4; border-radius: 1.5px; background: #e2e9f7; transition: background .2s; }
   .mini-die .filled { background: #aabaff; }
   .chip-package:is(:hover, :focus-visible, .is-selected) .filled { background: var(--blue); }
-  .chip-package:not(.is-selected):is(:hover, :focus-visible) .filled { transition-delay: min(160ms, calc(var(--die-index) * 18ms)); }
-  .bank-layer { margin-top: 1.55rem; }
+  .chip-trace { display: flex; align-items: end; gap: .6rem; height: 1.65rem; margin-inline-start: 1.4rem; }
+  .chip-trace::before { content: ""; align-self: stretch; width: 1.5px; background: linear-gradient(var(--blue), #b7c6ff); }
+  .chip-trace b { padding: .12rem .32rem; border-radius: 4px; background: var(--soft); color: var(--blue-text); font: .62rem/1.3 var(--mono); }
+  .bank-layer { margin-top: .55rem; }
   .bank-panel { border: 1px solid #dce6fa; border-radius: 14px; overflow: hidden; }
   .bank-panel-head, .bank-controls, .bank-panel-head h3 { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem .7rem; }
   .bank-panel-head { justify-content: space-between; padding: .72rem .9rem; background: var(--paper); }
@@ -192,7 +196,7 @@ const banks = await Promise.all((chip?.banks ?? []).map(async (bank) => {
   .directory-search input:focus-visible { outline: none; }
   .bank-matrix { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: var(--border); border-top: 1px solid var(--border); }
   .bank-matrix:empty { display: none; }
-  .bank-tile { position: relative; display: grid; gap: .35rem; align-content: start; height: 100%; padding: .84rem 1rem; background: #fff; }
+  .bank-tile { position: relative; display: grid; gap: .35rem; align-content: start; height: 100%; padding: .68rem .9rem; background: #fff; }
   .bank-tile::before { content: ""; position: absolute; inset: .65rem auto .65rem 0; width: 2px; border-radius: 2px; background: transparent; }
   .bank-tile:is(:hover, :focus-visible) { background: var(--paper); }
   .bank-tile:is(:hover, :focus-visible)::before { background: var(--blue); }
@@ -201,9 +205,6 @@ const banks = await Promise.all((chip?.banks ?? []).map(async (bank) => {
   .bank-stat { text-align: right; }
   .bank-tile h4 { color: var(--ink); font-size: .93rem; font-weight: 650; overflow-wrap: anywhere; }
   .bank-tile:is(:hover, :focus-visible) h4 { color: var(--blue-text); }
-  .bank-tile p { color: var(--muted); font-size: .79rem; line-height: 1.55; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-  .bank-tags { display: flex; flex-wrap: wrap; gap: .25rem; color: var(--muted); font-size: .7rem; }
-  .bank-tags span { border-radius: 4px; background: #f3f6fc; padding: .1rem .36rem; overflow-wrap: anywhere; }
   .directory-empty { padding: 1.5rem 1rem; border-top: 1px solid var(--border); text-align: center; color: var(--muted); font-size: .81rem; }
   @media (max-width: 620px) {
     .bank-matrix { grid-template-columns: minmax(0, 1fr); }
@@ -213,48 +214,5 @@ const banks = await Promise.all((chip?.banks ?? []).map(async (bank) => {
 </style>
 
 <script>
-  const ranks = document.querySelector<HTMLElement>('.rank-layer .dimm-grid');
-  const selected = ranks?.querySelector<HTMLElement>('.is-selected');
-  if (ranks && selected && selected.offsetLeft + selected.offsetWidth > ranks.clientWidth) {
-    ranks.scrollLeft = selected.offsetLeft;
-  }
-
-  const directory = document.querySelector<HTMLElement>('[data-directory]');
-  if (directory) {
-    const grid = directory.querySelector<HTMLElement>('[data-bank-grid]')!;
-    const search = directory.querySelector<HTMLInputElement>('input[type="search"]')!;
-    const buttons = [...directory.querySelectorAll<HTMLButtonElement>('[data-sort]')];
-    const status = directory.querySelector<HTMLElement>('[data-directory-status]')!;
-    const empty = directory.querySelector<HTMLElement>('[data-directory-empty]')!;
-    const normalize = (text: string) => text.normalize('NFKC').toLowerCase();
-    const chapters = [...grid.querySelectorAll<HTMLElement>('[data-position]')].map((element) => ({
-      element,
-      position: Number(element.dataset.position),
-      updated: Number(element.dataset.updated),
-      text: normalize(element.dataset.terms ?? ''),
-    }));
-
-    search.addEventListener('input', () => {
-      const terms = normalize(search.value).trim().split(/\s+/).filter(Boolean);
-      let count = 0;
-      for (const { element, text } of chapters) {
-        const match = terms.every((term) => text.includes(term));
-        element.hidden = !match;
-        if (match) count++;
-      }
-      grid.hidden = count === 0;
-      empty.hidden = count > 0;
-      status.textContent = count > 0 ? count + ' 篇笔记' : '';
-    });
-
-    buttons.forEach((button) => button.addEventListener('click', () => {
-      buttons.forEach((option) => option.setAttribute('aria-pressed', String(option === button)));
-      const ordered = button.dataset.sort === 'updated'
-        ? [...chapters].sort((a, b) => b.updated - a.updated || a.position - b.position)
-        : chapters;
-      grid.append(...ordered.map(({ element }) => element));
-    }));
-
-    directory.querySelector<HTMLElement>('[data-directory-control]')!.hidden = false;
-  }
+  import '@/lib/category-navigation';
 </script>

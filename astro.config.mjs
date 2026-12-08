@@ -19,8 +19,8 @@ export default defineConfig({
       footnoteBackLabel: '返回正文',
       footnoteLabelProperties: { className: [] },
     },
-    // The tuple changes Astro's config digest and invalidates cached flat row metadata.
-    rehypePlugins: [rehypeKatex, rehypeCjkSpacing, [rehypeNoteMetrics, {}]],
+    // Keep Astro's content cache in sync with the word count rules.
+    rehypePlugins: [rehypeKatex, rehypeCjkSpacing, [rehypeNoteMetrics, { wordCountVersion: 2 }]],
     shikiConfig: { theme: 'github-light' },
     smartypants: false,
   },
