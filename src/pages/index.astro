@@ -1,41 +1,41 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import DramRefreshHero from '@/components/DramRefreshHero.astro';
+import DimmRank from '@/components/DimmRank.astro';
 import NoteList from '@/components/NoteList.astro';
 import { publishedNotes } from '@/lib/notes';
-import { buildTaxonomy, topicsByNote } from '@/utils/taxonomy';
+import { buildTaxonomy } from '@/utils/taxonomy';
 import { site } from '@/site.config';
 import '@fontsource-variable/noto-sans-sc';
 
-const notes = await publishedNotes();
-const taxonomy = buildTaxonomy(notes);
-const topics = topicsByNote(taxonomy);
-const filters = taxonomy.flatMap((domain) => [
-  { key: domain.category, label: domain.name },
-  ...domain.topics.map((topic) => ({ key: topic.url, label: domain.name + ' / ' + topic.name })),
-]);
-const items = notes.map((note) => {
-  const topic = topics.get(note.id)!;
-  return { note, topic: topic.name, filterKeys: [note.data.category, topic.url] };
-});
+const taxonomy = buildTaxonomy(await publishedNotes());
+const banks = taxonomy.flatMap((rank) => rank.chips.flatMap((chip) => chip.banks))
+  .sort((a, b) => b.updated.getTime() - a.updated.getTime());
 ---
-<BaseLayout home>
+<BaseLayout home bus={[{ label: 'AUTO-REFRESH', href: '/' }]}>
   <section class="home-hero" aria-labelledby="hero-title">
     <div class="shell home-hero-center">
       <h1 id="hero-title">{site.name}</h1>
       <DramRefreshHero />
     </div>
-    <a class="scroll-cue" href="#recent-notes">
-      向下浏览笔记 <span aria-hidden="true">↓</span>
+    <a class="scroll-cue" href="#recent-notes" aria-label="浏览笔记">
+      <span aria-hidden="true">↓</span>
     </a>
   </section>
-  <section id="recent-notes" class="shell recent" aria-labelledby="recent-title">
-    <div class="recent-heading">
-      <h2 id="recent-title" class="section-title">近期笔记</h2>
-      <a href="/categories/">按学科与专题浏览 <span aria-hidden="true">→</span></a>
-    </div>
-    <NoteList label="按学科或专题筛选近期笔记" filters={filters} items={items} empty="暂无笔记。" />
-  </section>
+  <div id="recent-notes" class="shell recent">
+    {taxonomy.length > 0 && (
+      <section aria-labelledby="ranks-title">
+        <h2 id="ranks-title" class="dram-layer-label">ACTIVE DIMM RANKS</h2>
+        <div class="dimm-grid">
+          {taxonomy.map((rank) => <DimmRank rank={rank} showChips />)}
+        </div>
+      </section>
+    )}
+    <section aria-labelledby="recent-title">
+      <h2 id="recent-title" class="dram-layer-label">RECENT BANK ACCESS</h2>
+      <NoteList banks={banks} />
+    </section>
+  </div>
 </BaseLayout>
 
 <style>
@@ -87,10 +87,7 @@ const items = notes.map((note) => {
     0%, 100% { transform: translateY(0); opacity: .6; }
     50% { transform: translateY(4px); opacity: 1; }
   }
-  .recent { padding-top: clamp(1.75rem, 4vw, 3rem); }
-  .recent-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem 1rem; }
-  .recent-heading a { color: var(--blue-text); font-size: .83rem; }
-  .recent-heading a:hover { text-decoration: underline; }
+  .recent { display: grid; gap: clamp(1.45rem, 3.5vw, 2.3rem); padding-top: clamp(1.75rem, 4vw, 3rem); }
   @media (prefers-reduced-motion: reduce) {
     .scroll-cue span { animation: none; }
   }

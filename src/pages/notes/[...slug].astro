@@ -1,86 +1,95 @@
 ---
 import type { GetStaticPaths } from 'astro';
-import { render } from 'astro:content';
 import 'katex/dist/katex.min.css';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import CategoryBadge from '@/components/CategoryBadge.astro';
 import TableOfContents from '@/components/TableOfContents.astro';
 import ArticleNavigation from '@/components/ArticleNavigation.astro';
-import Icon from '@/components/Icon.astro';
-import { formatDate, publishedNotes, readingStats } from '@/lib/notes';
-import { categories } from '@/site.config';
-import { buildTaxonomy, categoryUrl, topicsByNote } from '@/utils/taxonomy';
+import { formatDate, publishedNotes, renderNote } from '@/lib/notes';
+import { addressBus, banksByNote, buildTaxonomy } from '@/utils/taxonomy';
 
 export const getStaticPaths = (async () => {
   const notes = await publishedNotes();
-  const topics = topicsByNote(buildTaxonomy(notes));
+  const directory = banksByNote(buildTaxonomy(notes));
   return notes.map((note, index) => {
-    const topic = topics.get(note.id)!;
-    const chapter = topic.notes.indexOf(note);
-    const sameTopic = topic.notes.filter((other) => other !== note);
-    const sameCategory = notes.filter((other) =>
-      other !== note && other.data.category === note.data.category && topics.get(other.id) !== topic,
-    );
+    const { rank, chip, bank } = directory.get(note.id)!;
+    const chapter = chip.banks.indexOf(bank);
+    const sameTopic = chip.banks.filter((other) => other !== bank).map((other) => other.note);
+    const sameCategory = notes.filter((other) => {
+      const location = directory.get(other.id)!;
+      return location.rank === rank && location.chip !== chip;
+    });
     return {
       params: { slug: note.id },
       props: {
-        note,
-        topic,
-        previous: sameTopic.length ? topic.notes[chapter - 1] : notes[index + 1],
-        next: sameTopic.length ? topic.notes[chapter + 1] : notes[index - 1],
+        rank, chip, bank,
+        previous: sameTopic.length ? chip.banks[chapter - 1]?.note : notes[index + 1],
+        next: sameTopic.length ? chip.banks[chapter + 1]?.note : notes[index - 1],
         related: [...sameTopic, ...sameCategory].slice(0, 3),
       },
     };
   });
 }) satisfies GetStaticPaths;
 
-const { note, topic, previous, next, related } = Astro.props;
-const { Content, headings } = await render(note);
-const { title, description, date, updated, category, tags } = note.data;
-const stat = readingStats(note);
+const { bank, chip, rank, previous, next, related } = Astro.props;
+const { Content, rows, metrics } = await renderNote(bank.note);
+const { title, description, date, tags } = bank.note.data;
 const timestamp = formatDate(date);
-const revised = updated && formatDate(updated);
-const categoryLink = categoryUrl(category);
-const toc = headings.filter(({ depth }) => depth === 2 || depth === 3);
+const revised = formatDate(bank.updated);
 ---
-<BaseLayout title={title} description={description}>
+<BaseLayout title={title} description={description} bus={addressBus(rank, chip, bank)} reading>
+  <div class="row-buffer" data-row-buffer>
+    <div class="shell row-buffer-inner">
+      <div class="row-buffer-open">
+        {rows.length > 0 && <span class="dram-code">ROW HIT</span>}
+        <span>OPEN ROW</span>
+        <strong data-open-row>{rows[0]?.code ?? '—'}</strong>
+        <span class="row-buffer-title" data-row-title>{rows[0]?.text}</span>
+      </div>
+      <output data-reading-percent aria-hidden="true">0%</output>
+    </div>
+    <progress class="row-buffer-progress" value="0" max="100" aria-label="阅读进度"></progress>
+  </div>
   <article class="reading shell" data-reading>
-    <TableOfContents headings={toc} />
+    <TableOfContents headings={rows} />
     <div class="reading-main">
       <header class="article-header">
-        <nav class="breadcrumbs" aria-label="面包屑">
-          <a href="/">首页</a><span aria-hidden="true">/</span>
-          <a href={categoryLink}>{categories[category].name}</a><span aria-hidden="true">/</span>
-          <a href={topic.url}>{topic.name}</a>
-        </nav>
         <h1>{title}</h1>
         <p class="article-description">{description}</p>
         <div class="article-meta">
-          <a href={categoryLink}><CategoryBadge category={category} /></a>
           <time datetime={timestamp}>{timestamp}</time>
-          <span>{stat.minutes} 分钟阅读</span>
-          {revised && revised !== timestamp && <span>更新于 <time datetime={revised}>{revised}</time></span>}
+          <span>{metrics.minutes} 分钟阅读</span>
+          {revised !== timestamp && <span>更新于 <time datetime={revised}>{revised}</time></span>}
         </div>
         {tags.length > 0 && <ul class="article-tags" aria-label="标签">{tags.map((tag) => <li>{tag}</li>)}</ul>}
       </header>
       <div class="prose" data-prose><Content /></div>
       <ArticleNavigation previous={previous} next={next} related={related} />
     </div>
-    <aside class="reading-aside" aria-label="文章速览">
+    <aside class="reading-aside" aria-label="存储体">
       <div class="glance">
-        <h2>文章速览</h2>
+        <h2>BANK TELEMETRY</h2>
         <dl>
-          <div><dt>学科</dt><dd><a href={categoryLink}>{categories[category].name}</a></dd></div>
-          <div><dt>字数</dt><dd>{stat.count.toLocaleString('zh-CN')}</dd></div>
-          <div><dt>阅读时长</dt><dd>{stat.minutes} 分钟</dd></div>
-          {tags.length > 0 && <div class="glance-tags"><dt>标签</dt><dd>{tags.join(' · ')}</dd></div>}
+          <div><dt>ADDRESS</dt><dd class="dram-address">{bank.address}</dd></div>
+          <div><dt>ROWS</dt><dd>{rows.length}</dd></div>
+          {metrics.formulas > 0
+            ? <div><dt>KATEX</dt><dd data-formula-count>{metrics.formulas}</dd></div>
+            : <div><dt>WORDS</dt><dd>{metrics.words}</dd></div>}
+          <div><dt>UPDATED</dt><dd><time datetime={revised}>{revised}</time></dd></div>
         </dl>
-        <a class="back-top" href="#top"><Icon name="up" size={15} /> 返回顶部</a>
       </div>
-      <div class="aside-notes" data-aside-notes hidden><h2>边注</h2></div>
+      <nav class="glance" aria-labelledby="bank-switch-title">
+        <h2 id="bank-switch-title">{chip.chipCode} · BANK MATRIX</h2>
+        <ul class="bank-switch">
+          {chip.banks.map((member) => (
+            <li><a href={member.url} title={member.note.data.title} aria-current={member === bank ? 'page' : undefined}>{member.bankCode}</a></li>
+          ))}
+        </ul>
+      </nav>
+      <section class="aside-notes" data-aside-notes hidden><h2>ECC · SIDENOTE</h2></section>
     </aside>
   </article>
 </BaseLayout>
+
 <script>
   import '@/lib/reading';
 </script>

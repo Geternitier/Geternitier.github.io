@@ -6,4 +6,8 @@ export interface SearchEntry {
   topic: string;
   tags: string[];
   body: string;
+  address: string;
+  rankCode: string;
+  chipCode: string;
+  bankCode: string;
 }

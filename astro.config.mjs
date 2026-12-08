@@ -4,6 +4,7 @@ import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
+import rehypeNoteMetrics from './src/utils/rehype-note-metrics.mjs';
 
 export default defineConfig({
   output: 'static',
@@ -17,7 +18,7 @@ export default defineConfig({
       footnoteBackLabel: '返回正文',
       footnoteLabelProperties: { className: [] },
     },
-    rehypePlugins: [rehypeKatex],
+    rehypePlugins: [rehypeKatex, rehypeNoteMetrics],
     shikiConfig: { theme: 'github-light' },
     smartypants: false,
   },

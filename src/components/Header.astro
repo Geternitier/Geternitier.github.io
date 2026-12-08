@@ -2,25 +2,80 @@
 import BrandMark from './BrandMark.astro';
 import Icon from './Icon.astro';
 import { site } from '@/site.config';
+import type { BusSegment } from '@/utils/taxonomy';
 
+interface Props {
+  bus: BusSegment[];
+}
+
+const { bus } = Astro.props;
 const path = Astro.url.pathname;
+const segments = [{ label: 'CH0', href: '/' }, ...bus];
 ---
-<header class="site-header" id="top">
-  <div class="shell flex items-center justify-between site-header-inner">
+<header class="site-header">
+  <div class="shell site-header-inner">
     <a href="/" class="brand flex items-center gap-2">
       <BrandMark />
       <span>{site.name}</span>
     </a>
+    <nav class="address-bus" aria-label="物理地址总线">
+      {segments.map(({ label, href }, index) => (
+        <>
+          {index > 0 && <span aria-hidden="true">›</span>}
+          <a href={href} title={label} aria-current={index === segments.length - 1 ? 'page' : undefined}>{label}</a>
+        </>
+      ))}
+    </nav>
     <nav class="site-nav flex items-center" aria-label="主导航">
       {site.navigation.map(({ label, href }) => (
         <a href={href} aria-current={(href === '/' ? path === href : path.startsWith(href)) ? 'page' : undefined}>{label}</a>
       ))}
-      <button type="button" class="search-trigger flex items-center gap-2" data-open-search aria-label="搜索笔记" aria-haspopup="dialog" aria-keyshortcuts="Meta+K Control+K">
-        <Icon name="search" size={15} /><span>搜索</span><kbd data-shortcut>⌘K</kbd>
+      <button type="button" class="search-trigger flex items-center gap-2" data-open-search aria-label="寻址检索" aria-haspopup="dialog" aria-keyshortcuts="Meta+K Control+K">
+        <Icon name="search" size={14} /><span>寻址检索</span><kbd data-shortcut>⌘K</kbd>
       </button>
       <a href={site.github} class="nav-github" aria-label="GitHub">
-        <Icon name="github" size={19} /><span>GitHub</span><Icon name="diagonal" size={12} />
+        <Icon name="github" size={16} /><span>GitHub</span>
       </a>
     </nav>
   </div>
 </header>
+
+<style>
+  .site-header-inner { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; }
+  .site-nav { justify-self: end; }
+  .address-bus {
+    display: flex;
+    align-items: center;
+    gap: .18rem;
+    justify-self: start;
+    max-width: 100%;
+    white-space: nowrap;
+    padding: .19rem .35rem;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: var(--paper);
+    color: var(--muted);
+    font: .72rem/1.5 var(--mono);
+  }
+  .address-bus a { min-width: 0; overflow: hidden; text-overflow: ellipsis; padding: .13rem .32rem; border-radius: 4px; }
+  .address-bus a:first-child { flex-shrink: 0; }
+  .address-bus a:hover, .address-bus [aria-current] { background: var(--soft); color: var(--blue-text); }
+  .address-bus [aria-current] { font-weight: 650; }
+  .address-bus > span { color: #8b98b1; }
+  @media (max-width: 820px) {
+    .site-header-inner { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: 38px 24px; gap: 3px .4rem; padding-block: 4px 5px; }
+    .address-bus { grid-row: 2; grid-column: 1 / -1; font-size: .68rem; }
+    .brand { min-width: 0; font-weight: 550; font-size: clamp(.72rem, 3.3vw, .95rem); }
+    .brand span { overflow: hidden; text-overflow: ellipsis; }
+    .site-nav { gap: clamp(.4rem, 1.8vw, .88rem); }
+  }
+  @media (max-width: 650px) {
+    .brand { gap: .32rem; }
+    .search-trigger { gap: .24rem; }
+    .search-trigger :global(svg) { display: none; }
+  }
+  @media (max-width: 350px) {
+    .brand img { width: 23px; height: 23px; }
+    .search-trigger kbd { display: none; }
+  }
+</style>

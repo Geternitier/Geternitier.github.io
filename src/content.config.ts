@@ -10,7 +10,7 @@ export const collections = {
       description: z.string(),
       date: z.coerce.date(),
       updated: z.coerce.date().optional(),
-      category: z.enum(categoryKeys as [Category, ...Category[]]),
+      category: z.enum(categoryKeys as [Category, ...Category[]]).optional(),
       topic: z.string().trim().min(1).optional(),
       topicSlug: z.string().trim().regex(/^[\p{L}\p{N}]+(?:[-_][\p{L}\p{N}]+)*$/u).optional(),
       order: z.number().int().positive().optional(),

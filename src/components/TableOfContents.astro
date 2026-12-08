@@ -1,20 +1,23 @@
 ---
-import type { MarkdownHeading } from 'astro';
+import type { NoteRow } from '@/lib/notes';
 
 interface Props {
-  headings: MarkdownHeading[];
+  headings: NoteRow[];
 }
 const { headings } = Astro.props;
 ---
 {headings.length > 0 && (
   <aside class="toc-column">
     <details class="toc" open>
-      <summary>本文目录</summary>
-      <nav aria-label="本文目录">
+      <summary>ROW DECODER</summary>
+      <nav aria-label="章节目录">
         <ul>
-          {headings.map(({ depth, slug, text }) => (
+          {headings.map(({ depth, slug, text, code }, index) => (
             <li class:list={{ 'toc-child': depth === 3 }}>
-              <a href={'#' + encodeURIComponent(slug)} data-heading={slug}>{text}</a>
+              <a href={'#' + encodeURIComponent(slug)} data-heading={slug} data-wordline={code}
+                aria-current={index === 0 ? 'location' : undefined}>
+                <span class="toc-code">{code}</span><span data-heading-title>{text}</span>
+              </a>
             </li>
           ))}
         </ul>

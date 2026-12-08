@@ -1,44 +1,69 @@
-const prose = document.querySelector<HTMLElement>('[data-prose]')!;
-const toc = document.querySelector<HTMLDetailsElement>('.toc');
-const headingLinks = [...document.querySelectorAll<HTMLAnchorElement>('[data-heading]')];
-const headings = headingLinks.flatMap((link) => {
+const reading = document.querySelector<HTMLElement>('[data-reading]')!;
+const prose = reading.querySelector<HTMLElement>('[data-prose]')!;
+const toc = reading.querySelector<HTMLDetailsElement>('.toc');
+const buffer = document.querySelector<HTMLElement>('[data-row-buffer]')!;
+const openRow = buffer.querySelector<HTMLElement>('[data-open-row]')!;
+const rowTitle = buffer.querySelector<HTMLElement>('[data-row-title]')!;
+const percentage = buffer.querySelector<HTMLOutputElement>('[data-reading-percent]')!;
+const progress = buffer.querySelector<HTMLProgressElement>('progress')!;
+const headings = [...reading.querySelectorAll<HTMLAnchorElement>('[data-heading]')].flatMap((link) => {
   const heading = document.getElementById(link.dataset.heading ?? '');
-  return heading ? [{ heading, link }] : [];
+  if (!heading) return [];
+  const code = link.dataset.wordline ?? '';
+  return [{ heading, link, code, title: link.querySelector('[data-heading-title]')?.textContent ?? '' }];
 });
 
-function updateToc() {
-  if (!headings.length) return;
-  const threshold = Math.min(window.innerHeight * 0.27, 172);
+let active: (typeof headings)[number] | undefined;
+let scheduled = false;
+function updateReading() {
+  const bufferBottom = buffer.getBoundingClientRect().bottom;
+  const threshold = bufferBottom + 33;
   let current = headings[0];
-  for (const section of headings) {
-    if (section.heading.getBoundingClientRect().top > threshold) break;
-    current = section;
+  for (const row of headings) {
+    if (row.heading.getBoundingClientRect().top > threshold) break;
+    current = row;
   }
-  for (const { link } of headings) {
-    if (link === current.link) link.setAttribute('aria-current', 'location');
-    else link.removeAttribute('aria-current');
+  if (current && current !== active) {
+    active?.link.removeAttribute('aria-current');
+    current.link.setAttribute('aria-current', 'location');
+    openRow.textContent = current.code;
+    rowTitle.textContent = current.title;
+    active = current;
   }
+
+  const start = reading.getBoundingClientRect().top + window.scrollY - bufferBottom;
+  const end = prose.getBoundingClientRect().bottom + window.scrollY - window.innerHeight;
+  const position = Math.round(100 * Math.min(1, Math.max(0, (window.scrollY - start) / Math.max(1, end - start))));
+  if (progress.value !== position) {
+    progress.value = position;
+    percentage.value = position + '%';
+  }
+}
+
+function scheduleReadingUpdate() {
+  if (scheduled) return;
+  scheduled = true;
+  requestAnimationFrame(() => {
+    updateReading();
+    scheduled = false;
+  });
 }
 
 if (toc) {
-  const tablet = window.matchMedia('(min-width: 961px)');
-  const syncToc = () => { toc.open = tablet.matches; };
+  const desktop = window.matchMedia('(min-width: 761px)');
+  const syncToc = () => { toc.open = desktop.matches; };
   syncToc();
-  tablet.addEventListener('change', syncToc);
+  desktop.addEventListener('change', syncToc);
+  toc.addEventListener('toggle', scheduleReadingUpdate);
 
-  const observer = new IntersectionObserver(updateToc, { rootMargin: '0px 0px -70% 0px' });
+  const observer = new IntersectionObserver(scheduleReadingUpdate);
   headings.forEach(({ heading }) => observer.observe(heading));
-  let scheduled = false;
-  window.addEventListener('scroll', () => {
-    if (scheduled) return;
-    scheduled = true;
-    requestAnimationFrame(() => {
-      updateToc();
-      scheduled = false;
-    });
-  }, { passive: true });
-  updateToc();
 }
+
+window.addEventListener('scroll', scheduleReadingUpdate, { passive: true });
+window.addEventListener('resize', scheduleReadingUpdate);
+window.addEventListener('pageshow', scheduleReadingUpdate);
+new ResizeObserver(scheduleReadingUpdate).observe(reading);
 
 for (const pre of prose.querySelectorAll<HTMLPreElement>('pre')) {
   const code = pre.querySelector('code');
@@ -48,10 +73,11 @@ for (const pre of prose.querySelectorAll<HTMLPreElement>('pre')) {
   const toolbar = document.createElement('div');
   toolbar.className = 'code-toolbar';
   const language = document.createElement('span');
-  language.textContent = pre.dataset.language ?? code.className.match(/\blanguage-([\w-]+)/)?.[1] ?? '代码';
+  const name = pre.dataset.language ?? code.className.match(/\blanguage-([\w-]+)/)?.[1] ?? 'TEXT';
+  language.textContent = 'DATA BUS · ' + name.toUpperCase();
   const button = document.createElement('button');
   button.type = 'button';
-  button.textContent = '复制';
+  button.textContent = 'READ / COPY';
   const status = document.createElement('span');
   status.className = 'sr-only';
   status.setAttribute('role', 'status');
@@ -59,14 +85,14 @@ for (const pre of prose.querySelectorAll<HTMLPreElement>('pre')) {
   button.addEventListener('click', async () => {
     try {
       await navigator.clipboard.writeText(code.textContent ?? '');
-      button.textContent = '已复制';
-      status.textContent = '代码已复制到剪贴板。';
+      button.textContent = 'COPIED';
+      status.textContent = '代码已复制';
     } catch {
-      button.textContent = '复制失败';
-      status.textContent = '无法写入剪贴板，请手动选择并复制代码。';
+      button.textContent = 'COPY FAILED';
+      status.textContent = '复制失败';
     }
     window.clearTimeout(timer);
-    timer = window.setTimeout(() => { button.textContent = '复制'; }, 2200);
+    timer = window.setTimeout(() => { button.textContent = 'READ / COPY'; }, 2200);
   });
   toolbar.append(language, button, status);
   pre.before(shell);
@@ -80,7 +106,8 @@ for (const table of prose.querySelectorAll('table')) {
   wrapper.append(table);
 }
 
-const sidePanel = document.querySelector<HTMLElement>('[data-aside-notes]');
+const sidePanel = reading.querySelector<HTMLElement>('[data-aside-notes]')!;
+const footnotes = prose.querySelector<HTMLElement>('[data-footnotes]');
 const sidenotes = [...prose.querySelectorAll<HTMLElement>('[data-sidenote-origin]')].flatMap((origin) => {
   const details = origin.querySelector<HTMLDetailsElement>('[data-sidenote]');
   const jump = origin.querySelector<HTMLAnchorElement>('.sidenote-jump');
@@ -88,10 +115,38 @@ const sidenotes = [...prose.querySelectorAll<HTMLElement>('[data-sidenote-origin
   return details && jump && back ? [{ origin, details, jump, back }] : [];
 });
 
-if (sidePanel && sidenotes.length) {
-  const desktop = window.matchMedia('(min-width: 1240px)');
+if (footnotes) {
+  const list = document.createElement('ol');
+  list.className = 'aside-footnotes';
+  for (const [index, note] of [...footnotes.querySelectorAll<HTMLElement>(':scope > ol > li[id]')].entries()) {
+    const li = document.createElement('li');
+    const link = document.createElement('a');
+    link.href = '#' + encodeURIComponent(note.id);
+    link.textContent = '脚注 ' + (index + 1);
+    li.append(link);
+    list.append(li);
+  }
+  sidePanel.append(list);
+}
+
+if (footnotes || sidenotes.length) {
+  sidePanel.hidden = false;
+  const mobileLinks = document.createElement('ul');
+  mobileLinks.className = 'aside-footnotes';
+  for (const { details } of sidenotes) {
+    const item = document.createElement('li');
+    const link = document.createElement('a');
+    link.href = '#' + encodeURIComponent(details.id);
+    link.textContent = details.querySelector('summary')?.textContent ?? '边注';
+    link.addEventListener('click', () => { details.open = true; });
+    item.append(link);
+    mobileLinks.append(item);
+  }
+  if (sidenotes.length) sidePanel.append(mobileLinks);
+
+  const desktop = window.matchMedia('(min-width: 1081px)');
   const syncSidenotes = () => {
-    sidePanel.hidden = !desktop.matches;
+    mobileLinks.hidden = desktop.matches;
     for (const { origin, details, jump, back } of sidenotes) {
       jump.hidden = back.hidden = !desktop.matches;
       details.open = desktop.matches;
@@ -101,3 +156,5 @@ if (sidePanel && sidenotes.length) {
   syncSidenotes();
   desktop.addEventListener('change', syncSidenotes);
 }
+
+updateReading();

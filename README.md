@@ -33,7 +33,6 @@ npm run preview
 title: 测度的定义
 description: 用一句话概括读者会读到什么。
 date: 2026-12-07
-category: math
 order: 1
 tags: [测度]
 draft: false
@@ -48,10 +47,11 @@ $$
 $$
 ~~~
 
-- `category` 填写 `math`、`ml`、`politics`、`economics` 或 `history`。二级专题默认取文件的父目录名。可以在 `src/site.config.ts` 中添加显示名称、英文名和简介，也可以在笔记中用 `topic` 与 `topicSlug` 指定名称与路径。未登记的专题目录会自动出现。没有专题目录或专题字段的笔记归入「综合笔记」。
-- `order` 是专题内的正整数章节号，控制书架默认顺序及阅读页上下篇。省略时可从 `01-`、`02-` 这样的文件名前缀推导。书架也可按 `updated` 倒序排列，省略 `updated` 时使用 `date`。
-- 学科和专题只在有已发布笔记时出现在导航和站点地图中。`draft: true` 会将笔记排除在公开页面、RSS 和搜索索引之外。
-- 示例笔记的阅读链接为 `/notes/math/real-analysis/01-measure/`。移动已经发布的文件时，可以用 `slug` 保留旧地址，例如六篇高等代数笔记继续使用 `/notes/algebra-*/`。
+- **Rank** 取一级学科目录，按 `src/site.config.ts` 的学科顺序为有已发布笔记的学科分配 `RK0`、`RK1` 等。旧笔记可用 `category` 指定学科。
+- **Chip** 默认取笔记的父目录，在各 Rank 内按专题配置顺序编为 `CHP0`、`CHP1` 等。未登记的专题自动出现，按目录名排序并排在已配置专题之后。可配置中文名、英文名和简介，或用 `topic`、`topicSlug` 定制名称与路径。没有专题目录或专题字段的笔记归入「综合笔记」。
+- **Bank** 在各 Chip 内按 `order` 分配 `BK01`、`BK02` 等。没填 `order` 的笔记排在有序笔记之后，按 `date` 从早到晚排列。分类页也可按 `updated` 倒序浏览，缺省用 `date`。完整地址如 `RK0·CHP0·BK01`，文章的 H2、H3 依次获得 `WL00`、`WL01` 等编号。
+- 空 Rank 和空 Chip 不生成公开路由，`draft: true` 不参与编址、RSS 或搜索。编号随已发布内容和配置顺序重新计算。
+- 示例笔记的阅读链接为 `/notes/math/real-analysis/01-measure/`。移动已发布笔记时，可用 `slug` 保留原地址。六篇高等代数笔记继续使用 `/notes/algebra-*/`。
 
 图片可以存放在 `public/images/`，在正文使用 `![图注](/images/example.png)` 引用。使用边注时可改用 `.mdx`，导入 `@/components/Sidenote.astro` 后插入 `<Sidenote id="example" title="说明">边注文案</Sidenote>`。请为每条边注使用唯一的 `id`。
 

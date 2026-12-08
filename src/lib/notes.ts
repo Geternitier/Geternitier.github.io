@@ -1,4 +1,6 @@
-import { getCollection, type CollectionEntry } from 'astro:content';
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import type { MarkdownHeading } from 'astro';
+import { wordline } from '@/utils/rehype-note-metrics.mjs';
 
 export type Note = CollectionEntry<'notes'>;
 
@@ -9,6 +11,10 @@ export async function publishedNotes() {
   );
 }
 
+export function notePath(note: Note) {
+  return note.filePath?.replaceAll('\\', '/').replace(/^.*?src\/content\/notes\//, '') ?? note.id;
+}
+
 export function noteUrl(note: Note) {
   return '/notes/' + note.id.split('/').map(encodeURIComponent).join('/') + '/';
 }
@@ -17,14 +23,20 @@ export function formatDate(date: Date) {
   return date.toISOString().slice(0, 10);
 }
 
-export function readingStats(note: Note) {
-  const prose = (note.body ?? '')
-    .replace(/^```[^\n]*\n[\s\S]*?^```.*$/gm, ' ')
-    .replace(/^~~~[^\n]*\n[\s\S]*?^~~~.*$/gm, ' ')
-    .replace(/\$\$[\s\S]*?\$\$|\$[^\n$]+\$/g, ' ')
-    .replace(/^\s*(?:import|export)\s+.*$/gm, ' ')
-    .replace(/\]\([^)]*\)|<\/?[A-Za-z][^>]*>/g, ' ');
-  const han = prose.match(/\p{Script=Han}/gu)?.length ?? 0;
-  const words = prose.replace(/\p{Script=Han}/gu, ' ').match(/[\p{L}\p{N}]+/gu)?.length ?? 0;
-  return { count: han + words, minutes: Math.max(1, Math.ceil(han / 350 + words / 200)) };
+interface NoteMetrics {
+  formulas: number;
+  words: number;
+  minutes: number;
+}
+
+export type NoteRow = MarkdownHeading & { code: string };
+
+export async function renderNote(note: Note) {
+  const { Content, headings, remarkPluginFrontmatter } = await render(note);
+  const rows: NoteRow[] = headings
+    .filter(({ depth, slug }) => (depth === 2 || depth === 3) && slug !== 'footnote-label')
+    .map((heading, index) => ({ ...heading, code: wordline(index) }));
+  const metrics = remarkPluginFrontmatter.dramMetrics as NoteMetrics | undefined;
+  if (!metrics) throw new Error(`Missing reading metrics for ${notePath(note)}`);
+  return { Content, rows, metrics };
 }
