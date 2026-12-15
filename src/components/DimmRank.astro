@@ -35,7 +35,7 @@ const { rank, selected = false, current = false, showChips = false } = Astro.pro
     padding: 0 0 .35rem;
     border: 1px solid var(--border);
     border-radius: 12px;
-    background: #fff;
+    background: var(--card);
     transition: border-color .16s, background .16s;
   }
   .dimm-rank::after {
@@ -44,11 +44,11 @@ const { rank, selected = false, current = false, showChips = false } = Astro.pro
     inset: auto .9rem 0;
     height: 4px;
     pointer-events: none;
-    background: repeating-linear-gradient(90deg, #dce5fa 0 5px, transparent 5px 9px);
+    background: repeating-linear-gradient(90deg, var(--pins) 0 5px, transparent 5px 9px);
   }
-  .dimm-rank:is(:hover, :focus-within) { border-color: #b6c5fc; background: #fcfdff; }
-  .dimm-rank.is-selected { border-color: var(--blue); background: var(--paper); }
-  .dimm-rank.is-selected::after { background: repeating-linear-gradient(90deg, #cca45d 0 5px, transparent 5px 9px); }
+  .dimm-rank:is(:hover, :focus-within) { border-color: var(--edge-hover); background: var(--rank-hover); }
+  .dimm-rank.is-selected { border-color: var(--accent); background: var(--rank-selected); }
+  .dimm-rank.is-selected::after { background: var(--rank-pins); }
   .dimm-core { display: grid; align-content: start; gap: .45rem; padding: .8rem .95rem .6rem; border-radius: 12px; }
   .dimm-core:focus-visible { outline-offset: -3px; }
   .dimm-meta { display: flex; align-items: center; justify-content: space-between; gap: .45rem; font: .68rem/1.5 var(--mono); color: var(--muted); }
@@ -64,8 +64,8 @@ const { rank, selected = false, current = false, showChips = false } = Astro.pro
     color: var(--body);
     font-size: .74rem;
   }
-  .dimm-chips a:hover { border-color: #b6c5fc; background: var(--soft); color: var(--blue-text); }
-  .dimm-chips a span { color: var(--blue-text); font: .68rem/1.5 var(--mono); }
+  .dimm-chips a:hover { border-color: var(--edge-hover); background: var(--soft); color: var(--accent-text); }
+  .dimm-chips a span { color: var(--accent-text); font: .68rem/1.5 var(--mono); }
   .dimm-trace {
     position: absolute;
     top: 100%;
@@ -73,7 +73,7 @@ const { rank, selected = false, current = false, showChips = false } = Astro.pro
     height: 1.8rem;
     width: 1.5px;
     pointer-events: none;
-    background: linear-gradient(var(--blue), #b7c6ff);
+    background: linear-gradient(var(--accent), var(--trace-end));
   }
   .dimm-trace b {
     position: absolute;
@@ -82,7 +82,7 @@ const { rank, selected = false, current = false, showChips = false } = Astro.pro
     white-space: nowrap;
     padding: .12rem .32rem;
     border-radius: 4px;
-    color: var(--blue-text);
+    color: var(--accent-text);
     background: var(--soft);
     font: .62rem/1.3 var(--mono);
   }

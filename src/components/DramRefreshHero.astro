@@ -4,7 +4,7 @@
   </div>
   <figcaption class="dram-telemetry" aria-hidden="true">
     <span data-dram-bank>1T1C DRAM BANK</span>
-    <span>ACTIVE <strong data-dram-row>WL00</strong> · V<sub>C</sub>(t) = V<sub>DD</sub> e<sup>−t/τ</sup></span>
+    <span><span class="dram-active">ACTIVE</span><span class="dram-scan">WL ↓</span> <strong data-dram-row>WL00</strong> · V<sub>C</sub>(t) = V<sub>DD</sub> e<sup>−t/τ</sup></span>
   </figcaption>
 </figure>
 
@@ -18,11 +18,13 @@
     justify-content: space-between;
     gap: 2px 10px;
     padding: 6px 10px 0;
-    color: #64748b;
+    color: var(--telemetry);
     font: 400 clamp(.56rem, 1.6vw, .66rem)/1.6 var(--mono);
     letter-spacing: .04em;
   }
-  .dram-telemetry strong { color: var(--blue-text); font-weight: 500; }
+  .dram-telemetry strong { color: var(--accent-text); font-weight: 500; }
+  .dram-scan, :global([data-theme="dark"]) .dram-active { display: none; }
+  :global([data-theme="dark"]) .dram-scan { display: inline; }
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {
     .dram-stage { cursor: crosshair; }
   }
@@ -34,7 +36,10 @@
 <script>
   const cycle = 5400;
   const radius = 50;
-  const cobalt = '#4d6bfe';
+  const palettes = {
+    light: { accent: '#4d6bfe', signal: '77,107,254', cellDelta: [-77, -61, 62], lens: ['255,255,255', '246,249,255'], lensOpacity: [.94, .79], labelStroke: '#fff' },
+    dark: { accent: '#dcb673', signal: '241,203,136', cellDelta: [87, 55, 6], lens: ['33,32,30', '22,22,24'], lensOpacity: [.98, .91], labelStroke: '#121317' },
+  };
 
   function cellPaths(hx: number, hy: number) {
     const wordY = -hy * .76;
@@ -114,17 +119,21 @@
     let lastRow = -1;
     let frameId = 0;
     let visible = false;
+    let dark = document.documentElement.dataset.theme === 'dark';
+    let palette = dark ? palettes.dark : palettes.light;
 
     function drawCell(cell: Cell, charge: number, pulse: number, x = cell.x, y = cell.y, loupe = 0) {
       const fade = cell.fade + (1 - cell.fade) * loupe * .82;
       const energy = Math.min(1, charge + (cell.bit ? .2 : .035) * pulse);
-      const rgb = [154 - 77 * energy, 168 - 61 * energy, 192 + 62 * energy].map(Math.round).join(',');
+      const baseline = dark ? [154, 144, 126] : [154, 168, 192];
+      const rgb = baseline.map((channel, i) => Math.round(channel + palette.cellDelta[i] * energy)).join(',');
       const { wordline, bitline, circuit, wordY, gateX, capX, plate, capTop, capBottom } = geometry;
 
       ctx.save();
       ctx.translate(x, y);
       ctx.scale(1 + .62 * loupe, 1 + .62 * loupe);
-      ctx.strokeStyle = `rgba(77,107,254,${(.12 + .63 * pulse + .08 * charge + .12 * loupe) * fade})`;
+      const wordlineAlpha = dark ? .14 + .67 * pulse : .12 + .63 * pulse;
+      ctx.strokeStyle = `rgba(${palette.signal},${(wordlineAlpha + .08 * charge + .12 * loupe) * fade})`;
       ctx.lineWidth = .7 + .6 * pulse;
       ctx.stroke(wordline);
       ctx.strokeStyle = `rgba(${rgb},${(.12 + .15 * charge + .1 * pulse + .12 * loupe) * fade})`;
@@ -135,10 +144,18 @@
       ctx.lineWidth = .96 + .24 * loupe;
       ctx.stroke(circuit);
 
+      if (dark && (loupe > .02 || fade > .11)) {
+        ctx.font = (loupe > .3 ? '600 8px' : '7.5px') + ' Consolas, monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = `rgba(${rgb},${Math.min(1, (.33 + .49 * charge + .25 * pulse + .41 * loupe) * fade)})`;
+        ctx.fillText(cell.bit ? '1' : '0', -2.6, 5.5);
+      }
+
       if (pulse > 0 || loupe > .3) {
         ctx.beginPath();
         ctx.arc(gateX, wordY, 1.25 + .8 * pulse, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(77,107,254,${Math.min(1, .83 * pulse + .35 * loupe) * fade})`;
+        ctx.fillStyle = `rgba(${palette.signal},${Math.min(1, .83 * pulse + .35 * loupe) * fade})`;
         ctx.fill();
       }
 
@@ -148,13 +165,13 @@
         const barHeight = (capBottom - capTop) * .72;
         if (charge > .3) {
           const glow = ctx.createRadialGradient(capX, mid, 0, capX, mid, 8 + pulse * 3);
-          glow.addColorStop(0, `rgba(77,107,254,${.26 * charge * fade})`);
-          glow.addColorStop(1, 'rgba(77,107,254,0)');
+          glow.addColorStop(0, `rgba(${palette.signal},${.26 * charge * fade})`);
+          glow.addColorStop(1, `rgba(${palette.signal},0)`);
           ctx.fillStyle = glow;
           ctx.fillRect(capX - 11, mid - 11, 22, 22);
         }
         ctx.globalAlpha = Math.min(1, charge * (.88 + .12 * pulse) + .1 * loupe) * fade;
-        ctx.fillStyle = cobalt;
+        ctx.fillStyle = palette.accent;
         ctx.fillRect(capX - barWidth / 2, mid - barHeight / 2, barWidth, barHeight);
       }
       ctx.restore();
@@ -168,6 +185,20 @@
       if (currentRow !== lastRow) {
         rowLabel.textContent = 'WL' + String(currentRow).padStart(2, '0');
         lastRow = currentRow;
+      }
+
+      if (dark) {
+        const y = cells[currentRow * (cells.length / rows)].y + geometry.wordY;
+        const ray = ctx.createLinearGradient(0, 0, width, 0);
+        for (const [position, alpha] of [[0, 0], [.18, .15], [.5, .75], [.82, .15], [1, 0]]) {
+          ray.addColorStop(position, `rgba(255,221,159,${alpha})`);
+        }
+        ctx.save();
+        ctx.fillStyle = ray;
+        ctx.shadowColor = palette.accent;
+        ctx.shadowBlur = 6;
+        ctx.fillRect(0, y - .45, width, .9);
+        ctx.restore();
       }
 
       const lensCells: { cell: Cell; charge: number; pulse: number; dx: number; dy: number; distance: number }[] = [];
@@ -190,9 +221,9 @@
       if (pointer.power <= .02) return;
       const { x, y, power } = pointer;
       const glass = ctx.createRadialGradient(x - 10, y - 10, 2, x, y, radius);
-      glass.addColorStop(0, `rgba(255,255,255,${.94 * power})`);
-      glass.addColorStop(.72, `rgba(246,249,255,${.79 * power})`);
-      glass.addColorStop(1, 'rgba(255,255,255,0)');
+      glass.addColorStop(0, `rgba(${palette.lens[0]},${palette.lensOpacity[0] * power})`);
+      glass.addColorStop(.72, `rgba(${palette.lens[1]},${palette.lensOpacity[1] * power})`);
+      glass.addColorStop(1, `rgba(${palette.lens[0]},0)`);
       ctx.save();
       ctx.beginPath();
       ctx.arc(x, y, radius, 0, Math.PI * 2);
@@ -221,17 +252,33 @@
         ctx.textBaseline = 'middle';
         ctx.globalAlpha = power;
         ctx.lineWidth = 3;
-        ctx.strokeStyle = '#fff';
-        ctx.fillStyle = focused.text === '0' ? '#526078' : '#354fc8';
+        ctx.strokeStyle = palette.labelStroke;
+        ctx.fillStyle = dark ? '#f6d99f' : focused.text === '0' ? '#526078' : '#354fc8';
         ctx.strokeText(focused.text, labelX, labelY);
         ctx.fillText(focused.text, labelX, labelY);
       }
       ctx.restore();
       ctx.beginPath();
       ctx.arc(x, y, radius - 1, 0, Math.PI * 2);
-      ctx.strokeStyle = `rgba(77,107,254,${.21 * power})`;
-      ctx.lineWidth = .85;
+      ctx.save();
+      if (dark) {
+        const rim = ctx.createLinearGradient(x - radius, y - radius, x + radius, y + radius);
+        ['#7c613a', '#ffe4ab', '#7b623c', '#cba15e', '#ffdf9e'].forEach((color, i) => rim.addColorStop(i / 4, color));
+        ctx.globalAlpha = power;
+        ctx.strokeStyle = rim;
+        ctx.lineWidth = 1.55;
+      } else {
+        ctx.strokeStyle = `rgba(${palette.signal},${.21 * power})`;
+        ctx.lineWidth = .85;
+      }
       ctx.stroke();
+      if (dark) {
+        ctx.beginPath();
+        ctx.arc(x, y, radius - 4, 3.66, 4.7);
+        ctx.lineWidth = .85;
+        ctx.stroke();
+      }
+      ctx.restore();
     }
 
     function resize() {
@@ -307,6 +354,11 @@
     });
     stage.addEventListener('pointerleave', () => { pointer.active = false; });
     stage.addEventListener('pointercancel', () => { pointer.active = false; });
+    window.addEventListener('themechange', () => {
+      dark = document.documentElement.dataset.theme === 'dark';
+      palette = dark ? palettes.dark : palettes.light;
+      draw(reducedMotion.matches ? .38 * cycle : elapsed);
+    });
     new ResizeObserver(resize).observe(stage);
     new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;

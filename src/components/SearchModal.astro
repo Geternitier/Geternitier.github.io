@@ -12,6 +12,7 @@ import Icon from './Icon.astro';
 </dialog>
 <script>
   import type { SearchEntry } from '@/lib/search';
+  import { formatWordCount } from '@/utils/category-directory';
 
   const dialog = document.querySelector<HTMLDialogElement>('#note-search')!;
   const input = dialog.querySelector<HTMLInputElement>('input')!;
@@ -35,6 +36,40 @@ import Icon from './Icon.astro';
       throw error;
     });
     return request;
+  }
+
+  function highlight(target: HTMLElement, text: string, terms: string[]) {
+    // Match against normalized text while retaining the source title's spelling and punctuation.
+    const offsets: number[] = [];
+    let normalized = '';
+    let offset = 0;
+    for (const character of text) {
+      const value = character.normalize('NFKC').toLowerCase();
+      for (let index = 0; index < value.length; index++) offsets.push(offset);
+      normalized += value;
+      offset += character.length;
+    }
+    offsets.push(offset);
+    const matched = new Uint8Array(text.length);
+    for (const term of terms) {
+      let start = normalized.indexOf(term);
+      while (start !== -1) {
+        let end = start + term.length;
+        while (offsets[end] === offsets[end - 1]) end++;
+        matched.fill(1, offsets[start], offsets[end]);
+        start = normalized.indexOf(term, start + term.length);
+      }
+    }
+    for (let start = 0, end = 1; start < text.length; end++) {
+      if (end < text.length && matched[end] === matched[start]) continue;
+      const segment = text.slice(start, end);
+      if (matched[start]) {
+        const mark = document.createElement('mark');
+        mark.textContent = segment;
+        target.append(mark);
+      } else target.append(segment);
+      start = end;
+    }
   }
 
   async function showResults() {
@@ -71,14 +106,19 @@ import Icon from './Icon.astro';
         const title = document.createElement('strong');
         const meta = document.createElement('span');
         link.href = entry.url;
-        title.textContent = entry.title;
-        meta.textContent = [entry.category, entry.topic].filter(Boolean).join(' / ');
+        highlight(title, entry.title, terms);
+        highlight(meta, [entry.category, entry.topic].filter(Boolean).join(' / '), terms);
         const copy = document.createElement('div');
         const address = document.createElement('code');
         address.className = 'dram-address';
-        address.textContent = entry.address;
+        highlight(address, entry.address, terms);
+        const details = document.createElement('div');
+        details.className = 'search-result-meta';
+        const words = document.createElement('span');
+        words.textContent = formatWordCount(entry.words);
         copy.append(title, meta);
-        link.append(copy, address);
+        details.append(address, words);
+        link.append(copy, details);
         item.append(link);
         results.append(item);
       }

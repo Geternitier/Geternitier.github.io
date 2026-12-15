@@ -33,6 +33,11 @@ const segments = [{ label: 'CH0', href: '/' }, ...bus];
       <button type="button" class="search-trigger flex items-center gap-2" data-open-search aria-label="寻址检索" aria-haspopup="dialog" aria-keyshortcuts="Meta+K Control+K">
         <Icon name="search" size={14} /><span>寻址检索</span><kbd data-shortcut>⌘K</kbd>
       </button>
+      <button type="button" class="theme-toggle" data-theme-toggle aria-label="主题" title="主题">
+        <span data-theme-icon="system"><Icon name="monitor" size={16} /></span>
+        <span data-theme-icon="light"><Icon name="sun" size={16} /></span>
+        <span data-theme-icon="dark"><Icon name="moon" size={16} /></span>
+      </button>
       <a href={site.github} class="nav-github" aria-label="GitHub">
         <Icon name="github" size={16} /><span>GitHub</span>
       </a>
@@ -59,9 +64,16 @@ const segments = [{ label: 'CH0', href: '/' }, ...bus];
   }
   .address-bus a { min-width: 0; overflow: hidden; text-overflow: ellipsis; padding: .13rem .32rem; border-radius: 4px; }
   .address-bus a:first-child { flex-shrink: 0; }
-  .address-bus a:hover, .address-bus [aria-current] { background: var(--soft); color: var(--blue-text); }
+  .address-bus a:hover, .address-bus [aria-current] { background: var(--soft); color: var(--accent-text); }
   .address-bus [aria-current] { font-weight: 650; }
-  .address-bus > span { color: #8b98b1; }
+  .address-bus > span { color: var(--bus-divider); }
+  .theme-toggle { display: grid; place-items: center; width: 31px; height: 31px; flex: none; border: 1px solid var(--edge); border-radius: 50%; background: var(--paper); color: var(--accent-text); }
+  .theme-toggle:hover { background: var(--soft); }
+  [data-theme-icon] { display: none; }
+  :global([data-theme-preference="system"]) [data-theme-icon="system"],
+  :global([data-theme-preference="light"]) [data-theme-icon="light"],
+  :global([data-theme-preference="dark"]) [data-theme-icon="dark"] { display: block; }
+  :global(html:not([data-theme-preference])) .theme-toggle { display: none; }
   @media (max-width: 820px) {
     .site-header-inner { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: 38px 24px; gap: 3px .4rem; padding-block: 4px 5px; }
     .address-bus { grid-row: 2; grid-column: 1 / -1; font-size: .68rem; }
@@ -73,9 +85,31 @@ const segments = [{ label: 'CH0', href: '/' }, ...bus];
     .brand { gap: .32rem; }
     .search-trigger { gap: .24rem; }
     .search-trigger :global(svg) { display: none; }
+    .theme-toggle { width: 27px; height: 27px; }
+  }
+  @media (max-width: 420px) {
+    .brand :global(.brand-mark) { width: 23px; height: 23px; }
+    .site-nav { gap: 6px; }
+    .nav-github span { display: none; }
+    .nav-github :global(svg) { display: block; }
   }
   @media (max-width: 350px) {
-    .brand img { width: 23px; height: 23px; }
     .search-trigger kbd { display: none; }
   }
 </style>
+
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>('[data-theme-toggle]')!;
+  const labels = {
+    system: '当前主题为跟随系统，切换至白蓝浅色',
+    light: '当前主题为白蓝浅色，切换至黑金深色',
+    dark: '当前主题为黑金深色，切换至跟随系统',
+  };
+  function labelTheme() {
+    const preference = document.documentElement.dataset.themePreference as keyof typeof labels;
+    toggle.title = labels[preference];
+    toggle.setAttribute('aria-label', toggle.title);
+  }
+  labelTheme();
+  window.addEventListener('themechange', labelTheme);
+</script>

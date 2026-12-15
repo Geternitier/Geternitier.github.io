@@ -105,9 +105,7 @@ const recentGroups = await Promise.all(
     flex-direction: column;
     justify-content: space-between;
     padding-top: var(--header-height);
-    background:
-      radial-gradient(64% 56% at 50% 48%, rgb(77 107 254 / .07), rgb(147 197 253 / .04) 48%, transparent 76%),
-      linear-gradient(180deg, #f7faff, #fff 86%);
+    background: var(--hero-glow), linear-gradient(180deg, var(--paper), var(--base) 86%);
   }
   .home-hero-center {
     display: flex;
@@ -126,7 +124,7 @@ const recentGroups = await Promise.all(
     letter-spacing: .14em;
     text-indent: .14em;
     text-align: center;
-    background: linear-gradient(135deg, #1e293b, #3b55e6 56%, #6482ff);
+    background: var(--hero-title);
     background-clip: text;
     color: transparent;
   }
@@ -141,8 +139,8 @@ const recentGroups = await Promise.all(
     font: 300 .76rem/1.6 "Noto Sans SC Variable", "Inter Variable", sans-serif;
     letter-spacing: .08em;
   }
-  .scroll-cue:hover { color: var(--blue-text); }
-  .scroll-cue span { color: var(--blue-text); animation: breathe 2.2s ease-in-out infinite; }
+  .scroll-cue:hover { color: var(--accent-text); }
+  .scroll-cue span { color: var(--accent-text); animation: breathe 2.2s ease-in-out infinite; }
   @keyframes breathe {
     0%, 100% { transform: translateY(0); opacity: .6; }
     50% { transform: translateY(4px); opacity: 1; }
@@ -150,9 +148,9 @@ const recentGroups = await Promise.all(
   .recent { display: grid; gap: clamp(1.45rem, 3.5vw, 2.3rem); padding-top: clamp(1.75rem, 4vw, 3rem); }
   .recent-groups { display: grid; gap: .95rem; }
   .recent-group {
-    border: 1px solid #dce6fa;
+    border: 1px solid var(--edge);
     border-radius: 14px;
-    background: #fff;
+    background: var(--card);
     overflow: hidden;
   }
   .recent-group-head {
@@ -173,11 +171,11 @@ const recentGroups = await Promise.all(
     min-width: 0;
   }
   .recent-group-rank { color: var(--muted); font-size: .8rem; font-weight: 550; }
-  .recent-group-sep { color: #9aa7bf; font-size: .78rem; }
+  .recent-group-sep { color: var(--group-divider, #9aa7bf); font-size: .78rem; }
   .recent-group-title h3 { color: var(--ink); font-size: .95rem; font-weight: 660; line-height: 1.4; }
   .recent-group-count { color: var(--muted); font: 500 .72rem/1.5 var(--mono); }
   .recent-group-link {
-    color: var(--blue-text);
+    color: var(--accent-text);
     font-size: .78rem;
     font-weight: 600;
     white-space: nowrap;
@@ -201,10 +199,10 @@ const recentGroups = await Promise.all(
     padding: .6rem .78rem;
     border: 1px solid var(--border);
     border-radius: 9px;
-    background: #fff;
+    background: var(--card);
     transition: background .16s, border-color .16s;
   }
-  .recent-bank-row:is(:hover, :focus-visible) { background: var(--paper); border-color: #b6c5fc; }
+  .recent-bank-row:is(:hover, :focus-visible) { background: var(--paper); border-color: var(--edge-hover); }
   .recent-bank-main {
     display: flex;
     align-items: center;
@@ -220,7 +218,7 @@ const recentGroups = await Promise.all(
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  .recent-bank-row:is(:hover, :focus-visible) .recent-bank-title { color: var(--blue-text); }
+  .recent-bank-row:is(:hover, :focus-visible) .recent-bank-title { color: var(--accent-text); }
   .recent-bank-meta {
     display: inline-flex;
     align-items: center;

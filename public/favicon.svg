@@ -1,4 +1,24 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <style>
+    @media (prefers-color-scheme: dark) {
+      #dram-icon-bg stop:nth-child(1) { stop-color: #343437; }
+      #dram-icon-bg stop:nth-child(2) { stop-color: #1C1D20; }
+      #dram-icon-bg stop:nth-child(3) { stop-color: #101114; }
+      #dram-icon-bank-active stop:nth-child(1) { stop-color: #FFF0C4; }
+      #dram-icon-bank-active stop:nth-child(2) { stop-color: #E7BB6C; }
+      #dram-icon-vec stop:nth-child(1) { stop-color: #FFE3A1; }
+      #dram-icon-vec stop:nth-child(2) { stop-color: #E2AE55; }
+      rect { stroke: #746044; }
+      [stroke="#B4C4FC"] { stroke: #927344; }
+      [fill="#D5E0FE"] { fill: #685637; }
+      [fill="#90A6FF"] { fill: #A57F46; }
+      [fill="#6B86FF"] { fill: #CCA057; }
+      [stroke="#F6F9FF"] { stroke: #19191B; }
+      [stroke="#4D6BFE"] { stroke: #FFE3A1; }
+      [stroke="#354FC8"] { stroke: #FFE5AD; }
+      circle { fill: #E2AE55; }
+    }
+  </style>
   <defs>
     <linearGradient id="dram-icon-bg" x1="32" y1="2" x2="32" y2="62" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#FFFFFF"/>

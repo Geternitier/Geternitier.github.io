@@ -25,9 +25,51 @@ const canonical = Astro.site && new URL(Astro.url.pathname, Astro.site);
 <html lang="zh-CN">
   <head>
     <meta charset="UTF-8" />
+    <meta name="theme-color" content={home ? '#F6F9FF' : '#FFFFFF'} />
+    <script is:inline>
+      (() => {
+        const root = document.documentElement;
+        const themeColor = document.querySelector('meta[name="theme-color"]');
+        const lightColor = themeColor.content;
+        const system = matchMedia('(prefers-color-scheme: dark)');
+        const key = 'theme';
+        const normalize = (value) => value === 'light' || value === 'dark' ? value : 'system';
+        let preference = 'system';
+        try { preference = normalize(localStorage.getItem(key)); } catch { /* Storage can be disabled. */ }
+
+        function apply() {
+          const theme = preference === 'system' ? (system.matches ? 'dark' : 'light') : preference;
+          const changed = root.dataset.theme !== theme || root.dataset.themePreference !== preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+          themeColor.content = theme === 'dark' ? '#111215' : lightColor;
+          if (changed) window.dispatchEvent(new Event('themechange'));
+        }
+
+        apply();
+        system.addEventListener('change', () => { if (preference === 'system') apply(); });
+        window.addEventListener('storage', (event) => {
+          if (event.key === key || event.key === null) {
+            preference = normalize(event.newValue);
+            apply();
+          }
+        });
+        document.addEventListener('click', (event) => {
+          const toggle = event.target instanceof Element && event.target.closest('[data-theme-toggle]');
+          if (!toggle) return;
+          preference = { system: 'light', light: 'dark', dark: 'system' }[preference];
+          try { localStorage.setItem(key, preference); } catch { /* Keep the current tab usable. */ }
+          apply();
+        });
+      })();
+    </script>
+    <style is:inline>
+      :root { background: #fff; }
+      :root[data-theme="dark"] { background: #111215; }
+    </style>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content={description} />
-    <meta name="theme-color" content={home ? '#F6F9FF' : '#FFFFFF'} />
     {noindex && <meta name="robots" content="noindex" />}
     {!noindex && canonical && <link rel="canonical" href={canonical} />}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />

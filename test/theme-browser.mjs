@@ -1,0 +1,459 @@
+import assert from 'node:assert/strict';
+import { chromium } from 'playwright-core';
+import { csDiagramNames } from '../src/utils/cs-diagrams.mjs';
+
+// Run against npm run preview or pass the deployed origin. Uses installed Chrome.
+const origin = new URL(process.argv[2] ?? 'http://127.0.0.1:4321').origin;
+const categoryRoutes = ['/categories/', '/categories/math/', '/categories/math/advanced-algebra/',
+  '/categories/cs/', '/categories/cs/computer-networks/', '/categories/cs/computer-systems/'];
+const wordsPattern = /^[\d,]+ 字$/;
+const $ = (path) => new URL(path, origin).href;
+const problems = [];
+const expectedDiagrams = csDiagramNames();
+const browser = await chromium.launch(process.env.CHROME_PATH
+  ? { executablePath: process.env.CHROME_PATH }
+  : { channel: 'chrome' });
+
+function monitor(page) {
+  page.on('pageerror', (error) => problems.push(`${page.url()}: ${error.message}`));
+  page.on('console', (message) => {
+    if (message.type() === 'error') problems.push(`${page.url()}: ${message.text()}`);
+  });
+  page.on('requestfailed', (request) => {
+    if (request.failure()?.errorText !== 'net::ERR_ABORTED') problems.push(`${request.url()}: ${request.failure()?.errorText}`);
+  });
+  page.on('response', (response) => {
+    if (response.status() >= 400) problems.push(`${response.status()} ${response.url()}`);
+  });
+}
+
+async function open(page, path) {
+  const response = await page.goto($(path), { waitUntil: 'load' });
+  assert.equal(response?.status(), 200, path);
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
+  assert.equal(await page.evaluate(() => Math.max(0, document.documentElement.scrollWidth - innerWidth)), 0, path);
+}
+
+async function themeState(page, preference, resolved) {
+  await page.waitForFunction(({ preference, resolved }) => {
+    const state = document.documentElement.dataset;
+    return state.themePreference === preference && state.theme === resolved;
+  }, { preference, resolved }, { timeout: 3000 });
+  assert.deepEqual(await page.evaluate(() => {
+    const root = document.documentElement;
+    return [root.dataset.themePreference, root.dataset.theme, getComputedStyle(root).colorScheme, getComputedStyle(root).backgroundColor];
+  }), [preference, resolved, resolved, resolved === 'dark' ? 'rgb(17, 18, 21)' : 'rgb(255, 255, 255)']);
+}
+
+async function heroAndSearch(page, theme, entries) {
+  await open(page, '/');
+  await themeState(page, 'system', theme);
+  const nav = await page.evaluate(() => {
+    const brand = document.querySelector('.brand').getBoundingClientRect();
+    const nav = document.querySelector('.site-nav').getBoundingClientRect();
+    const toggle = document.querySelector('.theme-toggle').getBoundingClientRect();
+    const bus = document.querySelector('.address-bus').getBoundingClientRect();
+    const shortcut = document.querySelector('[data-shortcut]').getBoundingClientRect();
+    const logo = document.querySelector('.brand-mark');
+    const title = document.querySelector('.brand span');
+    return [nav.left >= brand.right, toggle.right <= innerWidth, shortcut.width > 0, bus.right <= innerWidth,
+      logo.clientWidth === (innerWidth <= 420 ? 23 : 33), title.scrollWidth <= title.clientWidth];
+  });
+  assert.ok(nav.every(Boolean), 'Header controls and address bus fit');
+  assert.equal(await page.locator('.recent-bank-row').count(), entries.length);
+  const recent = await page.locator('.recent-bank-row').evaluateAll((links) => links.map((link) => [
+    link.pathname, link.querySelector('.recent-bank-meta span').textContent,
+  ]));
+  const words = new Map(entries.map((entry) => [entry.url, entry.words]));
+  for (const [path, count] of recent) assert.equal(Number(count.replace(/[^\d]/g, '')), words.get(path));
+
+  const canvas = page.locator('canvas');
+  await page.waitForFunction(() => document.querySelector('[data-dram-bank]').textContent.includes('×'));
+  const colors = () => canvas.evaluate((element) => {
+    const { data } = element.getContext('2d').getImageData(0, 0, element.width, element.height);
+    let gold = 0;
+    let blue = 0;
+    for (let i = 0; i < data.length; i += 4) {
+      if (data[i + 3] < 80) continue;
+      if (data[i] - data[i + 2] > 20) gold++;
+      if (data[i + 2] - data[i] > 20) blue++;
+    }
+    return gold > blue && gold > 200 ? 'dark' : blue > gold && blue > 200 ? 'light' : 'empty';
+  });
+  assert.equal(await colors(), theme);
+  const phase = await page.locator('[data-dram-row]').innerText();
+  const initialBrand = await page.locator('.brand-mark').first().screenshot();
+  const toggle = page.locator('[data-theme-toggle]');
+  await toggle.click();
+  await themeState(page, 'light', 'light');
+  await toggle.click();
+  await themeState(page, 'dark', 'dark');
+  assert.equal(await colors(), 'dark');
+  assert.equal(await page.locator('[data-dram-row]').innerText(), phase);
+  await toggle.click();
+  await themeState(page, 'system', theme);
+  await page.emulateMedia({ colorScheme: theme === 'dark' ? 'light' : 'dark' });
+  const alternate = theme === 'dark' ? 'light' : 'dark';
+  await themeState(page, 'system', alternate);
+  assert.equal(await colors(), alternate);
+  assert.ok(!(await page.locator('.brand-mark').first().screenshot()).equals(initialBrand), 'Brand follows the effective page theme');
+  await page.emulateMedia({ colorScheme: theme });
+  await themeState(page, 'system', theme);
+  await toggle.click();
+  if (theme === 'dark') await toggle.click();
+  assert.equal(await page.evaluate(() => localStorage.getItem('theme')), theme);
+
+  // Inspect the first head task, before links, the body, or the app's modules.
+  await page.addInitScript(() => {
+    window.__firstTheme = new Promise((resolve) => {
+      const observer = new MutationObserver(() => {
+        const root = document.documentElement;
+        if (!root?.dataset.theme) return;
+        observer.disconnect();
+        resolve({ theme: root.dataset.theme, scheme: root.style.colorScheme, body: Boolean(document.body) });
+      });
+      observer.observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-theme'] });
+    });
+  });
+  await page.reload({ waitUntil: 'load' });
+  await themeState(page, theme, theme);
+  assert.deepEqual(await page.evaluate(() => window.__firstTheme), { theme, scheme: theme, body: false });
+  await page.waitForFunction(() => document.querySelector('[data-dram-bank]').textContent.includes('×'));
+  assert.equal(await colors(), theme);
+  await page.emulateMedia({ colorScheme: alternate });
+  await themeState(page, theme, theme);
+  await page.emulateMedia({ colorScheme: theme });
+  assert.equal(await page.locator('.scroll-cue span').evaluate((element) => getComputedStyle(element).animationName), 'none');
+
+  await page.keyboard.press('Control+k');
+  const dialog = page.locator('dialog:modal');
+  await dialog.waitFor();
+  await dialog.locator('input').fill('处理器');
+  await dialog.locator('mark').first().waitFor();
+  const result = dialog.locator('.search-results a').first();
+  assert.match(await result.locator('.search-result-meta span').innerText(), wordsPattern);
+  await page.keyboard.press('ArrowDown');
+  assert.equal(await result.evaluate((element) => element === document.activeElement), true);
+  await page.keyboard.press('ArrowUp');
+  assert.equal(await dialog.locator('input').evaluate((element) => element === document.activeElement), true);
+  await page.keyboard.press('Escape');
+  assert.equal(await dialog.count(), 0);
+}
+
+async function categories(page) {
+  for (const path of categoryRoutes) {
+    await open(page, path);
+    await page.locator('[data-bank-grid] li').first().waitFor();
+    for (const count of await page.locator('.bank-stat').allTextContents()) assert.match(count, wordsPattern);
+  }
+  await page.evaluate(() => { window.__spaSentinel = 'same document'; });
+  for (const [selector, target] of [
+    ['.dimm-core', categoryRoutes[1]], ['.chip-package', categoryRoutes[2]], ['.dimm-core', categoryRoutes[3]],
+    ['.chip-package', categoryRoutes[5]], ['.chip-package', categoryRoutes[4]],
+  ]) {
+    await page.locator(`${selector}[href="${target}"]`).click();
+    await page.waitForURL($(target));
+    assert.equal(await page.evaluate(() => window.__spaSentinel), 'same document');
+  }
+  await page.goBack();
+  await page.waitForURL($(categoryRoutes[5]));
+  assert.equal(await page.evaluate(() => window.__spaSentinel), 'same document');
+  await page.locator('[data-sort="updated"]').click();
+  assert.equal(await page.locator('[data-sort="updated"]').getAttribute('aria-pressed'), 'true');
+  await page.locator('.directory-search input').fill('no such title');
+  assert.equal(await page.locator('[data-directory-empty]').isVisible(), true);
+}
+
+async function note(page, entry) {
+  await open(page, entry.url);
+  assert.equal(await page.locator('.article-header h1').innerText(), entry.title);
+  assert.equal(await page.locator('.article-meta').innerText().then((text) => text.includes(`${entry.words.toLocaleString('en-US')} 字`)), true);
+  return page.evaluate(async () => {
+    const prose = document.querySelector('.prose');
+    const diagrams = [...prose.querySelectorAll('img[data-diagram]')];
+    await Promise.all(diagrams.map((image) => image.decode()));
+    const failures = [];
+    const below = (item, caption) => caption && item.getBoundingClientRect().bottom <= caption.getBoundingClientRect().top + 1;
+    const images = diagrams.map((image) => {
+      const name = new URL(image.currentSrc).pathname.replace('/images/cs-themed/', '');
+      if (!image.complete || !image.naturalWidth || !image.clientWidth || !image.alt) failures.push(name);
+      if (!below(image, image.closest('figure')?.querySelector('figcaption'))) failures.push(`Figure caption: ${name}`);
+      return { name, type: image.dataset.diagram };
+    });
+    const captions = [...prose.querySelectorAll('.table-caption')];
+    for (const caption of captions) {
+      const table = caption.previousElementSibling;
+      const box = caption.getBoundingClientRect();
+      if (!table?.matches('.table-scroll') || !below(table, caption)
+        || Math.abs(box.width - prose.getBoundingClientRect().width) > 1
+        || getComputedStyle(caption).writingMode !== 'horizontal-tb') failures.push(caption.textContent);
+    }
+    const inline = [...prose.querySelectorAll('.katex:not(.katex-display *)')];
+    const code = [...prose.querySelectorAll('pre.astro-code')];
+    const luminance = (color) => color.match(/\d+/g).slice(0, 3)
+      .map((channel) => Number(channel) / 255)
+      .map((channel) => channel <= .04045 ? channel / 12.92 : ((channel + .055) / 1.055) ** 2.4)
+      .reduce((value, channel, index) => value + channel * [.2126, .7152, .0722][index], 0);
+    for (const block of code) {
+      const background = luminance(getComputedStyle(block).backgroundColor);
+      for (const token of block.querySelectorAll('span[style*="--shiki-dark"]')) {
+        const text = luminance(getComputedStyle(token).color);
+        if ((Math.max(background, text) + .05) / (Math.min(background, text) + .05) < 4.5) {
+          failures.push(`Code contrast: ${token.textContent}`);
+        }
+      }
+    }
+    return {
+      images, captions: captions.length, formulas: prose.querySelectorAll('.katex').length, failures,
+      errors: prose.querySelectorAll('.katex-error, .katex-html [title^="KaTeX parse error"]').length,
+      scrollbars: inline.filter((element) => /auto|scroll/.test(getComputedStyle(element).overflowX)).length,
+    };
+  });
+}
+
+async function contrastAndPrint(page, chart) {
+  const ratios = await page.evaluate(() => {
+    const styles = getComputedStyle(document.documentElement);
+    const luminance = (variable) => {
+      let hex = styles.getPropertyValue(variable).trim().slice(1);
+      if (hex.length === 3) hex = [...hex].map((digit) => digit.repeat(2)).join('');
+      return hex.match(/../g).map((channel) => parseInt(channel, 16) / 255)
+        .map((channel) => channel <= .04045 ? channel / 12.92 : ((channel + .055) / 1.055) ** 2.4)
+        .reduce((value, channel, index) => value + channel * [.2126, .7152, .0722][index], 0);
+    };
+    const surfaces = ['--base', '--card', '--paper', '--recess', '--soft'].map(luminance);
+    return ['--body', '--muted'].map((variable) => Math.min(...surfaces.map((bg) => (luminance(variable) + .05) / (bg + .05))));
+  });
+  assert.ok(ratios[0] >= 9.5 && ratios[1] >= 5.5, `Dark contrast: ${ratios}`);
+  await open(page, chart.url);
+  await page.locator('.prose [data-row-code="SA1"]').scrollIntoViewIfNeeded();
+  await page.waitForFunction(() => {
+    const header = document.querySelector('.site-header').getBoundingClientRect();
+    const buffer = document.querySelector('.row-buffer').getBoundingClientRect();
+    const active = document.querySelector('.toc [aria-current="location"]');
+    return scrollY > 0 && Math.abs(header.bottom - buffer.top) <= 1 && Boolean(active);
+  });
+  await page.emulateMedia({ media: 'print' });
+  const print = await page.evaluate(() => {
+    const root = getComputedStyle(document.documentElement);
+    const image = getComputedStyle(document.querySelector('img[data-diagram]'));
+    const header = getComputedStyle(document.querySelector('.site-header'));
+    return [root.colorScheme, root.backgroundColor, image.colorScheme, image.backgroundColor, header.display];
+  });
+  assert.deepEqual(print, ['light', 'rgb(255, 255, 255)', 'light', 'rgb(255, 255, 255)', 'none']);
+  await page.emulateMedia({ media: 'screen' });
+  return ratios;
+}
+
+async function diagramPixels(page, entries) {
+  const pixels = [];
+  for (let offset = 0; offset < entries.length; offset += 8) {
+    const batch = entries.slice(offset, offset + 8);
+    const auditPath = '/__diagram-audit__?batch=' + offset;
+    const auditUrl = $(auditPath);
+    const rows = batch.map(({ name, type }) => `<section>
+      <img data-source src="/images/cs/${name}">
+      <img class="dark ${type}" src="/images/cs-themed/${name}">
+    </section>`).join('');
+    await page.route(auditUrl, (route) => route.fulfill({ contentType: 'text/html', body: `
+      <!doctype html><meta charset="utf-8"><link rel="icon" href="/favicon.svg"><style>
+        body{margin:0} section{display:flex}
+        img{display:block;object-fit:contain;width:400px;height:210px;color-scheme:light;background:#fff}
+        .dark{color-scheme:dark;background:#171a1f}.C{background:#ece8de}
+      </style>${rows}` }), { times: 1 });
+    await open(page, auditPath);
+    for (const { name } of batch) {
+      const source = await page.request.get($('/images/cs/' + name));
+      const adapted = await page.request.get($('/images/cs-themed/' + name));
+      assert.equal(source.status(), 200, name);
+      assert.equal(adapted.status(), 200, name);
+      assert.equal((await adapted.text()).replace(/\n<style>[\s\S]*?<\/style>/, ''), await source.text(), `Source geometry: ${name}`);
+    }
+    const original = await page.screenshot({ fullPage: true });
+    await page.locator('[data-source]').evaluateAll((images) => Promise.all(images.map((image) => {
+      image.src = image.src.replace('/images/cs/', '/images/cs-themed/');
+      return image.decode();
+    })));
+    const adapted = await page.screenshot({ fullPage: true });
+    const measured = await page.evaluate(async ({ original, adapted, batch }) => {
+      async function pixels(png) {
+        const bitmap = await createImageBitmap(await fetch('data:image/png;base64,' + png).then((response) => response.blob()));
+        const ctx = new OffscreenCanvas(bitmap.width, bitmap.height).getContext('2d');
+        ctx.drawImage(bitmap, 0, 0);
+        return ctx;
+      }
+      const [raw, themed] = await Promise.all([pixels(original), pixels(adapted)]);
+      return batch.map(({ name, type }, i) => {
+        const light = raw.getImageData(0, i * 210, 400, 210).data;
+        const themable = themed.getImageData(0, i * 210, 400, 210).data;
+        const dark = themed.getImageData(400, i * 210, 400, 210).data;
+        let lightDiff = 0;
+        let maxLightDelta = 0;
+        let pureWhite = 0;
+        let bright = 0;
+        let visible = 0;
+        for (let p = 0; p < dark.length; p += 4) {
+          const delta = Math.max(...[0, 1, 2].map((channel) => Math.abs(light[p + channel] - themable[p + channel])));
+          if (delta) lightDiff++;
+          maxLightDelta = Math.max(maxLightDelta, delta);
+          const luma = .2126 * dark[p] + .7152 * dark[p + 1] + .0722 * dark[p + 2];
+          if (Math.min(dark[p], dark[p + 1], dark[p + 2]) >= 250) pureWhite++;
+          if (luma > 185) bright++;
+          if (type === 'A' ? luma >= 85 : luma <= 145) visible++;
+        }
+        return { name, type, lightDiff, maxLightDelta, pureWhite, bright: bright / (dark.length / 4), visible };
+      });
+    }, { original: original.toString('base64'), adapted: adapted.toString('base64'), batch });
+    for (const result of measured) {
+      // Chrome can quantize a handful of antialiased edges one channel value apart.
+      assert.ok(result.lightDiff <= 400 && result.maxLightDelta <= 2, `Light pixels: ${JSON.stringify(result)}`);
+      assert.equal(result.pureWhite, 0, `Dark white pixels: ${result.name}`);
+      assert.ok(result.visible > 200 && (result.type === 'C' || result.bright < .12), JSON.stringify(result));
+    }
+    pixels.push(...measured);
+  }
+  return pixels;
+}
+
+async function sampleLabelContrast(page) {
+  const diagrams = [
+    'computer-networks/fig-1-2.svg', 'computer-networks/fig-3-1.svg',
+    'computer-systems/fig-3-1.svg', 'computer-systems/fig-3-3.svg', 'computer-systems/fig-4-1.svg',
+  ];
+  return page.evaluate(async (diagrams) => {
+    function luminance(data, index) {
+      const linear = (byte) => {
+        const channel = byte / 255;
+        return channel <= .04045 ? channel / 12.92 : ((channel + .055) / 1.055) ** 2.4;
+      };
+      return .2126 * linear(data[index]) + .7152 * linear(data[index + 1]) + .0722 * linear(data[index + 2]);
+    }
+    async function rasterize(svg, mask = false) {
+      const markup = new XMLSerializer().serializeToString(svg);
+      const url = URL.createObjectURL(new Blob([markup], { type: 'image/svg+xml' }));
+      try {
+        const image = new Image();
+        image.src = url;
+        await image.decode();
+        const canvas = new OffscreenCanvas(image.naturalWidth * 3, image.naturalHeight * 3);
+        const ctx = canvas.getContext('2d');
+        if (!mask) {
+          ctx.fillStyle = '#171a1f';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+        }
+        ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+        return ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+    }
+    return Promise.all(diagrams.map(async (name) => {
+      const markup = await fetch('/images/cs-themed/' + name).then((response) => response.text());
+      const svg = new DOMParser().parseFromString(markup.replace('@media (prefers-color-scheme:dark)', '@media all'), 'image/svg+xml').documentElement;
+      const background = svg.cloneNode(true);
+      background.querySelectorAll('use').forEach((label) => label.remove());
+      const mask = svg.cloneNode(true);
+      mask.querySelectorAll('g path').forEach((shape) => shape.remove());
+      const [ink, paper, glyphs] = await Promise.all([rasterize(svg), rasterize(background), rasterize(mask, true)]);
+      let core = 0;
+      let readable = 0;
+      for (let index = 0; index < ink.length; index += 4) {
+        if (glyphs[index + 3] < 245) continue;
+        const a = luminance(ink, index);
+        const b = luminance(paper, index);
+        core++;
+        if ((Math.max(a, b) + .05) / (Math.min(a, b) + .05) >= 4.5) readable++;
+      }
+      return { name, samples: core, fraction: readable / core };
+    }));
+  }, diagrams);
+}
+
+async function activeCanvas() {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 950 }, colorScheme: 'dark' });
+  monitor(page);
+  await page.addInitScript(() => {
+    const arc = CanvasRenderingContext2D.prototype.arc;
+    CanvasRenderingContext2D.prototype.arc = function (...args) {
+      if (args[2] === 50) this.canvas.dataset.lensDrawn = 'true';
+      return arc.apply(this, args);
+    };
+  });
+  await open(page, '/');
+  const row = page.locator('[data-dram-row]');
+  const original = await row.innerText();
+  await page.waitForFunction((original) => document.querySelector('[data-dram-row]').textContent !== original, original);
+  await page.locator('canvas').hover();
+  await page.locator('canvas[data-lens-drawn="true"]').waitFor();
+  await page.close();
+}
+
+try {
+  const response = await fetch($('/search-index.json'));
+  assert.equal(response.status, 200);
+  const entries = await response.json();
+  assert.equal(entries.length, 17);
+  const chart = entries.find((entry) => entry.url === '/notes/cs-sys-memory/');
+  assert.ok(chart);
+  assert.equal((await fetch($('/favicon.svg'))).status, 200);
+
+  let diagrams;
+  for (const width of [1440, 390]) {
+    for (const theme of ['light', 'dark']) {
+      const context = await browser.newContext({ viewport: { width, height: 950 }, colorScheme: theme, reducedMotion: 'reduce' });
+      const page = await context.newPage();
+      page.setDefaultTimeout(8000);
+      monitor(page);
+      await heroAndSearch(page, theme, entries);
+      await categories(page);
+      const totals = { images: [], captions: 0, formulas: 0, csNotes: 0 };
+      for (const entry of entries) {
+        const result = await note(page, entry);
+        assert.deepEqual(result.failures, [], entry.url);
+        assert.equal(result.errors + result.scrollbars, 0, entry.url);
+        totals.csNotes += Number(result.images.length > 0);
+        totals.images.push(...result.images);
+        totals.captions += result.captions;
+        totals.formulas += result.formulas;
+      }
+      assert.deepEqual(totals.images.map(({ name }) => name).sort(), expectedDiagrams);
+      assert.deepEqual([totals.csNotes, totals.images.length, totals.captions, totals.formulas], [11, 60, 31, 3034]);
+      if (theme === 'dark') diagrams = totals.images;
+      const contrast = theme === 'dark' ? await contrastAndPrint(page, chart) : undefined;
+      console.log(JSON.stringify({ origin, width, theme, notes: entries.length, ...totals, images: totals.images.length, contrast }));
+      await context.close();
+    }
+  }
+  const noJs = await browser.newPage({ javaScriptEnabled: false });
+  monitor(noJs);
+  for (const path of categoryRoutes) {
+    // JavaScript-disabled context still renders the static Rank, Chip, and Bank links.
+    assert.equal((await noJs.goto($(path)))?.status(), 200);
+    assert.ok(await noJs.locator('.dimm-core[href], .chip-package[href], .bank-tile[href]').count());
+    assert.ok(await noJs.locator('.bank-tile[href]').count());
+  }
+  await noJs.locator('.chip-package[href="/categories/cs/computer-systems/"]').click();
+  await noJs.waitForURL($(categoryRoutes[5]));
+  await noJs.close();
+  await activeCanvas();
+
+  const pixelsPage = await browser.newPage({ viewport: { width: 1200, height: 1700 } });
+  monitor(pixelsPage);
+  const pixels = await diagramPixels(pixelsPage, diagrams);
+  const labels = await sampleLabelContrast(pixelsPage);
+  for (const sample of labels) assert.ok(sample.samples > 200 && sample.fraction >= .9, JSON.stringify(sample));
+  assert.deepEqual(problems, []);
+  console.log(JSON.stringify({
+    diagrams: pixels.length,
+    A: pixels.filter(({ type }) => type === 'A').map(({ name }) => name),
+    C: pixels.filter(({ type }) => type === 'C').map(({ name }) => name),
+    lightPixelDifferences: pixels.reduce((total, { lightDiff }) => total + lightDiff, 0),
+    maximumLightChannelDelta: Math.max(...pixels.map(({ maxLightDelta }) => maxLightDelta)),
+    darkestVisiblePixelCount: Math.min(...pixels.map(({ visible }) => visible)),
+    maximumBrightFraction: Math.max(...pixels.map(({ bright }) => bright)),
+    representativeLabelContrast: labels,
+    errors: problems.length,
+  }));
+} finally {
+  await browser.close();
+}
