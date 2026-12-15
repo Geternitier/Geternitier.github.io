@@ -1,0 +1,110 @@
+---
+import Icon from './Icon.astro';
+---
+<dialog id="diagram-viewer" aria-label="原理图检视">
+  <header>
+    <span></span>
+    <button type="button" aria-label="关闭原理图" autofocus><Icon name="close" size={20} /></button>
+  </header>
+  <div class="pan"></div>
+  <p></p>
+  <div class="zoom" role="group" aria-label="放大倍数">
+    {[1, 2, 4].map((factor) => <button type="button" data-zoom={factor}>{factor}×</button>)}
+  </div>
+</dialog>
+
+<script>
+  const viewer = document.querySelector<HTMLDialogElement>('#diagram-viewer')!;
+  const pan = viewer.querySelector<HTMLElement>('.pan')!;
+  const buttons = viewer.querySelectorAll<HTMLButtonElement>('[data-zoom]');
+  const diagrams = document.querySelectorAll<HTMLImageElement>('.prose img[data-diagram]');
+  const picture = new Image();
+  picture.draggable = false;
+  pan.append(picture);
+  let scale = 1;
+  let x = 0;
+  let y = 0;
+  let drag: { x: number; y: number; left: number; top: number } | undefined;
+
+  function draw() {
+    const fit = Math.min(pan.clientWidth / picture.naturalWidth, pan.clientHeight / picture.naturalHeight);
+    if (!Number.isFinite(fit)) return;
+    const width = picture.naturalWidth * fit * scale;
+    const height = picture.naturalHeight * fit * scale;
+    const limitX = Math.max(0, (width - pan.clientWidth) / 2);
+    const limitY = Math.max(0, (height - pan.clientHeight) / 2);
+    x = Math.max(-limitX, Math.min(limitX, x));
+    y = Math.max(-limitY, Math.min(limitY, y));
+    // Size the SVG at its final resolution rather than scaling a rasterized layer.
+    picture.style.width = width + 'px';
+    picture.style.height = height + 'px';
+    picture.style.transform = `translate(${x}px, ${y}px)`;
+  }
+  function zoom(value: number) {
+    x *= value / scale;
+    y *= value / scale;
+    scale = value;
+    for (const button of buttons) button.setAttribute('aria-pressed', String(+button.dataset.zoom! === scale));
+    pan.classList.toggle('magnified', scale > 1);
+    draw();
+  }
+  buttons.forEach((button) => button.addEventListener('click', () => zoom(Number(button.dataset.zoom))));
+  picture.addEventListener('load', draw);
+  new ResizeObserver(draw).observe(pan);
+  diagrams.forEach((image, index) => {
+    image.tabIndex = 0;
+    image.setAttribute('role', 'button');
+    image.setAttribute('aria-haspopup', 'dialog');
+    image.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        image.click();
+      }
+    });
+    image.addEventListener('click', () => {
+      picture.src = image.currentSrc || image.src;
+      picture.alt = image.alt;
+      viewer.querySelector('header span')!.textContent = document.querySelector('h1')!.textContent + ` · ${index + 1} / ${diagrams.length}`;
+      viewer.querySelector('p')!.textContent = image.closest('figure')?.querySelector('figcaption')?.textContent || image.alt;
+      x = y = 0;
+      viewer.showModal();
+      zoom(1);
+    });
+  });
+  pan.addEventListener('pointerdown', (event) => {
+    if (!event.isPrimary || event.button) return;
+    pan.setPointerCapture(event.pointerId);
+    drag = { x: event.clientX, y: event.clientY, left: x, top: y };
+  });
+  pan.addEventListener('pointermove', (event) => {
+    if (!drag || !pan.hasPointerCapture(event.pointerId)) return;
+    x = drag.left + event.clientX - drag.x;
+    y = drag.top + event.clientY - drag.y;
+    draw();
+  });
+  pan.addEventListener('pointerup', (event) => {
+    if (drag && event.isPrimary && Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < 5) zoom(scale === 1 ? 2 : 1);
+  });
+  pan.addEventListener('lostpointercapture', () => { drag = undefined; });
+  viewer.querySelector('header button')!.addEventListener('click', () => viewer.close());
+  viewer.addEventListener('click', (event) => {
+    if (event.target === viewer) viewer.close();
+  });
+</script>
+
+<style>
+  :global(.prose img[data-diagram]) { cursor: zoom-in; }
+  dialog { margin: auto; width: min(1120px, 100%); max-width: 100%; height: 90dvh; max-height: 100%; overflow: hidden; border-radius: 18px; background: var(--base); color: var(--ink); box-shadow: var(--search-shadow); }
+  dialog[open] { display: flex; flex-direction: column; }
+  dialog::backdrop { background: var(--overlay); backdrop-filter: blur(5px); }
+  header { display: flex; align-items: center; justify-content: space-between; padding: 5px 10px 5px 18px; color: var(--muted); font: 600 12px var(--mono); }
+  button { min-width: 44px; min-height: 44px; display: grid; place-items: center; border-radius: 8px; }
+  .pan { flex: 1; min-height: 0; display: grid; place-items: center; grid-template: minmax(0, 1fr) / minmax(0, 1fr); overflow: hidden; touch-action: none; user-select: none; cursor: zoom-in; background: var(--fig-bg); }
+  .pan.magnified { cursor: grab; }
+  .pan.magnified:active { cursor: grabbing; }
+  .pan :global(img) { pointer-events: none; max-width: none; }
+  p { text-align: center; color: var(--muted); font-size: 13px; margin: 12px 18px; max-height: 15dvh; overflow: auto; }
+  .zoom { display: flex; align-self: center; background: var(--sort-tray); border-radius: 11px; padding: 3px; margin-bottom: max(14px, env(safe-area-inset-bottom)); }
+  .zoom button { min-width: 66px; font: 14px var(--mono); }
+  [aria-pressed="true"] { color: var(--accent-text); background: var(--card); box-shadow: var(--sort-shadow); }
+</style>

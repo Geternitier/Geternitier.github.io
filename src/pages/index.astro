@@ -40,7 +40,7 @@ const recentGroups = await Promise.all(
 );
 ---
 <BaseLayout home bus={[{ label: 'AUTO-REFRESH', href: '/' }]}>
-  <section class="home-hero" aria-labelledby="hero-title">
+  <section id="top" class="home-hero" aria-labelledby="hero-title">
     <div class="shell home-hero-center">
       <h1 id="hero-title">{site.name}</h1>
       <DramRefreshHero />
@@ -59,7 +59,10 @@ const recentGroups = await Promise.all(
       </section>
     )}
     <section aria-labelledby="recent-title">
-      <h2 id="recent-title" class="dram-layer-label">RECENT BANK ACCESS</h2>
+      <div class="recent-heading">
+        <h2 id="recent-title" class="dram-layer-label">RECENT BANK ACCESS</h2>
+        <a href="/categories/">全部 {recentGroups.reduce((sum, group) => sum + group.banks.length, 0)} 篇 →</a>
+      </div>
       {recentGroups.length > 0 ? (
         <div class="recent-groups">
           {recentGroups.map(({ rank, chip, banks }) => (
@@ -95,6 +98,7 @@ const recentGroups = await Promise.all(
         </div>
       ) : <p class="empty-state">暂无笔记</p>}
     </section>
+    <a class="back-top" href="#top">↑　回到顶部</a>
   </div>
 </BaseLayout>
 
@@ -228,14 +232,34 @@ const recentGroups = await Promise.all(
     font: .71rem/1.5 var(--mono);
     white-space: nowrap;
   }
-  @media (max-width: 720px) {
-    .recent-bank-grid { grid-template-columns: minmax(0, 1fr); }
+  .recent-heading a, .back-top { display: none; }
+  @media screen and (max-width: 1023px) {
+    .home-hero { min-height: auto; }
+    .home-hero-center { padding: 39px 0 0; }
+    .home-hero h1 { font-size: clamp(26px, 7.7vw, 32px); margin-bottom: 18px; }
+    .scroll-cue { place-items: center; min-width: 44px; min-height: 44px; margin: 5px 0 0; font-size: 18px; }
+    .recent { padding-top: 8px; gap: 12px; }
+    .recent > section:first-child:has(.dimm-grid), .recent-bank-meta time { display: none; }
+    .recent-heading { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+    .recent-heading h2 { flex: 1; font-size: 11px; margin: 0; }
+    .recent-heading a, .back-top { display: grid; place-items: center; min-height: 44px; color: var(--accent-text); font-size: 13px; }
+    .recent-groups { gap: 21px; }
+    .recent-group-head { position: relative; padding: 8px 13px; min-height: 52px; }
+    .recent-group-title { flex: 1; gap: 6px; padding-right: 14px; }
+    .recent-group-title h3 { font-size: 14px; }
+    .recent-group-rank, .recent-group-sep { font-size: 12px; }
+    .recent-group-count { margin-left: auto; }
+    .recent-group-link { position: absolute; inset: 0; font-size: 0; display: flex; align-items: center; justify-content: end; padding-right: 10px; }
+    .recent-group-link::after { content: "›"; font-size: 16px; }
+    .recent-group-link:hover { background: transparent; }
+    .recent-bank-grid { grid-template-columns: minmax(0, 1fr); padding: 0; gap: 0; }
+    .recent-bank-grid li + li { border-top: 1px solid var(--border); }
+    .recent-bank-row { min-height: 55px; padding: 10px 14px; border: none; border-radius: 0; }
+    .recent-bank-title { white-space: normal; font-size: 15px; font-weight: 525; }
+    .recent-bank-main { gap: 12px; }
   }
-  @media (max-width: 420px) {
-    .recent-group-head { padding: .62rem .75rem; }
-    .recent-bank-grid { padding: .52rem; gap: .4rem; }
-    .recent-bank-row { padding: .56rem .65rem; gap: .45rem; }
-    .recent-bank-meta { gap: .38rem; font-size: .67rem; }
+  @media (max-width: 365px) {
+    .recent-group-rank, .recent-group-sep { display: none; }
   }
   @media (prefers-reduced-motion: reduce) {
     .scroll-cue span { animation: none; }

@@ -43,6 +43,7 @@ function mountDirectory() {
   const bankTemplate = bankGrid.firstElementChild!.cloneNode(true) as HTMLLIElement;
   let bankRows = [...bankGrid.children] as HTMLLIElement[];
   let sort = 'chapter';
+  let descending = false;
   let heldHeight = 0;
   let nextEntry = Date.now();
   let activeEntry: number | undefined;
@@ -52,6 +53,8 @@ function mountDirectory() {
     const link = chipTemplate.cloneNode(true) as HTMLAnchorElement;
     const count = chip.banks.length;
     link.href = chip.url;
+    link.querySelector<HTMLElement>('.chip-address')!.dataset.code = chip.chipCode;
+    link.querySelector<HTMLElement>('.chip-capacity')!.dataset.count = count + ' 篇';
     link.querySelector('.chip-address span')!.textContent = `${rank.rankCode} · ${chip.chipCode}`;
     link.querySelector('.chip-capacity span')!.textContent = bankCapacity(count);
     link.querySelector('h3')!.textContent = chip.name;
@@ -80,8 +83,12 @@ function mountDirectory() {
   }
 
   function sortBanks() {
-    const rows = bankRows.map((element, index) => ({ element, index, updated: activeChip.banks[index].updated }));
-    if (sort === 'updated') rows.sort((a, b) => b.updated - a.updated || a.index - b.index);
+    const rows = bankRows.map((element, index) => ({ element, index, bank: activeChip.banks[index] }));
+    rows.sort((a, b) => {
+      const delta = sort === 'updated' ? a.bank.updated - b.bank.updated
+        : sort === 'words' ? a.bank.words - b.bank.words : a.index - b.index;
+      return (descending ? -delta : delta) || a.index - b.index;
+    });
     bankGrid.replaceChildren(...rows.map(({ element }) => element));
   }
 
@@ -99,12 +106,12 @@ function mountDirectory() {
     status.textContent = count > 0 ? count + ' 篇笔记' : '';
   }
 
-  function revealRank() {
-    const selected = rankGrid.querySelector<HTMLElement>('.is-selected')!;
+  function revealSelection(grid: HTMLElement) {
+    const selected = grid.querySelector<HTMLElement>('.is-selected')!;
     const left = selected.offsetLeft;
     const right = left + selected.offsetWidth;
-    if (left < rankGrid.scrollLeft) rankGrid.scrollLeft = left;
-    else if (right > rankGrid.scrollLeft + rankGrid.clientWidth) rankGrid.scrollLeft = right - rankGrid.clientWidth;
+    if (left < grid.scrollLeft) grid.scrollLeft = left;
+    else if (right > grid.scrollLeft + grid.clientWidth) grid.scrollLeft = right - grid.clientWidth;
   }
 
   function fade(element: HTMLElement) {
@@ -133,7 +140,7 @@ function mountDirectory() {
     if (next.rank !== activeRank) {
       activeRank = next.rank;
       chipGrid.replaceChildren(...activeRank.chips.map((chip) => makeChip(activeRank, chip)));
-      revealRank();
+      revealSelection(rankGrid);
       fade(chipGrid);
     }
     for (const link of chipGrid.querySelectorAll<HTMLAnchorElement>('a')) {
@@ -142,6 +149,7 @@ function mountDirectory() {
       link.querySelector('b')!.hidden = !selected;
       markCurrent(link, selected && next.chipCurrent);
     }
+    revealSelection(chipGrid);
     if (next.chip !== activeChip) {
       activeChip = next.chip;
       chipTrace.textContent = `CS# → ${activeChip.chipCode}`;
@@ -176,7 +184,10 @@ function mountDirectory() {
 
   search.addEventListener('input', filterBanks);
   for (const button of buttons) button.addEventListener('click', () => {
-    sort = button.dataset.sort!;
+    const next = button.dataset.sort!;
+    descending = next === sort && matchMedia('(max-width: 1023px)').matches ? !descending : next === 'updated';
+    button.toggleAttribute('data-desc', descending);
+    sort = next;
     buttons.forEach((option) => option.setAttribute('aria-pressed', String(option === button)));
     sortBanks();
   });
@@ -185,7 +196,7 @@ function mountDirectory() {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     const link = event.target instanceof Element ? event.target.closest('a') : null;
     if (!link || !link.hasAttribute('href') || link.hasAttribute('download') || (link.target && link.target !== '_self')) return;
-    if (!rankGrid.contains(link) && !chipGrid.contains(link) && !bus.contains(link)) return;
+    if (!rankGrid.contains(link) && !chipGrid.contains(link) && !bus.contains(link) && !link.closest('#bus-sheet')) return;
     if (link.origin !== location.origin || !directoryPage(ranks, link.pathname)?.chip) return;
 
     event.preventDefault();
@@ -229,7 +240,8 @@ function mountDirectory() {
     heldHeight = scrollY > 0 ? height : 0;
     document.body.style.minHeight = heldHeight ? `${heldHeight}px` : '';
   }, { passive: true });
-  revealRank();
+  revealSelection(rankGrid);
+  revealSelection(chipGrid);
   panel.querySelector<HTMLElement>('[data-directory-control]')!.hidden = false;
 }
 

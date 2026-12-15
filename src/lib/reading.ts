@@ -16,6 +16,20 @@ const headings = [...reading.querySelectorAll<HTMLAnchorElement>('[data-heading]
 
 let active: (typeof headings)[number] | undefined;
 let scheduled = false;
+const compact = matchMedia('(max-width: 1023px)');
+const header = document.querySelector<HTMLElement>('.site-header')!;
+let previousY = 0;
+
+function syncHeader() {
+  const y = Math.max(0, Math.min(scrollY, document.documentElement.scrollHeight - innerHeight));
+  if (!compact.matches || y < header.offsetHeight || y < previousY - 3) {
+    document.body.classList.remove('header-folded');
+  } else if (y > previousY + 3 && !document.querySelector('dialog[open]')) {
+    document.body.classList.add('header-folded');
+  }
+  if (Math.abs(y - previousY) > 3) previousY = y;
+}
+header.addEventListener('focusin', () => document.body.classList.remove('header-folded'));
 
 function revealActiveTocLink() {
   if (!toc?.open || !tocList || !active) return;
@@ -29,7 +43,9 @@ function revealActiveTocLink() {
 }
 
 function updateReading() {
-  const bufferBottom = buffer.getBoundingClientRect().bottom;
+  syncHeader();
+  // Anchor offsets stay stable across the header transition and native hash jumps.
+  const bufferBottom = compact.matches ? header.offsetHeight + buffer.offsetHeight : buffer.getBoundingClientRect().bottom;
   const threshold = bufferBottom + 33;
   let current = headings[0];
   for (const row of headings) {
@@ -64,10 +80,17 @@ function scheduleReadingUpdate() {
 }
 
 if (toc) {
-  const desktop = window.matchMedia('(min-width: 761px)');
-  const syncToc = () => { toc.open = desktop.matches; };
+  const column = toc.parentElement!;
+  const sheet = document.getElementById('toc-sheet')!;
+  const syncToc = () => {
+    (compact.matches ? sheet : column).append(toc);
+    column.hidden = compact.matches;
+    toc.open = true;
+    revealActiveTocLink();
+    scheduleReadingUpdate();
+  };
   syncToc();
-  desktop.addEventListener('change', syncToc);
+  compact.addEventListener('change', syncToc);
   toc.addEventListener('toggle', () => {
     revealActiveTocLink();
     scheduleReadingUpdate();
@@ -168,3 +191,18 @@ if (footnotes || sidenotes.length) {
 }
 
 updateReading();
+
+// Fade only the edges where content is actually out of view.
+const tracks = prose.querySelectorAll<HTMLElement>('.table-scroll, .katex-display, pre');
+function updateEdges(track: HTMLElement) {
+  track.toggleAttribute('data-left', track.scrollLeft > 1);
+  track.toggleAttribute('data-right', track.scrollWidth - track.clientWidth - track.scrollLeft > 1);
+}
+const edges = new ResizeObserver((entries) => {
+  for (const { target } of entries) updateEdges(target as HTMLElement);
+});
+for (const track of tracks) {
+  edges.observe(track);
+  track.addEventListener('scroll', () => updateEdges(track), { passive: true });
+}
+document.fonts.ready.then(() => tracks.forEach(updateEdges));

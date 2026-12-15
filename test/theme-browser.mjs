@@ -66,8 +66,8 @@ async function heroAndSearch(page, theme, entries) {
     const shortcut = document.querySelector('[data-shortcut]').getBoundingClientRect();
     const logo = document.querySelector('.brand-mark');
     const title = document.querySelector('.brand span');
-    return [nav.left >= brand.right, toggle.right <= innerWidth, shortcut.width > 0, bus.right <= innerWidth,
-      logo.clientWidth === (innerWidth <= 420 ? 23 : 33), title.scrollWidth <= title.clientWidth];
+    return [nav.left >= brand.right, toggle.right <= innerWidth, innerWidth < 1024 ? document.querySelector('.bus-trigger').clientWidth >= 44 : shortcut.width > 0, bus.right <= innerWidth,
+      logo.clientWidth === (innerWidth < 1024 ? 29 : 33), title.scrollWidth <= title.clientWidth];
   });
   assert.ok(nav.every(Boolean), 'Header controls and address bus fit');
   assert.equal(await page.locator('.recent-bank-row').count(), entries.length);
@@ -80,7 +80,7 @@ async function heroAndSearch(page, theme, entries) {
   assert.deepEqual(await teaching.locator('.recent-bank-row').evaluateAll((links) => links.map((link) => link.pathname)),
     politics.map(({ url }) => url));
 
-  const canvas = page.locator('canvas');
+  const canvas = page.locator('canvas[role="img"]');
   await page.waitForFunction(() => document.querySelector('[data-dram-bank]').textContent.includes('×'));
   const colors = () => canvas.evaluate((element) => {
     const { data } = element.getContext('2d').getImageData(0, 0, element.width, element.height);
@@ -155,10 +155,10 @@ async function heroAndSearch(page, theme, entries) {
   for (const { url, keyword, title } of politics) {
     await page.keyboard.press('Meta+k');
     await dialog.locator('input').fill(keyword);
-    const hit = dialog.locator(`.search-results a[href="${url}"]`);
+    const hit = dialog.locator(`.search-results a[href^="${url}"]`);
     assert.equal(await hit.locator('strong').innerText(), title);
     await hit.click();
-    await page.waitForURL($(url));
+    await page.waitForURL((dest) => dest.pathname === url);
     assert.equal(await page.locator('h1').innerText(), title);
   }
 }
@@ -200,6 +200,17 @@ async function categories(page, entries) {
   for (const path of categoryRoutes) {
     await open(page, path);
     await directoryState(page, path);
+  }
+  if (page.viewportSize().width === 1440) {
+    const link = page.locator('.dimm-core[href="/categories/cs/"]');
+    for (const options of [{ modifiers: ['Control'] }, { button: 'middle' }]) {
+      const popup = page.context().waitForEvent('page');
+      await link.click(options);
+      const other = await popup;
+      await other.waitForURL($(categoryRoutes[3]));
+      await other.close();
+      assert.equal(page.url(), $(categoryRoutes.at(-1)));
+    }
   }
   const requests = [];
   const recordDocument = (request) => {
@@ -257,6 +268,8 @@ async function note(page, entry) {
     const diagrams = [...prose.querySelectorAll('img[data-diagram]')];
     await Promise.all(diagrams.map((image) => image.decode()));
     const failures = [];
+    if (prose.innerText.includes('**')) failures.push('Literal Markdown emphasis');
+    if (diagrams.some((img) => img.getAttribute('aria-haspopup') !== 'dialog')) failures.push('Unreachable viewer');
     const below = (item, caption) => caption && item.getBoundingClientRect().bottom <= caption.getBoundingClientRect().top + 1;
     const images = diagrams.map((image) => {
       const name = new URL(image.currentSrc).pathname.replace('/images/cs-themed/', '');
@@ -299,12 +312,13 @@ async function noteDirectories(page) {
   for (const slug of ['politics-xi-jinping-thought', 'cs-sys-memory', 'algebra-linear-systems']) {
     await open(page, `/notes/${slug}/`);
     const toc = page.locator('.toc');
-    const summary = toc.locator('summary');
-    if (page.viewportSize().width <= 760) {
-      assert.equal(await toc.evaluate((details) => details.open), false);
-      await summary.click();
+    const mobile = page.viewportSize().width < 1024;
+    if (mobile) {
+      assert.equal(await toc.isVisible(), false);
+      await page.locator('.toc-fab').click();
+      await page.locator('#toc-sheet:modal').waitFor();
     }
-    const list = toc.getByRole('navigation');
+    const list = toc.locator('nav');
     assert.deepEqual(await list.evaluate((nav) => {
       const style = getComputedStyle(nav);
       return [style.overflowY, style.scrollbarWidth, nav.offsetWidth - nav.clientWidth, nav.scrollWidth - nav.clientWidth];
@@ -312,7 +326,7 @@ async function noteDirectories(page) {
     assert.notEqual(await page.locator('html').evaluate((html) => getComputedStyle(html).scrollbarWidth), 'none');
     assert.ok(await page.locator('.table-scroll').evaluateAll((tables) => tables.every((table) => {
       const style = getComputedStyle(table);
-      return style.overflowX === 'auto' && style.scrollbarWidth !== 'none';
+      return style.overflowX === 'auto' && (style.scrollbarWidth === 'none') === (innerWidth < 1024);
     })), slug);
 
     const active = list.locator('[aria-current="location"]');
@@ -320,12 +334,13 @@ async function noteDirectories(page) {
       const nav = link.closest('nav').getBoundingClientRect();
       const card = link.getBoundingClientRect();
       const trace = getComputedStyle(link, '::after');
+      if (innerWidth < 1024) return card.height >= 44 && card.left >= nav.left && card.right <= nav.right;
       return trace.content === '""' && parseFloat(trace.width) > 0 && card.left >= nav.left
         && Math.abs(card.left + parseFloat(trace.left) + parseFloat(trace.width) - nav.right) <= 1;
     }), slug);
 
     if (slug !== 'politics-xi-jinping-thought') continue;
-    const last = list.getByRole('link', { name: /WL04\s*4\.5 中国特色大国外交与人类命运共同体/ });
+    const last = list.getByRole('link', { includeHidden: true, name: /WL04\s*4\.5 中国特色大国外交与人类命运共同体/ });
     const hasLastLinkInView = () => {
       const nav = document.querySelector('.toc nav');
       const viewport = nav.getBoundingClientRect();
@@ -342,12 +357,14 @@ async function noteDirectories(page) {
     await page.waitForFunction(hasLastLinkInView);
     await list.evaluate((nav) => { nav.scrollTop = 0; });
 
+    if (mobile) await page.keyboard.press('Escape');
     await last.evaluate((link) => {
       const heading = document.getElementById(link.dataset.heading);
       const buffer = document.querySelector('.row-buffer').getBoundingClientRect();
       window.scrollTo({ top: scrollY + heading.getBoundingClientRect().top - buffer.bottom - 20, behavior: 'instant' });
     });
     await last.and(active).waitFor({ state: 'attached' });
+    if (mobile) await page.locator('.toc-fab').click();
     await page.waitForFunction(hasLastLinkInView);
   }
 }
@@ -524,7 +541,7 @@ async function activeCanvas() {
   const row = page.locator('[data-dram-row]');
   const original = await row.innerText();
   await page.waitForFunction((original) => document.querySelector('[data-dram-row]').textContent !== original, original);
-  await page.locator('canvas').hover();
+  await page.locator('canvas[role="img"]').hover();
   await page.locator('canvas[data-lens-drawn="true"]').waitFor();
   await page.close();
 }
@@ -543,9 +560,9 @@ try {
   assert.equal((await fetch($('/favicon.svg'))).status, 200);
 
   let diagrams;
-  for (const width of [1440, 390]) {
+  for (const [width, height] of [[1440, 900], [375, 812], [390, 844], [430, 932]]) {
     for (const theme of ['light', 'dark']) {
-      const context = await browser.newContext({ viewport: { width, height: 950 }, colorScheme: theme, reducedMotion: 'reduce' });
+      const context = await browser.newContext({ viewport: { width, height }, isMobile: width < 1024, hasTouch: width < 1024, colorScheme: theme, reducedMotion: 'reduce' });
       const page = await context.newPage();
       page.setDefaultTimeout(8000);
       monitor(page);

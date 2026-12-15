@@ -1,6 +1,7 @@
 <figure class="dram" data-dram>
   <div class="dram-stage" data-dram-stage>
-    <canvas role="img" aria-label="1T1C DRAM 示意图。字线从上往下逐行刷新，存 1 的电容重新充电后逐渐漏电。"></canvas>
+    <canvas role="img" aria-label="1T1C DRAM 示意图。字线从上往下逐行刷新，存 1 的电容重新充电后逐渐漏电。点按刷新，长按放大。"></canvas>
+    <canvas class="touch-lens" aria-hidden="true" hidden></canvas>
   </div>
   <figcaption class="dram-telemetry" aria-hidden="true">
     <span data-dram-bank>1T1C DRAM BANK</span>
@@ -11,7 +12,7 @@
 <style>
   .dram { width: min(100%, 740px); margin: 0; }
   .dram-stage { height: clamp(260px, 42svh, 360px); }
-  canvas { display: block; width: 100%; height: 100%; }
+  canvas { display: block; touch-action: pan-y pinch-zoom; width: 100%; height: 100%; }
   .dram-telemetry {
     display: flex;
     flex-wrap: wrap;
@@ -28,8 +29,15 @@
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {
     .dram-stage { cursor: crosshair; }
   }
-  @media (max-width: 420px) {
-    .dram-telemetry { justify-content: center; padding-inline: 0; }
+  .dram-stage { position: relative; touch-action: pan-y pinch-zoom; user-select: none; -webkit-touch-callout: none; }
+  .touch-lens { position: absolute; top: 0; left: 0; width: 100px; height: 100px; border-radius: 50%; pointer-events: none; background: var(--base); box-shadow: 0 6px 19px #19234833, 0 0 0 2px var(--base), 0 0 0 3px var(--accent); }
+  @media screen and (max-width: 1023px) {
+    .dram-stage { height: clamp(198px, 58vw, 262px); }
+    .dram-telemetry { padding: 8px 3% 0; font-size: 11px; letter-spacing: 0; }
+    .dram-active, :global([data-theme="dark"]) .dram-scan { display: none; }
+    [data-dram-bank] { font-size: 0; }
+    [data-dram-bank]::before { content: "1T1C DRAM BANK"; font-size: 11px; }
+    [data-dram-bank]::after { content: ""; display: inline-block; width: 5px; height: 5px; margin-left: 6px; vertical-align: 2px; border-radius: 50%; background: var(--accent); }
   }
 </style>
 
@@ -105,7 +113,11 @@
     const rowLabel = figure.querySelector<HTMLElement>('[data-dram-row]')!;
     const context = canvas.getContext('2d');
     if (!context) return;
-    const ctx = context;
+    const lens = figure.querySelector<HTMLCanvasElement>('.touch-lens')!;
+    const glassContext = lens.getContext('2d')!;
+    let ctx: CanvasRenderingContext2D = context;
+    let press: { id: number; x: number; y: number; timer: number } | undefined;
+    let ripple: { row: number; x: number; start: number } | undefined;
 
     const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
     const pointer = { x: 0, y: 0, targetX: 0, targetY: 0, active: false, power: 0 };
@@ -181,7 +193,9 @@
       if (!rows) return;
       ctx.clearRect(0, 0, width, height);
       const rowPhase = (time % cycle) / cycle * rows;
-      const currentRow = Math.floor(rowPhase);
+      const ageMs = ripple ? performance.now() - ripple.start : Infinity;
+      if (ageMs > 720) ripple = undefined;
+      const currentRow = ripple?.row ?? Math.floor(rowPhase);
       if (currentRow !== lastRow) {
         rowLabel.textContent = 'WL' + String(currentRow).padStart(2, '0');
         lastRow = currentRow;
@@ -206,8 +220,10 @@
       for (const cell of cells) {
         if (cell.fade <= .02) continue;
         const age = ((rowPhase - cell.row + rows) % rows) / rows;
-        const pulse = cell.row === currentRow ? .3 + .7 * Math.exp(-3 * (rowPhase - currentRow)) : 0;
-        const charge = cell.bit ? Math.exp(-2.35 * age * cell.leakage) : 0;
+        const wave = ripple && cell.row === currentRow
+          ? Math.max(0, 1 - Math.abs(ageMs - Math.abs(cell.x - ripple.x) * .95) / 310) : 0;
+        const pulse = ripple ? wave : cell.row === currentRow ? .3 + .7 * Math.exp(-3 * (rowPhase - currentRow)) : 0;
+        const charge = cell.bit ? Math.max(wave, Math.exp(-2.35 * age * cell.leakage)) : 0;
         drawCell(cell, charge, pulse);
 
         if (pointer.power > .02) {
@@ -220,6 +236,13 @@
 
       if (pointer.power <= .02) return;
       const { x, y, power } = pointer;
+      // Use a separate surface so the loupe can extend above the array.
+      if (!lens.hidden) {
+        ctx = glassContext;
+        ctx.save();
+        ctx.clearRect(0, 0, 2 * radius, 2 * radius);
+        ctx.translate(radius - x, radius - y);
+      }
       const glass = ctx.createRadialGradient(x - 10, y - 10, 2, x, y, radius);
       glass.addColorStop(0, `rgba(${palette.lens[0]},${palette.lensOpacity[0] * power})`);
       glass.addColorStop(.72, `rgba(${palette.lens[1]},${palette.lensOpacity[1] * power})`);
@@ -279,6 +302,10 @@
         ctx.stroke();
       }
       ctx.restore();
+      if (ctx === glassContext) {
+        ctx.restore();
+        ctx = context!;
+      }
     }
 
     function resize() {
@@ -286,7 +313,10 @@
       if (!nextWidth || !nextHeight) return;
       width = nextWidth;
       height = nextHeight;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, width < 600 ? 3 : 2);
+      ripple = undefined;
+      lens.width = lens.height = Math.round(2 * radius * dpr);
+      glassContext.setTransform(dpr, 0, 0, dpr, 0, 0);
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -337,11 +367,64 @@
       frameId = 0;
       lastFrame = undefined;
       pointer.power = 0;
-      pointer.active = false;
+      release();
       if (reducedMotion.matches && visible) draw(.38 * cycle);
     }
 
+    function showLens(x: number, y: number) {
+      if (!press) return;
+      pointer.x = pointer.targetX = x;
+      pointer.y = pointer.targetY = y;
+      pointer.active = true;
+      pointer.power = 1;
+      lens.hidden = false;
+      const left = Math.max(0, Math.min(width - radius * 2, x - radius));
+      lens.style.transform = `translate(${left}px, ${y - radius * 2 - 34}px)`;
+      if (reducedMotion.matches) draw(.38 * cycle);
+    }
+
+    function release() {
+      clearTimeout(press?.timer);
+      press = undefined;
+      pointer.active = false;
+      if (!lens.hidden) {
+        pointer.power = 0;
+        lens.hidden = true;
+      }
+    }
+
+    stage.addEventListener('pointerdown', (event) => {
+      if (event.pointerType === 'mouse' || !event.isPrimary || !rows) return;
+      const rect = stage.getBoundingClientRect();
+      const x = event.clientX - rect.left;
+      const y = event.clientY - rect.top;
+      press = { id: event.pointerId, x, y, timer: window.setTimeout(() => showLens(x, y), 330) };
+      stage.setPointerCapture(event.pointerId);
+    });
+    stage.addEventListener('pointerup', (event) => {
+      if (event.pointerId !== press?.id) return;
+      if (lens.hidden && cells.length) {
+        const { x, y } = press;
+        const { row } = cells.reduce((best, cell) => Math.abs(cell.y - y) < Math.abs(best.y - y) ? cell : best);
+        ripple = { row, x, start: performance.now() };
+        if (reducedMotion.matches) {
+          draw(.38 * cycle);
+          window.setTimeout(() => draw(.38 * cycle), 750);
+        }
+      }
+      release();
+    });
     stage.addEventListener('pointermove', (event) => {
+      if (press?.id === event.pointerId) {
+        const rect = stage.getBoundingClientRect();
+        const x = event.clientX - rect.left;
+        const y = event.clientY - rect.top;
+        if (!lens.hidden || Math.abs(x - press.x) > 8) {
+          clearTimeout(press.timer);
+          showLens(x, y);
+        }
+        return;
+      }
       if (event.pointerType === 'touch' || reducedMotion.matches) return;
       const bounds = stage.getBoundingClientRect();
       pointer.targetX = event.clientX - bounds.left;
@@ -353,7 +436,9 @@
       pointer.active = true;
     });
     stage.addEventListener('pointerleave', () => { pointer.active = false; });
-    stage.addEventListener('pointercancel', () => { pointer.active = false; });
+    stage.addEventListener('pointercancel', release);
+    stage.addEventListener('lostpointercapture', release);
+    window.addEventListener('blur', release);
     window.addEventListener('themechange', () => {
       dark = document.documentElement.dataset.theme === 'dark';
       palette = dark ? palettes.dark : palettes.light;

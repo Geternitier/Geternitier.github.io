@@ -1,4 +1,7 @@
 ---
+import BottomSheet from './BottomSheet.astro';
+import { publishedNotes } from '@/lib/notes';
+import { buildTaxonomy } from '@/utils/taxonomy';
 import BrandMark from './BrandMark.astro';
 import Icon from './Icon.astro';
 import { site } from '@/site.config';
@@ -9,12 +12,13 @@ interface Props {
 }
 
 const { bus } = Astro.props;
+const ranks = buildTaxonomy(await publishedNotes());
 const path = Astro.url.pathname;
 const segments = [{ label: 'CH0', href: '/' }, ...bus];
 ---
 <header class="site-header">
   <div class="shell site-header-inner">
-    <a href="/" class="brand flex items-center gap-2">
+    <a href="/" aria-label={site.name} class="brand flex items-center gap-2">
       <BrandMark />
       <span>{site.name}</span>
     </a>
@@ -26,6 +30,9 @@ const segments = [{ label: 'CH0', href: '/' }, ...bus];
         </>
       ))}
     </nav>
+    <button class="bus-trigger" type="button" aria-haspopup="dialog" aria-controls="bus-sheet">
+      <span><b>{path === '/' ? 'CH0 › 首页' : bus.map(({ label }) => label.split(':')[0]).join(' › ') || 'CH0'}</b></span>
+    </button>
     <nav class="site-nav flex items-center" aria-label="主导航">
       {site.navigation.map(({ label, href }) => (
         <a href={href} aria-current={(href === '/' ? path === href : path.startsWith(href)) ? 'page' : undefined}>{label}</a>
@@ -44,6 +51,16 @@ const segments = [{ label: 'CH0', href: '/' }, ...bus];
     </nav>
   </div>
 </header>
+<BottomSheet id="bus-sheet" title="ADDRESS BUS">
+  <nav aria-label="快捷路径">
+    <a href="/"><span class="dram-code">CH0</span>首页</a>
+    <a href="/categories/"><span class="dram-code">RANK</span>分类</a>
+    {ranks.map((rank) => rank.chips.map((chip) => (
+      <a href={chip.url}><span class="dram-code">{rank.rankCode}·{chip.chipCode}</span>{rank.name} / {chip.name}</a>
+    )))}
+    <a href={site.github}><Icon name="github" size={18} />GitHub</a>
+  </nav>
+</BottomSheet>
 
 <style>
   .site-header-inner { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; }
@@ -74,31 +91,48 @@ const segments = [{ label: 'CH0', href: '/' }, ...bus];
   :global([data-theme-preference="light"]) [data-theme-icon="light"],
   :global([data-theme-preference="dark"]) [data-theme-icon="dark"] { display: block; }
   :global(html:not([data-theme-preference])) .theme-toggle { display: none; }
-  @media (max-width: 820px) {
-    .site-header-inner { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: 38px 24px; gap: 3px .4rem; padding-block: 4px 5px; }
-    .address-bus { grid-row: 2; grid-column: 1 / -1; font-size: .68rem; }
-    .brand { min-width: 0; font-weight: 550; font-size: clamp(.72rem, 3.3vw, .95rem); }
-    .brand span { overflow: hidden; text-overflow: ellipsis; }
-    .site-nav { gap: clamp(.4rem, 1.8vw, .88rem); }
+  .bus-trigger { display: none; }
+  :global(#bus-sheet) nav { overflow: auto; overscroll-behavior: contain; scrollbar-width: none; padding: 8px 13px; }
+  :global(#bus-sheet) a { display: flex; align-items: center; gap: 12px; min-height: 50px; padding: 8px 12px; border-radius: 9px; font-size: 15px; }
+  :global(#bus-sheet) a::after { content: "›"; margin-left: auto; color: var(--muted); }
+  :global(#bus-sheet) a:is([aria-current], :hover) { color: var(--accent-text); background: var(--soft); }
+  @media screen and (max-width: 1023px) {
+    .site-header-inner { width: calc(100% - 18px); min-height: 51px; gap: 1px; }
+    .address-bus, .brand span, .site-nav > a:first-child, .site-nav .nav-github,
+    .search-trigger span, .search-trigger kbd { display: none; }
+    .brand, .site-nav > button, .site-nav > a { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; background: none; border: 0; }
+    .brand :global(.brand-mark) { width: 29px; height: 29px; }
+    .site-nav { gap: 1px; font-size: 14px; }
+    .site-nav :global(svg) { width: 19px; height: 19px; }
+    .bus-trigger { display: flex; align-items: center; justify-self: start; min-width: 44px; max-width: 100%; height: 44px; }
+    .bus-trigger span { display: flex; align-items: center; gap: 7px; max-width: 100%; padding: 6px 10px; border: 1px solid var(--edge); border-radius: 99px; background: var(--paper); color: var(--accent-text); font: 11px/1.45 var(--mono); }
+    .bus-trigger span::after { content: ""; border: solid currentColor; border-width: 0 1.5px 1.5px 0; width: 6px; height: 6px; flex: none; transform: translateY(-2px) rotate(45deg); }
+    .bus-trigger b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 550; }
+    :global(html:not([data-theme])) :is(.bus-trigger, .search-trigger) { display: none; }
+    .site-nav { grid-column: 3; }
   }
-  @media (max-width: 650px) {
-    .brand { gap: .32rem; }
-    .search-trigger { gap: .24rem; }
-    .search-trigger :global(svg) { display: none; }
-    .theme-toggle { width: 27px; height: 27px; }
-  }
-  @media (max-width: 420px) {
-    .brand :global(.brand-mark) { width: 23px; height: 23px; }
-    .site-nav { gap: 6px; }
-    .nav-github span { display: none; }
-    .nav-github :global(svg) { display: block; }
-  }
-  @media (max-width: 350px) {
-    .search-trigger kbd { display: none; }
+  @media (max-width: 365px) {
+    :global(html[data-theme]) .site-nav > a { display: none; }
   }
 </style>
 
 <script>
+  const bus = document.querySelector('.address-bus')!;
+  const label = document.querySelector('.bus-trigger b')!;
+  const syncBus = () => {
+    const links = [...bus.querySelectorAll('a')];
+    const chip = document.querySelector<HTMLAnchorElement>('.chip-package.is-selected');
+    const codes = chip?.querySelector('.chip-address span')?.textContent?.split(' · ')
+      ?? links.slice(1).map((a) => a.textContent?.split(':')[0]);
+    label.textContent = location.pathname === '/' ? 'CH0 › 首页' : codes.join(' › ') || 'CH0';
+    for (const link of document.querySelectorAll<HTMLAnchorElement>('#bus-sheet a')) {
+      if (chip ? link.href === chip.href : link.pathname === location.pathname || links.slice(1).some((a) => a.href === link.href)) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    }
+  };
+  syncBus();
+  new MutationObserver(syncBus).observe(bus, { childList: true });
+
   const toggle = document.querySelector<HTMLButtonElement>('[data-theme-toggle]')!;
   const labels = {
     system: '当前主题为跟随系统，切换至白蓝浅色',

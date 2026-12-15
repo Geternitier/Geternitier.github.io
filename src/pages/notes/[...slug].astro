@@ -2,6 +2,7 @@
 import type { GetStaticPaths } from 'astro';
 import 'katex/dist/katex.min.css';
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import DiagramViewer from '@/components/DiagramViewer.astro';
 import TableOfContents from '@/components/TableOfContents.astro';
 import ArticleNavigation from '@/components/ArticleNavigation.astro';
 import { formatDate, publishedNotes, renderNote } from '@/lib/notes';
@@ -49,6 +50,7 @@ const revised = formatDate(bank.updated);
       </div>
       <output data-reading-percent aria-hidden="true">0%</output>
     </div>
+    {rows.length > 0 && <button type="button" class="row-trigger" aria-label="打开章节目录" aria-controls="toc-sheet" aria-haspopup="dialog" />}
     <progress class="row-buffer-progress" value="0" max="100" aria-label="阅读进度"></progress>
   </div>
   <article class="reading shell" data-reading>
@@ -90,6 +92,7 @@ const revised = formatDate(bank.updated);
       <section class="aside-notes" data-aside-notes hidden><h2>ECC · SIDENOTE</h2></section>
     </aside>
   </article>
+  <DiagramViewer />
 </BaseLayout>
 
 <script>

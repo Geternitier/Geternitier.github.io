@@ -4,8 +4,9 @@ import Icon from './Icon.astro';
 <dialog id="note-search" class="search-dialog" aria-labelledby="search-label">
   <div class="search-head">
     <label id="search-label" for="search-input">BUS LOOKUP</label>
-    <input id="search-input" type="search" placeholder="标题、专题或物理地址" autocomplete="off" />
-    <button type="button" class="close-search" aria-label="关闭搜索"><Icon name="close" size={18} /></button>
+    <input id="search-input" type="search" placeholder="标题、章节或物理地址" autocomplete="off" />
+    <button type="button" class="clear-search" aria-label="清空搜索" hidden><Icon name="close" size={16} /></button>
+    <button type="button" class="close-search" aria-label="关闭搜索"><Icon name="close" size={18} /><span>取消</span></button>
   </div>
   <p class="search-status" data-search-status role="status"></p>
   <ul class="search-results" aria-label="搜索结果"></ul>
@@ -18,6 +19,7 @@ import Icon from './Icon.astro';
   const input = dialog.querySelector<HTMLInputElement>('input')!;
   const results = dialog.querySelector<HTMLUListElement>('.search-results')!;
   const status = dialog.querySelector<HTMLElement>('[data-search-status]')!;
+  const clear = dialog.querySelector<HTMLButtonElement>('.clear-search')!;
   const mac = /Mac|iPhone|iPad/.test(navigator.userAgent);
   document.querySelectorAll('[data-shortcut]').forEach((key) => {
     key.textContent = mac ? '⌘K' : 'Ctrl K';
@@ -75,7 +77,9 @@ import Icon from './Icon.astro';
   async function showResults() {
     const turn = ++update;
     const terms = input.value.normalize('NFKC').toLowerCase().trim().split(/\s+/).filter(Boolean);
+    clear.hidden = !input.value;
     results.replaceChildren();
+    results.scrollTop = 0;
     status.textContent = '正在加载笔记…';
     try {
       const entries = await loadIndex();
@@ -87,27 +91,32 @@ import Icon from './Icon.astro';
           const body = entry.body.normalize('NFKC').toLowerCase();
           const address = entry.address.toLowerCase();
           const codes = [entry.rankCode, entry.chipCode, entry.bankCode].map((code) => code.toLowerCase());
+          const section = entry.sections.find(({ text }) => {
+            const heading = text.normalize('NFKC').toLowerCase();
+            return terms.some((term) => heading.includes(term))
+              && terms.every((term) => heading.includes(term) || title.includes(term) || metadata.includes(term) || codes.includes(term));
+          });
           const scores = terms.map((term) => {
             if (/^(?:rk|chp|bk)\d+$/.test(term)) return codes.includes(term) ? 5 : 0;
             if (address === term.replace(/[./·:-]/g, '·')) return 6;
-            return title.includes(term) ? 3 : metadata.includes(term) ? 2 : body.includes(term) ? 1 : 0;
+            return title.includes(term) ? 4 : section ? 3 : metadata.includes(term) ? 2 : body.includes(term) ? 1 : 0;
           });
-          return { entry, score: scores.every(Boolean) ? scores.reduce<number>((total, score) => total + score, 0) : 0 };
-        }).filter(({ score }) => score > 0).sort((first, second) => second.score - first.score).map(({ entry }) => entry)
-        : entries;
+          return { entry, section, score: scores.every(Boolean) ? scores.reduce<number>((total, score) => total + score, 0) : 0 };
+        }).filter(({ score }) => score > 0).sort((first, second) => second.score - first.score)
+        : entries.map((entry) => ({ entry, section: undefined }));
 
       status.textContent = terms.length
         ? matches.length ? '找到 ' + matches.length + ' 篇笔记' : '没有找到匹配的笔记。'
         : matches.length ? '' : '暂无笔记';
 
-      for (const entry of matches.slice(0, 12)) {
+      for (const { entry, section } of matches) {
         const item = document.createElement('li');
         const link = document.createElement('a');
         const title = document.createElement('strong');
         const meta = document.createElement('span');
-        link.href = entry.url;
+        link.href = section ? entry.url + '#' + encodeURIComponent(section.slug) : entry.url;
         highlight(title, entry.title, terms);
-        highlight(meta, [entry.category, entry.topic].filter(Boolean).join(' / '), terms);
+        highlight(meta, section?.text ?? [entry.category, entry.topic].filter(Boolean).join(' / '), terms);
         const copy = document.createElement('div');
         const address = document.createElement('code');
         address.className = 'dram-address';
@@ -127,6 +136,19 @@ import Icon from './Icon.astro';
     }
   }
 
+  const viewport = window.visualViewport;
+  function fitKeyboard() {
+    if (!viewport || !dialog.open) return;
+    dialog.style.setProperty('--visible-height', viewport.height + 'px');
+    dialog.style.setProperty('--visible-top', viewport.offsetTop + 'px');
+  }
+  viewport?.addEventListener('resize', fitKeyboard);
+  viewport?.addEventListener('scroll', fitKeyboard);
+  clear.addEventListener('click', () => {
+    input.value = '';
+    input.focus();
+    void showResults();
+  });
   function openSearch() {
     if (dialog.open) {
       input.focus();
@@ -134,6 +156,7 @@ import Icon from './Icon.astro';
     }
     invoker = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     dialog.showModal();
+    fitKeyboard();
     input.focus();
     void showResults();
   }
@@ -167,7 +190,10 @@ import Icon from './Icon.astro';
     else links[event.key === 'ArrowDown' ? (activeIndex + 1) % links.length : activeIndex < 0 ? links.length - 1 : activeIndex - 1]?.focus();
   });
   dialog.addEventListener('click', (event) => {
-    if (event.target === dialog) dialog.close();
+    const target = event.target as Element;
+    const rect = dialog.getBoundingClientRect();
+    const outside = event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom;
+    if (target.closest('a') || (target === dialog && outside)) dialog.close();
   });
-  dialog.addEventListener('close', () => invoker?.focus());
+  dialog.addEventListener('close', () => invoker?.focus({ preventScroll: true }));
 </script>

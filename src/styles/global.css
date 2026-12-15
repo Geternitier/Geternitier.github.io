@@ -413,9 +413,6 @@ button { cursor: pointer; }
   .reading-aside { position: static; max-height: none; overflow: visible; }
   .toc-column { position: static; }
 }
-@media (max-width: 820px) {
-  :root { --header-height: 75px; }
-}
 @media (max-width: 760px) {
   .reading { width: min(720px, calc(100% - 3rem)); grid-template-columns: minmax(0, 1fr); grid-template-areas: "aside" "toc" "article"; row-gap: .8rem; }
   .reading-aside { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -446,6 +443,86 @@ button { cursor: pointer; }
   .bank-switch a { font-size: .6rem; }
   .footer-inner { gap: .5rem; }
   .footer-inner nav { gap: .75rem; }
+}
+html:has(dialog:modal) { overflow: hidden; overscroll-behavior: none; }
+.row-trigger, .toc-fab, .clear-search, .close-search span { display: none; }
+
+@media screen and (max-width: 1023px) {
+  :root {
+    --safe-top: env(safe-area-inset-top, 0px);
+    --header-height: calc(52px + var(--safe-top));
+    --buffer-height: 44px;
+  }
+  .site-body { padding-inline: env(safe-area-inset-left) env(safe-area-inset-right); }
+  .site-header { padding-top: var(--safe-top); }
+  .is-home .site-header { inset-inline: env(safe-area-inset-left) env(safe-area-inset-right); }
+  .site-footer { margin-top: 32px; padding-bottom: env(safe-area-inset-bottom); }
+  .footer-inner { flex-wrap: wrap; }
+  .footer-inner a { display: grid; place-items: center; min-width: 44px; min-height: 44px; }
+  .is-reading .site-header, .row-buffer { transition: transform .18s ease-out; }
+  .header-folded .site-header, .header-folded .row-buffer { transform: translateY(-52px); }
+  .header-folded .row-buffer::before { content: ""; position: absolute; inset: calc(-1 * var(--safe-top)) 0 100%; background: var(--base); }
+  .row-buffer { font-size: 11px; }
+  .row-buffer-open .dram-code { display: none; }
+  .row-buffer-inner { gap: 6px; }
+  .row-buffer-title { font-family: "Inter Variable", sans-serif; font-size: 12px; }
+  .row-buffer-progress { height: 1.5px; }
+  html[data-theme] .row-trigger { position: absolute; display: block; inset: 0; width: 100%; height: var(--buffer-height); }
+  html[data-theme] .row-buffer-inner::after { content: ""; flex: none; width: 7px; height: 7px; border: solid var(--accent-text); border-width: 0 1.5px 1.5px 0; transform: translateY(-2px) rotate(45deg); }
+  .row-buffer output { margin-left: auto; }
+  .reading { grid-template-columns: minmax(0, 1fr); grid-template-areas: "toc" "article" "aside"; width: min(720px, calc(100% - 2rem)); padding-top: 22px; row-gap: 0; }
+  .reading-aside { margin-top: 28px; }
+  .toc-column { margin-bottom: 20px; }
+  html[data-theme] .toc-column { display: none; }
+  html[data-theme] .toc-fab {
+    position: fixed; z-index: 8; inset: auto calc(16px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) auto;
+    display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%;
+    background: var(--accent-text); color: var(--on-accent); box-shadow: 0 4px 16px -3px color-mix(in srgb, var(--accent) 55%, transparent);
+  }
+  #toc-sheet .toc { min-height: 0; border: 0; background: none; padding: 0; --toc-trace-width: 0px; }
+  #toc-sheet summary { display: none; }
+  #toc-sheet nav { max-height: calc(81dvh - 76px - env(safe-area-inset-bottom)); padding: 8px 13px; overscroll-behavior: contain; }
+  #toc-sheet a { align-items: center; gap: 12px; font-size: 15px; padding: 9px 11px; min-height: 46px; border-radius: 9px; }
+  #toc-sheet .toc-code { font-size: 12px; }
+  #toc-sheet .toc-wordlines a { font-size: 14px; }
+  .article-header { padding-bottom: 19px; margin-bottom: 21px; }
+  .article-header h1 { font-size: 26px; font-weight: 610; letter-spacing: .02em; }
+  .article-meta { font-size: 13px; margin-top: 10px; gap: 6px 12px; }
+  .prose { line-height: 1.8; overflow-wrap: anywhere; max-width: 100%; }
+  .prose h2 { font-size: 21px; }
+  .prose h3 { font-size: 18px; }
+  .prose li :is(ul, ol) { padding-left: 1.12em; }
+  .prose li li :is(ul, ol) { padding-left: 1em; }
+  .prose li, .prose li :is(p, ul, ol) { margin-block: .45em; }
+  .prose li::marker { font-size: .88em; }
+  .prose blockquote { padding-inline: 14px; }
+  .prose :is(th, td) { min-width: 90px; max-width: 252px; }
+  .prose :is(.table-scroll, .katex-display, pre) { scrollbar-width: none; overscroll-behavior-x: contain; }
+  .prose [data-left] { --left-edge: transparent; --left-width: 28px; }
+  .prose [data-right] { --right-edge: transparent; --right-width: 28px; }
+  .prose :is([data-left], [data-right]) {
+    mask-image: linear-gradient(90deg, var(--left-edge, black), black var(--left-width, 0px), black calc(100% - var(--right-width, 0px)), var(--right-edge, black));
+  }
+  .article-pagination a { min-height: 84px; align-content: center; background: var(--paper); border-color: var(--edge); }
+  .article-pagination span { color: var(--accent-text); }
+  .article-related a, .code-toolbar button, .bank-switch a { min-height: 44px; }
+
+  .search-dialog[open] {
+    display: flex; flex-direction: column; position: fixed; margin: 0; inset: var(--visible-top, 0px) 0 auto;
+    height: var(--visible-height, 100dvh); width: 100%; max-height: none; max-width: none; overflow: hidden;
+    padding: var(--safe-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    border: 0; border-radius: 0; background: var(--base);
+  }
+  .search-head { flex: none; padding: 9px 12px 12px 16px; gap: 4px; background: var(--base); }
+  .search-head label, .close-search svg { display: none; }
+  .search-head input { height: 44px; font-size: 16px; padding: 0 44px 0 12px; border-radius: 12px; background: var(--paper); border: 1px solid var(--edge); }
+  .search-head input:focus { border-color: var(--focus-edge); }
+  .search-head button { display: grid; place-items: center; flex: none; width: 44px; height: 44px; background: none; }
+  .clear-search { margin-left: -48px; color: var(--muted); }
+  .close-search span { display: block; color: var(--accent-text); font-size: 15px; }
+  .search-results { display: block; overflow: auto; overscroll-behavior: contain; scrollbar-width: none; }
+  .search-results li + li { border-top: 1px solid var(--border); }
+  .search-results a { min-height: 54px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; }

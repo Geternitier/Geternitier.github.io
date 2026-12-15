@@ -1,4 +1,5 @@
 ---
+import BottomSheet from './BottomSheet.astro';
 import type { NoteRow } from '@/lib/notes';
 
 interface Props {
@@ -18,32 +19,40 @@ for (const heading of headings) {
 }
 ---
 {headings.length > 0 && (
-  <aside class="toc-column">
-    <details class="toc" open>
-      <summary>ROW DECODER</summary>
-      <nav aria-label="章节目录">
-        <ul>
-          {entries.map(({ heading: { depth, slug, text, code, address }, children }, index) => (
-            <li class:list={{ 'toc-subarray': depth === 2 }}>
-              <a href={'#' + encodeURIComponent(slug)} data-heading={slug} data-row-address={address}
-                aria-current={index === 0 ? 'location' : undefined}>
-                <span class="toc-code">{code}</span><span data-heading-title>{text}</span>
-              </a>
-              {children.length > 0 && (
-                <ul class="toc-wordlines">
-                  {children.map((child) => (
-                    <li>
-                      <a href={'#' + encodeURIComponent(child.slug)} data-heading={child.slug} data-row-address={child.address}>
-                        <span class="toc-code">{child.code}</span><span data-heading-title>{child.text}</span>
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </li>
-          ))}
-        </ul>
-      </nav>
-    </details>
-  </aside>
+  <>
+    <BottomSheet id="toc-sheet" title="ROW DECODER" />
+    <button type="button" class="toc-fab" aria-label="章节目录" aria-controls="toc-sheet" aria-haspopup="dialog">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+        <path d="M4 6h1m4 0h11M4 12h1m4 0h11M4 18h1m4 0h11" />
+      </svg>
+    </button>
+    <aside class="toc-column">
+      <details class="toc" open>
+        <summary>ROW DECODER</summary>
+        <nav aria-label="章节目录">
+          <ul>
+            {entries.map(({ heading: { depth, slug, text, code, address }, children }, index) => (
+              <li class:list={{ 'toc-subarray': depth === 2 }}>
+                <a href={'#' + encodeURIComponent(slug)} data-heading={slug} data-row-address={address}
+                  aria-current={index === 0 ? 'location' : undefined}>
+                  <span class="toc-code">{code}</span><span data-heading-title>{text}</span>
+                </a>
+                {children.length > 0 && (
+                  <ul class="toc-wordlines">
+                    {children.map((child) => (
+                      <li>
+                        <a href={'#' + encodeURIComponent(child.slug)} data-heading={child.slug} data-row-address={child.address}>
+                          <span class="toc-code">{child.code}</span><span data-heading-title>{child.text}</span>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </details>
+    </aside>
+  </>
 )}

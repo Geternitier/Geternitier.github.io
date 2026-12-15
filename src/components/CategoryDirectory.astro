@@ -58,8 +58,8 @@ const { rank, chip, title, seoDescription, bus, rankCurrent, chipCurrent } = dir
                   <a class:list={['chip-package', { 'is-selected': selected }]} href={branch.url}
                     aria-current={selected && chipCurrent ? 'page' : undefined}>
                     <div class="chip-top">
-                      <span class="chip-address"><i aria-hidden="true"></i><span>{rank.rankCode} · {branch.chipCode}</span></span>
-                      <span class="chip-capacity"><b hidden={!selected}>CS# ACTIVE</b><span>{bankCapacity(count)}</span></span>
+                      <span class="chip-address" data-code={branch.chipCode}><i aria-hidden="true"></i><span>{rank.rankCode} · {branch.chipCode}</span></span>
+                      <span class="chip-capacity" data-count={`${count} 篇`}><b hidden={!selected}>CS# ACTIVE</b><span>{bankCapacity(count)}</span></span>
                     </div>
                     <div class="chip-mid">
                       <div>
@@ -88,6 +88,7 @@ const { rank, chip, title, seoDescription, bus, rankCurrent, chipCurrent } = dir
                   <div class="sort-group" role="group" aria-label="排序">
                     <button type="button" data-sort="chapter" aria-pressed="true">按序号</button>
                     <button type="button" data-sort="updated" aria-pressed="false">按时间</button>
+                    <button type="button" data-sort="words" aria-pressed="false">按字数</button>
                   </div>
                   <label class="directory-search">
                     <Icon name="search" size={14} />
@@ -204,6 +205,38 @@ const { rank, chip, title, seoDescription, bus, rankCurrent, chipCurrent } = dir
   .bank-tile h4 { color: var(--ink); font-size: .93rem; font-weight: 650; overflow-wrap: anywhere; }
   .bank-tile:is(:hover, :focus-visible) h4 { color: var(--accent-text); }
   .directory-empty { padding: 1.5rem 1rem; border-top: 1px solid var(--border); text-align: center; color: var(--muted); font-size: .81rem; }
+  [data-sort="words"] { display: none; }
+  @media screen and (max-width: 1023px) {
+    .directory { padding-top: 22px; }
+    .directory-heading h1 { font-size: 28px; font-weight: 300; color: var(--accent-text); }
+    .rank-layer .dimm-grid, .chip-grid {
+      display: flex; position: relative; gap: 8px; overflow-x: auto; scrollbar-width: none;
+      overscroll-behavior-x: contain; scroll-snap-type: x proximity; padding: 1px 0; margin-bottom: 20px;
+    }
+    .chip-package { display: flex; flex: none; align-items: center; gap: 6px; min-height: 45px; border-radius: 99px; padding: 0 12px; scroll-snap-align: center; }
+    .chip-top { display: contents; }
+    .chip-capacity { order: 1; font-size: 12px; }
+    .chip-address::before { content: attr(data-code); }
+    .chip-capacity::after { content: attr(data-count); }
+    .chip-address > *, .chip-capacity > *, .chip-trace, .chip-english, .mini-die, .bank-panel-head h3, #bank-label { display: none; }
+    .chip-mid h3 { font-size: 13px; font-weight: 550; }
+    .chip-package.is-selected { color: var(--accent-text); background: var(--rank-selected); }
+    .bank-panel { border: none; overflow: visible; }
+    .bank-panel-head { padding: 0 0 10px; background: none; }
+    .bank-controls { width: 100%; gap: 8px; }
+    .sort-group button { min-width: 44px; min-height: 44px; padding: 0 8px; }
+    [data-sort="words"] { display: block; }
+    .sort-group [aria-pressed="true"]::after { content: " ↑"; }
+    .sort-group [aria-pressed="true"][data-desc]::after { content: " ↓"; }
+    .directory-search { flex: 1; min-width: 86px; padding: 0 7px; }
+    .directory-search input { height: 44px; font-size: 16px; }
+    .directory-search input::placeholder { font-size: 12px; }
+    .bank-matrix { grid-template-columns: minmax(0, 1fr); border: 1px solid var(--edge); border-radius: 15px; overflow: hidden; }
+    .bank-tile { display: flex; align-items: center; gap: 12px; min-height: 61px; }
+    .bank-tile-head { display: contents; }
+    .bank-stat { order: 1; margin-left: auto; white-space: nowrap; }
+    .bank-tile h4 { font-weight: 550; }
+  }
   @media (max-width: 620px) {
     .bank-matrix { grid-template-columns: minmax(0, 1fr); }
     .bank-controls { width: 100%; }

@@ -1,0 +1,98 @@
+---
+import Icon from './Icon.astro';
+
+interface Props { id: string; title: string }
+const { id, title } = Astro.props;
+---
+<dialog class="bottom-sheet" id={id} aria-label={title}>
+  <header class="sheet-handle">
+    <strong>{title}</strong>
+    <button type="button" aria-label="关闭" autofocus><Icon name="close" size={20} /></button>
+  </header>
+  <slot />
+</dialog>
+
+<script>
+  const compact = matchMedia('(max-width: 1023px)');
+  for (const sheet of document.querySelectorAll<HTMLDialogElement>('.bottom-sheet')) {
+    const handle = sheet.querySelector<HTMLElement>('.sheet-handle')!;
+    const reset = () => {
+      sheet.style.removeProperty('transform');
+      sheet.removeAttribute('data-dragging');
+    };
+    for (const button of document.querySelectorAll<HTMLButtonElement>(`[aria-controls="${sheet.id}"]`)) {
+      button.addEventListener('click', () => {
+        sheet.showModal();
+        const current = sheet.querySelector<HTMLElement>('[aria-current]');
+        const nav = current?.closest('nav');
+        if (nav && current) {
+          nav.scrollTop += current.getBoundingClientRect().top - nav.getBoundingClientRect().top
+            - (nav.clientHeight - current.offsetHeight) / 2;
+        }
+      });
+    }
+    compact.addEventListener('change', () => sheet.close());
+    sheet.addEventListener('close', reset);
+    sheet.addEventListener('click', (event) => {
+      const target = event.target as Element;
+      const rect = sheet.getBoundingClientRect();
+      const outside = event.clientY < rect.top || event.clientX < rect.left || event.clientX > rect.right;
+      if (target.closest('button, a') || (target === sheet && outside)) sheet.close();
+    });
+    let start = 0;
+    handle.addEventListener('pointerdown', (event) => {
+      if (!event.isPrimary || event.button || (event.target as Element).closest('button')) return;
+      start = event.clientY;
+      handle.setPointerCapture(event.pointerId);
+      sheet.setAttribute('data-dragging', '');
+    });
+    handle.addEventListener('pointermove', (event) => {
+      if (handle.hasPointerCapture(event.pointerId)) {
+        sheet.style.transform = `translateY(${Math.max(0, event.clientY - start)}px)`;
+      }
+    });
+    handle.addEventListener('pointerup', (event) => {
+      if (handle.hasPointerCapture(event.pointerId) && event.clientY - start > Math.min(84, sheet.clientHeight * .25)) sheet.close();
+    });
+    handle.addEventListener('lostpointercapture', reset);
+  }
+</script>
+
+<style>
+  .bottom-sheet {
+    position: fixed;
+    inset: auto 0 0;
+    margin: 0 auto;
+    width: min(100%, 720px);
+    max-width: 100%;
+    max-height: 81dvh;
+    padding: 0 0 calc(10px + env(safe-area-inset-bottom));
+    border-radius: 22px 22px 0 0;
+    background: var(--base);
+    color: var(--ink);
+    box-shadow: var(--search-shadow);
+    overflow: hidden;
+    transition: transform .18s ease-out;
+  }
+  .bottom-sheet[open] { display: flex; flex-direction: column; animation: rise .2s ease-out; }
+  .bottom-sheet[data-dragging] { transition: none; animation: none; }
+  .bottom-sheet::backdrop { background: var(--overlay); backdrop-filter: blur(3px); }
+  @keyframes rise { from { transform: translateY(50%); opacity: .4; } }
+  .sheet-handle {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex: none;
+    padding: 13px 10px 5px 18px;
+    border-bottom: 1px solid var(--border);
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    color: var(--muted);
+    font: 600 12px var(--mono);
+    letter-spacing: .08em;
+  }
+  .sheet-handle::before { content: ""; position: absolute; inset: 8px auto auto calc(50% - 19px); width: 38px; height: 4px; background: var(--rail); border-radius: 4px; }
+  button { display: grid; place-items: center; width: 44px; height: 44px; color: var(--body); }
+</style>

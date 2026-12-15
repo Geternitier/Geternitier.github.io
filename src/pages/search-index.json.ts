@@ -9,7 +9,7 @@ export const GET: APIRoute = async () => {
   const entries: SearchEntry[] = await Promise.all(notes.map(async (note) => {
     const { rank, chip, bank } = directory.get(note.id)!;
     const { address, rankCode, chipCode, bankCode, url } = bank;
-    const { metrics } = await renderNote(note);
+    const { metrics, rows } = await renderNote(note);
     return {
       title: note.data.title,
       description: note.data.description,
@@ -18,6 +18,7 @@ export const GET: APIRoute = async () => {
       category: rank.name,
       topic: chip.name,
       tags: note.data.tags,
+      sections: rows.map(({ slug, text }) => ({ slug, text })),
       body: (note.body ?? '').replace(/\s+/g, ' ').trim(),
       address, rankCode, chipCode, bankCode,
     };
