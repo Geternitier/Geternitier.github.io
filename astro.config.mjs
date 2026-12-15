@@ -13,6 +13,9 @@ export default defineConfig({
   output: 'static',
   site: 'https://geternitier.github.io',
   trailingSlash: 'always',
+  redirects: {
+    '/categories/math/linear-algebra/': '/categories/math/advanced-algebra/',
+  },
   integrations: [mdx(), sitemap()],
   markdown: {
     remarkPlugins: [remarkMath],

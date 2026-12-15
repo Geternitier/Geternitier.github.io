@@ -16,7 +16,7 @@ export interface DirectoryChip {
   chipCode: string;
   name: string;
   english?: string;
-  description?: string;
+  seoDescription?: string;
   banks: DirectoryBank[];
 }
 
@@ -24,7 +24,7 @@ export interface DirectoryRank {
   url: string;
   rankCode: string;
   name: string;
-  description: string;
+  seoDescription: string;
   chips: DirectoryChip[];
 }
 
@@ -46,7 +46,7 @@ export function directoryPage(ranks: DirectoryRank[], pathname: string) {
     rankCurrent: rank?.url === path,
     chipCurrent: Boolean(topic),
     title: root ? '分类' : [rank?.name, topic?.name].filter(Boolean).join(' · '),
-    description: topic?.description ?? (root ? undefined : rank?.description) ?? site.description,
+    seoDescription: topic?.seoDescription ?? (root ? undefined : rank?.seoDescription) ?? site.description,
   };
 }
 

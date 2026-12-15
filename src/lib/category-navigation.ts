@@ -36,7 +36,7 @@ function mountDirectory() {
   const busLink = bus.querySelector('a')!;
   const busSeparator = bus.querySelector('span')!;
   const canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
-  const description = document.querySelector<HTMLMetaElement>('meta[name="description"]');
+  const descriptionMeta = document.querySelector<HTMLMetaElement>('meta[name="description"]');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
   const chipTemplate = chipGrid.firstElementChild!.cloneNode(true) as HTMLAnchorElement;
@@ -58,9 +58,6 @@ function mountDirectory() {
     const english = link.querySelector<HTMLElement>('.chip-english')!;
     english.textContent = chip.english ?? '';
     english.hidden = !chip.english;
-    const summary = link.querySelector('p')!;
-    summary.textContent = chip.description ?? '';
-    summary.hidden = !chip.description;
 
     const die = link.querySelector<HTMLElement>('.mini-die')!;
     const cell = die.firstElementChild!;
@@ -174,7 +171,7 @@ function mountDirectory() {
     }
     document.title = next.title + ' · ' + site.name;
     if (canonical) canonical.href = new URL(path, canonical.href).href;
-    if (description) description.content = next.description;
+    if (descriptionMeta) descriptionMeta.content = next.seoDescription;
   }
 
   search.addEventListener('input', filterBanks);

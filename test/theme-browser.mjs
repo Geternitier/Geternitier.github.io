@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
+import { categories as rankMetadata, site, topics } from '../src/site.config.ts';
 import { csDiagramNames } from '../src/utils/cs-diagrams.mjs';
 
 // Run against npm run preview or pass the deployed origin. Uses installed Chrome.
@@ -7,6 +8,8 @@ const origin = new URL(process.argv[2] ?? 'http://127.0.0.1:4321').origin;
 const categoryRoutes = ['/categories/', '/categories/math/', '/categories/math/advanced-algebra/',
   '/categories/cs/', '/categories/cs/computer-networks/', '/categories/cs/computer-systems/',
   '/categories/politics/', '/categories/politics/teaching/'];
+const linearAlgebraAlias = '/categories/math/linear-algebra/';
+const directoryDescriptions = [site, ...Object.values(rankMetadata), ...Object.values(topics)].map(({ description }) => description);
 const politics = [
   ['politics-marxism-principles', '马克思主义基本原理', '唯物史观'],
   ['politics-mao-zedong-thought', '毛泽东思想', '新民主主义'],
@@ -161,11 +164,43 @@ async function heroAndSearch(page, theme, entries) {
   }
 }
 
+async function directoryState(page, path) {
+  const [, , rank, topic] = path.split('/');
+  const seoDescription = topics[topic]?.description ?? rankMetadata[rank]?.description ?? site.description;
+  const directory = page.locator('.directory');
+  const text = await directory.innerText();
+  assert.deepEqual(directoryDescriptions.filter((description) => text.includes(description)), [], path);
+  assert.deepEqual(await directory.locator('p:not([role="status"])').allTextContents(), [], path);
+  assert.equal(await page.locator('head meta[name="description"]').getAttribute('content'), seoDescription, path);
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, path);
+  assert.deepEqual(await directory.locator('.dimm-meta .dram-code').allTextContents(), ['RK0', 'RK1', 'RK2']);
+  const chips = await directory.locator('.chip-package').evaluateAll((links) => links.map((link) => ({
+    slug: link.pathname.split('/')[3],
+    address: link.querySelector('.chip-address span').textContent,
+    title: link.querySelector('h3').textContent,
+    english: link.querySelector('.chip-english').textContent,
+    count: link.querySelector('.chip-capacity span').textContent,
+  })));
+  assert.ok(chips.length, path);
+  for (const [index, { slug, address, title, english, count }] of chips.entries()) {
+    assert.match(address, new RegExp(`^RK[0-2] · CHP${index}$`), path);
+    assert.ok(title.trim(), path);
+    assert.equal(english, topics[slug]?.english ?? '', path);
+    assert.match(count, /^\d+ BANKS?$/, path);
+  }
+  const banks = directory.locator('.bank-tile');
+  assert.ok(await banks.count(), path);
+  for (const code of await banks.locator('.dram-code').allTextContents()) assert.match(code, /^BK\d+$/, path);
+  for (const count of await banks.locator('.bank-stat').allTextContents()) assert.match(count, wordsPattern, path);
+}
+
 async function categories(page, entries) {
+  await page.goto($(linearAlgebraAlias));
+  await page.waitForURL($(categoryRoutes[2]));
+  await directoryState(page, categoryRoutes[2]);
   for (const path of categoryRoutes) {
     await open(page, path);
-    await page.locator('[data-bank-grid] li').first().waitFor();
-    for (const count of await page.locator('.bank-stat').allTextContents()) assert.match(count, wordsPattern);
+    await directoryState(page, path);
   }
   const requests = [];
   const recordDocument = (request) => {
@@ -173,22 +208,25 @@ async function categories(page, entries) {
   };
   page.on('request', recordDocument);
   await page.evaluate(() => { window.__spaSentinel = 'same document'; });
-  assert.deepEqual(await page.locator('[data-rank-grid] .dram-code').allTextContents(), ['RK0', 'RK1', 'RK2']);
   for (const [selector, target] of [
     ['.dimm-core', categoryRoutes[1]], ['.chip-package', categoryRoutes[2]], ['.dimm-core', categoryRoutes[3]],
-    ['.chip-package', categoryRoutes[5]], ['.chip-package', categoryRoutes[4]], ['.dimm-core', categoryRoutes[6]],
+    ['.chip-package', categoryRoutes[5]], ['.chip-package', categoryRoutes[4]], ['.dimm-core', categoryRoutes[1]],
+    ['.dimm-core', categoryRoutes[3]], ['.dimm-core', categoryRoutes[6]], ['.dimm-core', categoryRoutes[3]], ['.dimm-core', categoryRoutes[6]],
     ['.chip-package', categoryRoutes[7]],
   ]) {
     await page.locator(`${selector}[href="${target}"]`).click();
     await page.waitForURL($(target));
     assert.equal(await page.evaluate(() => window.__spaSentinel), 'same document');
+    await directoryState(page, target);
   }
   await page.goBack();
   await page.waitForURL($(categoryRoutes[6]));
   assert.equal(await page.evaluate(() => window.__spaSentinel), 'same document');
+  await directoryState(page, categoryRoutes[6]);
   await page.goForward();
   await page.waitForURL($(categoryRoutes[7]));
   assert.equal(await page.evaluate(() => window.__spaSentinel), 'same document');
+  await directoryState(page, categoryRoutes[7]);
   page.off('request', recordDocument);
   assert.deepEqual(requests, []);
   const wordsByUrl = new Map(entries.map(({ url, words }) => [url, words.toLocaleString('en-US') + ' 字']));
@@ -480,8 +518,7 @@ try {
   for (const path of categoryRoutes) {
     // JavaScript-disabled context still renders the static Rank, Chip, and Bank links.
     assert.equal((await noJs.goto($(path)))?.status(), 200);
-    assert.ok(await noJs.locator('.dimm-core[href], .chip-package[href], .bank-tile[href]').count());
-    assert.ok(await noJs.locator('.bank-tile[href]').count());
+    await directoryState(noJs, path);
   }
   await noJs.locator('.dimm-core[href="/categories/cs/"]').click();
   await noJs.waitForURL($(categoryRoutes[3]));
