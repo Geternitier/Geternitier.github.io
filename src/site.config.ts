@@ -43,6 +43,7 @@ interface TopicMetadata {
 export const topics: Readonly<Record<string, TopicMetadata>> = {
   general: { name: '综合笔记', english: 'General Notes', description: '该学科内跨专题的学习笔记。' },
   'advanced-algebra': { name: '高等代数', english: 'Advanced Algebra', description: '以线性方程组、矩阵与线性空间为主线的代数学基础笔记。' },
+  undergraduate: { name: '本科', english: 'Undergraduate', description: '从集合与极限出发，梳理微积分、线性代数、解析几何、概率论与数理统计。' },
   'mathematical-analysis': { name: '数学分析', english: 'Mathematical Analysis', description: '实数、极限、微积分与级数收敛。' },
   'real-analysis': { name: '实分析', english: 'Real Analysis', description: '测度空间、勒贝格积分、收敛定理与 Lp 空间。' },
   probability: { name: '概率论与数理统计', english: 'Probability and Statistics', description: '随机变量、分布、极限定理与统计推断。' },

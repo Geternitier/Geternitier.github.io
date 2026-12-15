@@ -5,9 +5,25 @@ import { csDiagramNames } from '../src/utils/cs-diagrams.mjs';
 
 // Run against npm run preview or pass the deployed origin. Uses installed Chrome.
 const origin = new URL(process.argv[2] ?? 'http://127.0.0.1:4321').origin;
+const undergraduateRoute = '/categories/math/undergraduate/';
+const undergraduate = [
+  ['set-theory', '集合论', 189],
+  ['limits', '极限', 209],
+  ['derivatives', '导数', 181, '拉格朗日'],
+  ['definite-integrals', '定积分', 208],
+  ['linear-algebra-outline', '线代提纲', 843, '齐次线性方程组'],
+  ['analytic-geometry', '解析几何初步', 239],
+  ['differential-equations', '微分方程', 141],
+  ['multivariable-calculus', '多维微积分', 258],
+  ['series', '级数', 220, '级数'],
+  ['probability', '概率论', 326, '大数定律'],
+  ['mathematical-statistics', '数理统计', 302],
+].map(([slug, title, formulas, keyword], index) => ({
+  url: '/notes/math-' + slug + '/', title, formulas, keyword, bank: 'BK' + String(index + 1).padStart(2, '0'),
+}));
 const categoryRoutes = ['/categories/', '/categories/math/', '/categories/math/advanced-algebra/',
   '/categories/cs/', '/categories/cs/computer-networks/', '/categories/cs/computer-systems/',
-  '/categories/politics/', '/categories/politics/teaching/'];
+  '/categories/politics/', '/categories/politics/teaching/', undergraduateRoute];
 const linearAlgebraAlias = '/categories/math/linear-algebra/';
 const directoryDescriptions = [site, ...Object.values(rankMetadata), ...Object.values(topics)].map(({ description }) => description);
 const politics = [
@@ -76,6 +92,9 @@ async function heroAndSearch(page, theme, entries) {
   ]));
   const words = new Map(entries.map((entry) => [entry.url, entry.words]));
   for (const [path, count] of recent) assert.equal(Number(count.replace(/[^\d]/g, '')), words.get(path));
+  const math = page.getByRole('region', { name: '数学 / 本科' });
+  assert.deepEqual(await math.locator('.recent-bank-row').evaluateAll((links) => links.map((link) => link.pathname)),
+    undergraduate.map(({ url }) => url));
   const teaching = page.getByRole('region', { name: '政治 / 教学' });
   assert.deepEqual(await teaching.locator('.recent-bank-row').evaluateAll((links) => links.map((link) => link.pathname)),
     politics.map(({ url }) => url));
@@ -152,7 +171,7 @@ async function heroAndSearch(page, theme, entries) {
   await page.keyboard.press('Escape');
   assert.equal(await dialog.count(), 0);
 
-  for (const { url, keyword, title } of politics) {
+  for (const { url, keyword, title } of [...politics, ...undergraduate.filter((note) => note.keyword)]) {
     await page.keyboard.press('Meta+k');
     await dialog.locator('input').fill(keyword);
     const hit = dialog.locator(`.search-results a[href^="${url}"]`);
@@ -219,7 +238,8 @@ async function categories(page, entries) {
   page.on('request', recordDocument);
   await page.evaluate(() => { window.__spaSentinel = 'same document'; });
   for (const [selector, target] of [
-    ['.dimm-core', categoryRoutes[1]], ['.chip-package', categoryRoutes[2]], ['.dimm-core', categoryRoutes[3]],
+    ['.dimm-core', categoryRoutes[1]], ['.chip-package', categoryRoutes[2]],
+    ['.chip-package', undergraduateRoute], ['.chip-package', categoryRoutes[2]], ['.dimm-core', categoryRoutes[3]],
     ['.chip-package', categoryRoutes[5]], ['.chip-package', categoryRoutes[4]], ['.dimm-core', categoryRoutes[1]],
     ['.dimm-core', categoryRoutes[3]], ['.dimm-core', categoryRoutes[6]], ['.dimm-core', categoryRoutes[3]], ['.dimm-core', categoryRoutes[6]],
     ['.chip-package', categoryRoutes[7]],
@@ -228,6 +248,32 @@ async function categories(page, entries) {
     await page.waitForURL($(target));
     assert.equal(await page.evaluate(() => window.__spaSentinel), 'same document');
     await directoryState(page, target);
+    if (target === undergraduateRoute) {
+      await page.goBack();
+      await page.waitForURL($(categoryRoutes[2]));
+      assert.equal(await page.locator('.bank-tile').count(), 6);
+      await page.goForward();
+      await page.waitForURL($(undergraduateRoute));
+      await directoryState(page, undergraduateRoute);
+      const tiles = page.locator('.bank-tile');
+      assert.deepEqual(await tiles.evaluateAll((links) => links.map((link) => link.pathname)),
+        undergraduate.map(({ url }) => url));
+      const search = page.locator('.directory-search input');
+      await search.fill('大数定律');
+      assert.deepEqual(await page.locator('.bank-tile:visible h4').allTextContents(), ['概率论']);
+      await search.clear();
+      const math = entries.filter((e) => e.topic === '本科').sort((a, b) => a.bankCode.localeCompare(b.bankCode));
+      const words = math.map((e) => e.words);
+      assert.deepEqual(await tiles.locator('.bank-stat').allTextContents(), words.map((n) => n.toLocaleString('en-US') + ' 字'));
+      await page.locator('[data-sort="updated"]').click();
+      assert.equal(await page.locator('[data-sort="updated"]').getAttribute('aria-pressed'), 'true');
+      if (page.viewportSize().width < 1024) {
+        await page.locator('[data-sort="words"]').click();
+        assert.deepEqual(await tiles.locator('.bank-stat').allTextContents(),
+          words.sort((a, b) => a - b).map((n) => n.toLocaleString('en-US') + ' 字'));
+      }
+      await page.locator('[data-sort="chapter"]').click();
+    }
   }
   await page.goBack();
   await page.waitForURL($(categoryRoutes[6]));
@@ -307,6 +353,33 @@ async function note(page, entry) {
       scrollbars: inline.filter((element) => /auto|scroll/.test(getComputedStyle(element).overflowX)).length,
     };
   });
+}
+
+async function checkMathRows(page, chapter) {
+  assert.deepEqual(await page.locator('.address-bus a').allTextContents(), ['CH0', 'RK0:数学', 'CHP1:本科', chapter.bank]);
+  const mobile = page.viewportSize().width < 1024;
+  assert.ok(await page.evaluate(() => {
+    const headings = [...document.querySelectorAll('.prose :is(h2, h3)')];
+    const links = [...document.querySelectorAll('.toc [data-heading]')];
+    const inline = document.querySelectorAll('.prose .katex:not(.katex-display *)');
+    return new Set(headings.map((h) => h.id)).size === links.length && headings.length === links.length
+      && headings.every((h, index) => h.id && links[index].dataset.heading === h.id
+        && links[index].querySelector('[data-heading-title]').textContent === h.textContent)
+      && [...inline].every((formula) => [...formula.getClientRects()].every((rect) => rect.left >= 0 && rect.right <= innerWidth));
+  }), chapter.url);
+  if (mobile) {
+    await page.waitForFunction(() => [...document.querySelectorAll('.prose .katex-display')].every((el) =>
+      el.scrollWidth <= el.clientWidth + 1 || (el.hasAttribute('data-right') && getComputedStyle(el).maskImage !== 'none')));
+    await page.locator('.toc-fab').click();
+  }
+  const row = page.locator('.toc-wordlines a').first();
+  const address = await row.getAttribute('data-row-address');
+  const id = await row.getAttribute('data-heading');
+  await row.click();
+  await page.waitForFunction(({ id, address }) => decodeURIComponent(location.hash.slice(1)) === id
+    && document.querySelector('[data-open-row]').textContent === address
+    && document.querySelector('[data-row-title]').textContent === document.getElementById(id).textContent,
+  { id, address });
 }
 
 async function noteDirectories(page) {
@@ -551,7 +624,10 @@ try {
   const response = await fetch($('/search-index.json'));
   assert.equal(response.status, 200);
   const entries = await response.json();
-  assert.equal(entries.length, 22);
+  assert.equal(entries.length, 22 + undergraduate.length);
+  const mathEntries = entries.filter(({ topic }) => topic === '本科').sort((a, b) => a.bankCode.localeCompare(b.bankCode));
+  assert.deepEqual(mathEntries.map(({ title, url, address, category }) => [title, url, address, category]),
+    undergraduate.map(({ title, url, bank }) => [title, url, 'RK0·CHP1·' + bank, '数学']));
   const politicsEntries = entries.filter(({ category }) => category === '政治')
     .sort((a, b) => a.bankCode.localeCompare(b.bankCode));
   assert.deepEqual(politicsEntries.map(({ title, url, address, topic }) => [title, url, address, topic]),
@@ -570,6 +646,7 @@ try {
       await heroAndSearch(page, theme, entries);
       await categories(page, entries);
       const totals = { images: [], captions: 0, formulas: 0, csNotes: 0 };
+      let originalFormulas = 0;
       for (const entry of entries) {
         const result = await note(page, entry);
         assert.deepEqual(result.failures, [], entry.url);
@@ -578,9 +655,16 @@ try {
         totals.images.push(...result.images);
         totals.captions += result.captions;
         totals.formulas += result.formulas;
+        const chapter = undergraduate.find(({ url }) => url === entry.url);
+        if (chapter) {
+          assert.equal(result.formulas, chapter.formulas, entry.url);
+          await checkMathRows(page, chapter);
+        } else {
+          originalFormulas += result.formulas;
+        }
       }
       assert.deepEqual(totals.images.map(({ name }) => name).sort(), expectedDiagrams);
-      assert.deepEqual([totals.csNotes, totals.images.length, totals.captions, totals.formulas], [11, 60, 31, 3034]);
+      assert.deepEqual([totals.csNotes, totals.images.length, totals.captions, originalFormulas], [11, 60, 31, 3034]);
       if (theme === 'dark') diagrams = totals.images;
       const contrast = theme === 'dark' ? await contrastAndPrint(page, chart) : undefined;
       console.log(JSON.stringify({ origin, width, theme, notes: entries.length, ...totals, images: totals.images.length, contrast }));
@@ -611,6 +695,10 @@ try {
   await noJs.waitForURL($(categoryRoutes[3]));
   await noJs.locator('.chip-package[href="/categories/cs/computer-systems/"]').click();
   await noJs.waitForURL($(categoryRoutes[5]));
+  await noJs.goto($(categoryRoutes[1]));
+  await noJs.locator('.chip-package[href="' + undergraduateRoute + '"]').click();
+  await noJs.waitForURL($(undergraduateRoute));
+  assert.equal(await noJs.locator('.bank-tile').count(), 11);
   await noJs.close();
   await activeCanvas();
 
