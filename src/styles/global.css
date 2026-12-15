@@ -262,9 +262,25 @@ button { cursor: pointer; }
 }
 .reading-main { grid-area: article; min-width: 0; }
 .toc-column { grid-area: toc; position: sticky; top: calc(var(--header-height) + var(--buffer-height) + 1.25rem); min-width: 0; }
-.toc { max-height: calc(100svh - var(--header-height) - var(--buffer-height) - 2.5rem); overflow: auto; }
-.toc summary { font: 580 .72rem/1.5 var(--mono); letter-spacing: .065em; color: var(--muted); cursor: pointer; margin-bottom: .6rem; }
-.toc nav { padding-inline-end: 13px; }
+.toc { --toc-trace-width: 13px; --toc-vertical-clearance: 4.2rem; }
+.toc summary { font: 580 .72rem/1.5 var(--mono); letter-spacing: .065em; color: var(--muted); cursor: pointer; }
+.toc[open] summary { margin-bottom: .6rem; }
+.toc nav {
+  max-height: calc(100vh - var(--header-height) - var(--buffer-height) - var(--toc-vertical-clearance));
+  max-height: calc(100svh - var(--header-height) - var(--buffer-height) - var(--toc-vertical-clearance));
+  overflow-y: auto;
+  padding-inline-end: var(--toc-trace-width);
+}
+.toc nav, .reading-aside {
+  scrollbar-color: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.toc nav::-webkit-scrollbar, .reading-aside::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
 .toc a { position: relative; display: flex; align-items: baseline; gap: .4rem; border-radius: 6px; color: var(--muted); font-size: .79rem; line-height: 1.5; padding: .4rem .46rem; overflow-wrap: anywhere; }
 .toc a:focus-visible { outline-offset: -2px; }
 .toc-code { flex: none; color: var(--muted); font: .68rem/1.5 var(--mono); }
@@ -274,7 +290,7 @@ button { cursor: pointer; }
 .toc-wordlines { margin-inline-start: .52rem; padding-inline-start: .42rem; border-inline-start: 1px solid var(--border); }
 .toc a:hover, .toc [aria-current="location"], .toc [aria-current="location"] .toc-code { color: var(--accent-text); }
 .toc [aria-current="location"] { background: var(--soft); font-weight: 650; }
-.toc [aria-current="location"]::after { content: ""; position: absolute; top: 50%; left: 100%; width: 13px; height: 1.5px; background: linear-gradient(90deg, var(--accent), transparent); }
+.toc [aria-current="location"]::after { content: ""; position: absolute; top: 50%; left: 100%; width: var(--toc-trace-width); height: 1.5px; background: linear-gradient(90deg, var(--accent), transparent); }
 .article-header { border-bottom: 1px solid var(--border); padding-bottom: 1.4rem; margin-bottom: 1.8rem; }
 .article-header h1 { font-size: clamp(2rem, 4.1vw, 3.15rem); line-height: 1.19; color: var(--ink); font-weight: 725; letter-spacing: -.055em; overflow-wrap: anywhere; }
 .article-meta { display: flex; flex-wrap: wrap; gap: .42rem .85rem; align-items: center; margin-top: 1rem; color: var(--muted); font-size: .82rem; }
@@ -404,8 +420,7 @@ button { cursor: pointer; }
   .reading { width: min(720px, calc(100% - 3rem)); grid-template-columns: minmax(0, 1fr); grid-template-areas: "aside" "toc" "article"; row-gap: .8rem; }
   .reading-aside { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .aside-notes { grid-column: 1 / -1; }
-  .toc { border: 1px solid var(--border); background: var(--paper); border-radius: 9px; padding: .55rem .65rem; }
-  .toc summary { margin-bottom: 0; }
+  .toc { --toc-vertical-clearance: 5.25rem; border: 1px solid var(--border); background: var(--paper); border-radius: 9px; padding: .55rem .65rem; }
   .toc[open] summary { margin-bottom: .45rem; }
   .article-header { padding-bottom: 1rem; }
   .prose { line-height: 1.8; }

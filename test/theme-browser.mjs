@@ -21,9 +21,8 @@ const wordsPattern = /^[\d,]+ 字$/;
 const $ = (path) => new URL(path, origin).href;
 const problems = [];
 const expectedDiagrams = csDiagramNames();
-const browser = await chromium.launch(process.env.CHROME_PATH
-  ? { executablePath: process.env.CHROME_PATH }
-  : { channel: 'chrome' });
+const chrome = process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' };
+const browser = await chromium.launch(chrome);
 
 function monitor(page) {
   page.on('pageerror', (error) => problems.push(`${page.url()}: ${error.message}`));
@@ -42,7 +41,7 @@ async function open(page, path) {
   const response = await page.goto($(path), { waitUntil: 'load' });
   assert.equal(response?.status(), 200, path);
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
-  assert.equal(await page.evaluate(() => Math.max(0, document.documentElement.scrollWidth - innerWidth)), 0, path);
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), 0, path);
 }
 
 async function themeState(page, preference, resolved) {
@@ -172,7 +171,7 @@ async function directoryState(page, path) {
   assert.deepEqual(directoryDescriptions.filter((description) => text.includes(description)), [], path);
   assert.deepEqual(await directory.locator('p:not([role="status"])').allTextContents(), [], path);
   assert.equal(await page.locator('head meta[name="description"]').getAttribute('content'), seoDescription, path);
-  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, path);
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), 0, path);
   assert.deepEqual(await directory.locator('.dimm-meta .dram-code').allTextContents(), ['RK0', 'RK1', 'RK2']);
   const chips = await directory.locator('.chip-package').evaluateAll((links) => links.map((link) => ({
     slug: link.pathname.split('/')[3],
@@ -294,6 +293,63 @@ async function note(page, entry) {
       scrollbars: inline.filter((element) => /auto|scroll/.test(getComputedStyle(element).overflowX)).length,
     };
   });
+}
+
+async function noteDirectories(page) {
+  for (const slug of ['politics-xi-jinping-thought', 'cs-sys-memory', 'algebra-linear-systems']) {
+    await open(page, `/notes/${slug}/`);
+    const toc = page.locator('.toc');
+    const summary = toc.locator('summary');
+    if (page.viewportSize().width <= 760) {
+      assert.equal(await toc.evaluate((details) => details.open), false);
+      await summary.click();
+    }
+    const list = toc.getByRole('navigation');
+    assert.deepEqual(await list.evaluate((nav) => {
+      const style = getComputedStyle(nav);
+      return [style.overflowY, style.scrollbarWidth, nav.offsetWidth - nav.clientWidth, nav.scrollWidth - nav.clientWidth];
+    }), ['auto', 'none', 0, 0], slug);
+    assert.notEqual(await page.locator('html').evaluate((html) => getComputedStyle(html).scrollbarWidth), 'none');
+    assert.ok(await page.locator('.table-scroll').evaluateAll((tables) => tables.every((table) => {
+      const style = getComputedStyle(table);
+      return style.overflowX === 'auto' && style.scrollbarWidth !== 'none';
+    })), slug);
+
+    const active = list.locator('[aria-current="location"]');
+    assert.ok(await active.evaluate((link) => {
+      const nav = link.closest('nav').getBoundingClientRect();
+      const card = link.getBoundingClientRect();
+      const trace = getComputedStyle(link, '::after');
+      return trace.content === '""' && parseFloat(trace.width) > 0 && card.left >= nav.left
+        && Math.abs(card.left + parseFloat(trace.left) + parseFloat(trace.width) - nav.right) <= 1;
+    }), slug);
+
+    if (slug !== 'politics-xi-jinping-thought') continue;
+    const last = list.getByRole('link', { name: /WL04\s*4\.5 中国特色大国外交与人类命运共同体/ });
+    const hasLastLinkInView = () => {
+      const nav = document.querySelector('.toc nav');
+      const viewport = nav.getBoundingClientRect();
+      const row = [...nav.querySelectorAll('a')].at(-1).getBoundingClientRect();
+      return nav.scrollTop > 0 && row.top >= viewport.top && row.bottom <= viewport.bottom + 1;
+    };
+    assert.ok(await list.evaluate((nav) => nav.scrollHeight > nav.clientHeight));
+    await list.hover();
+    const pageY = await page.evaluate(() => scrollY);
+    await page.mouse.wheel(0, 200);
+    await page.waitForFunction(() => document.querySelector('.toc nav').scrollTop > 0);
+    assert.equal(await page.evaluate(() => scrollY), pageY);
+    await list.evaluate((nav) => { nav.scrollTop = nav.scrollHeight; });
+    await page.waitForFunction(hasLastLinkInView);
+    await list.evaluate((nav) => { nav.scrollTop = 0; });
+
+    await last.evaluate((link) => {
+      const heading = document.getElementById(link.dataset.heading);
+      const buffer = document.querySelector('.row-buffer').getBoundingClientRect();
+      window.scrollTo({ top: scrollY + heading.getBoundingClientRect().top - buffer.bottom - 20, behavior: 'instant' });
+    });
+    await last.and(active).waitFor({ state: 'attached' });
+    await page.waitForFunction(hasLastLinkInView);
+  }
 }
 
 async function contrastAndPrint(page, chart) {
@@ -512,6 +568,19 @@ try {
       console.log(JSON.stringify({ origin, width, theme, notes: entries.length, ...totals, images: totals.images.length, contrast }));
       await context.close();
     }
+  }
+  const nativeScrollbars = await chromium.launch({ ...chrome, ignoreDefaultArgs: ['--hide-scrollbars'] });
+  try {
+    for (const width of [1440, 390]) {
+      for (const colorScheme of ['light', 'dark']) {
+        const page = await nativeScrollbars.newPage({ viewport: { width, height: 740 }, colorScheme, reducedMotion: 'reduce' });
+        monitor(page);
+        await noteDirectories(page);
+        await page.close();
+      }
+    }
+  } finally {
+    await nativeScrollbars.close();
   }
   const noJs = await browser.newPage({ javaScriptEnabled: false });
   monitor(noJs);

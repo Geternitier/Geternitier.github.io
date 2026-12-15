@@ -1,6 +1,7 @@
 const reading = document.querySelector<HTMLElement>('[data-reading]')!;
 const prose = reading.querySelector<HTMLElement>('[data-prose]')!;
 const toc = reading.querySelector<HTMLDetailsElement>('.toc');
+const tocList = toc?.querySelector('nav');
 const buffer = document.querySelector<HTMLElement>('[data-row-buffer]')!;
 const openRow = buffer.querySelector<HTMLElement>('[data-open-row]')!;
 const rowTitle = buffer.querySelector<HTMLElement>('[data-row-title]')!;
@@ -15,6 +16,18 @@ const headings = [...reading.querySelectorAll<HTMLAnchorElement>('[data-heading]
 
 let active: (typeof headings)[number] | undefined;
 let scheduled = false;
+
+function revealActiveTocLink() {
+  if (!toc?.open || !tocList || !active) return;
+  const viewport = tocList.getBoundingClientRect();
+  const link = active.link.getBoundingClientRect();
+  if (link.top < viewport.top) {
+    tocList.scrollTop += link.top - viewport.top;
+  } else if (link.bottom > viewport.bottom) {
+    tocList.scrollTop += link.bottom - viewport.bottom;
+  }
+}
+
 function updateReading() {
   const bufferBottom = buffer.getBoundingClientRect().bottom;
   const threshold = bufferBottom + 33;
@@ -29,6 +42,7 @@ function updateReading() {
     openRow.textContent = current.address;
     rowTitle.textContent = current.title;
     active = current;
+    revealActiveTocLink();
   }
 
   const start = reading.getBoundingClientRect().top + window.scrollY - bufferBottom;
@@ -54,7 +68,10 @@ if (toc) {
   const syncToc = () => { toc.open = desktop.matches; };
   syncToc();
   desktop.addEventListener('change', syncToc);
-  toc.addEventListener('toggle', scheduleReadingUpdate);
+  toc.addEventListener('toggle', () => {
+    revealActiveTocLink();
+    scheduleReadingUpdate();
+  });
 
   const observer = new IntersectionObserver(scheduleReadingUpdate);
   headings.forEach(({ heading }) => observer.observe(heading));
