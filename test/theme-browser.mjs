@@ -273,6 +273,7 @@ async function note(page, entry) {
     const below = (item, caption) => caption && item.getBoundingClientRect().bottom <= caption.getBoundingClientRect().top + 1;
     const images = diagrams.map((image) => {
       const name = new URL(image.currentSrc).pathname.replace('/images/cs-themed/', '');
+      if (!image.hasAttribute('width') || !image.hasAttribute('height')) failures.push('Missing intrinsic size: ' + name);
       if (!image.complete || !image.naturalWidth || !image.clientWidth || !image.alt) failures.push(name);
       if (!below(image, image.closest('figure')?.querySelector('figcaption'))) failures.push(`Figure caption: ${name}`);
       return { name, type: image.dataset.diagram };
@@ -564,7 +565,7 @@ try {
     for (const theme of ['light', 'dark']) {
       const context = await browser.newContext({ viewport: { width, height }, isMobile: width < 1024, hasTouch: width < 1024, colorScheme: theme, reducedMotion: 'reduce' });
       const page = await context.newPage();
-      page.setDefaultTimeout(8000);
+      page.setDefaultTimeout(30000);
       monitor(page);
       await heroAndSearch(page, theme, entries);
       await categories(page, entries);

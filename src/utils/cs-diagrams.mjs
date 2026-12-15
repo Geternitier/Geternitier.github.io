@@ -95,7 +95,14 @@ export default function rehypeCsDiagrams() {
       const origin = '/images/cs/';
       if (node.tagName === 'img' && typeof properties?.src === 'string' && properties.src.startsWith(origin)) {
         const name = properties.src.slice(origin.length);
-        properties.dataDiagram = csDiagram(name).category;
+        const { category, markup } = csDiagram(name);
+        properties.dataDiagram = category;
+        // Reserve the drawing's space before it loads, including on deep links.
+        const size = markup.match(/<svg\b[^>]*\bwidth="([\d.]+)"[^>]*\bheight="([\d.]+)"/);
+        if (size) {
+          properties.width = Math.round(Number(size[1]));
+          properties.height = Math.round(Number(size[2]));
+        }
         properties.src = '/images/cs-themed/' + name;
       }
       node.children?.forEach(visit);

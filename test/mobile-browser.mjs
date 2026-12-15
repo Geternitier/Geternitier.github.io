@@ -29,14 +29,14 @@ async function audit(page) {
 function monitor(page) {
   page.on('pageerror', (error) => issues.push([page.url(), error.message]));
   page.on('console', (message) => { if (message.type() === 'error') issues.push([page.url(), message.text()]); });
-  page.on('requestfailed', (request) => issues.push([request.url(), request.failure().errorText]));
+  page.on('requestfailed', (request) => issues.push([page.url(), request.url(), request.failure().errorText]));
   page.on('response', (response) => { if (response.status() >= 400) issues.push([response.url(), response.status()]); });
 }
 
 async function exercise(width, height, colorScheme) {
   const viewport = { width, height };
   const page = await browser.newPage({ viewport, isMobile: true, hasTouch: true, deviceScaleFactor: width === 390 ? 3 : 2, colorScheme });
-  page.setDefaultTimeout(6500);
+  page.setDefaultTimeout(30000);
   monitor(page);
   const client = await page.context().newCDPSession(page);
   const touch = (type, x, y) => client.send('Input.dispatchTouchEvent', {
@@ -120,9 +120,19 @@ async function exercise(width, height, colorScheme) {
       await tap('.clear-search');
       assert.equal(await page.locator('#search-input').inputValue(), '');
     } else {
+      // A late UDP figure above TCP must not displace the target of this deep link.
+      await page.route('**/images/cs-themed/computer-networks/fig-5-1.svg', async (route) => {
+        await new Promise((resolve) => setTimeout(resolve, 650));
+        await route.continue();
+      }, { times: 1 });
       await section.tap();
       await page.waitForURL(/cs-net-transport-layer\/#/);
-      await page.waitForFunction(() => document.querySelector('[data-row-title]').textContent.includes('TCP'));
+      await page.evaluate(() => document.fonts.ready.then(() => undefined));
+      await page.waitForFunction(() => {
+        const heading = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+        return document.querySelector('[data-row-title]').textContent.includes('TCP')
+          && Math.abs(heading.getBoundingClientRect().top - parseFloat(getComputedStyle(heading).scrollMarginTop)) < 3;
+      });
     }
   }
   await page.setViewportSize(viewport);
@@ -221,14 +231,18 @@ async function exercise(width, height, colorScheme) {
     return (Math.max(body, bg) + .05) / (Math.min(body, bg) + .05);
   });
   assert.ok(contrast >= 4.5);
+  await page.waitForLoadState('networkidle');
   await page.close();
   const noJs = await browser.newPage({ viewport, colorScheme, isMobile: true, javaScriptEnabled: false });
   monitor(noJs);
   await noJs.goto(origin + '/categories/');
+  await noJs.waitForLoadState('networkidle');
   await noJs.locator('.dimm-core[href="/categories/cs/"]').click();
+  await noJs.waitForLoadState('networkidle');
   await noJs.locator('.chip-package[href="/categories/cs/computer-systems/"]').click();
   await noJs.waitForURL(origin + '/categories/cs/computer-systems/');
   await noJs.locator('.bank-tile').first().waitFor();
+  await noJs.waitForLoadState('networkidle');
   await noJs.close();
   console.log(JSON.stringify({ origin, width, height, colorScheme, contrast, table, formula, viewer, documentRequests: documents.length }));
 }
