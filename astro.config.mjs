@@ -2,6 +2,7 @@ import { defineConfig } from 'astro/config';
 import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
+import remarkCjkFriendly from 'remark-cjk-friendly';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
 import rehypeCjkSpacing from './src/utils/rehype-cjk-spacing.mjs';
@@ -15,7 +16,8 @@ export default defineConfig({
   trailingSlash: 'always',
   integrations: [mdx(), sitemap()],
   markdown: {
-    remarkPlugins: [remarkMath],
+    // Applied to Markdown and MDX after built-in remark-gfm. CJK emphasis runs before math.
+    remarkPlugins: [remarkCjkFriendly, remarkMath],
     remarkRehype: {
       footnoteLabel: '脚注',
       footnoteBackLabel: '返回正文',
