@@ -359,7 +359,7 @@ async function checkMathRows(page, chapter) {
   assert.deepEqual(await page.locator('.address-bus a').allTextContents(), ['CH0', 'RK0:数学', 'CHP1:本科', chapter.bank]);
   const mobile = page.viewportSize().width < 1024;
   assert.ok(await page.evaluate(() => {
-    const headings = [...document.querySelectorAll('.prose :is(h2, h3)')];
+    const headings = [...document.querySelectorAll('.prose :is(h2, h3, h4):not(#footnote-label)')];
     const links = [...document.querySelectorAll('.toc [data-heading]')];
     const inline = document.querySelectorAll('.prose .katex:not(.katex-display *)');
     return new Set(headings.map((h) => h.id)).size === links.length && headings.length === links.length
@@ -372,7 +372,9 @@ async function checkMathRows(page, chapter) {
       el.scrollWidth <= el.clientWidth + 1 || (el.hasAttribute('data-right') && getComputedStyle(el).maskImage !== 'none')));
     await page.locator('.toc-fab').click();
   }
-  const row = page.locator('.toc-wordlines a').first();
+  const row = page.locator('.toc a[data-depth="3"]').first();
+  const parent = await row.getAttribute('data-parent');
+  if (parent && !(await row.isVisible())) await page.locator('.toc a').nth(Number(parent)).locator('..').locator('button').click();
   const address = await row.getAttribute('data-row-address');
   const id = await row.getAttribute('data-heading');
   await row.click();
@@ -404,6 +406,12 @@ async function noteDirectories(page) {
     })), slug);
 
     const active = list.locator('[aria-current="location"]');
+    assert.equal(await active.count(), 0);
+    assert.equal(await page.locator('[data-open-row]').textContent(), '—');
+    if (mobile) await page.keyboard.press('Escape');
+    await page.locator('.prose h2').first().evaluate((el) => el.scrollIntoView({ behavior: 'instant' }));
+    await active.waitFor({ state: 'attached' });
+    if (mobile) await page.locator('.toc-fab').click();
     assert.ok(await active.evaluate((link) => {
       const nav = link.closest('nav').getBoundingClientRect();
       const card = link.getBoundingClientRect();
@@ -414,7 +422,10 @@ async function noteDirectories(page) {
     }), slug);
 
     if (slug !== 'politics-xi-jinping-thought') continue;
-    const last = list.getByRole('link', { includeHidden: true, name: /WL04\s*4\.5 中国特色大国外交与人类命运共同体/ });
+    await list.evaluate((nav) => {
+      for (const button of nav.querySelectorAll('button[aria-expanded="false"]')) button.click();
+    });
+    const last = list.locator('a').last();
     const hasLastLinkInView = () => {
       const nav = document.querySelector('.toc nav');
       const viewport = nav.getBoundingClientRect();
@@ -432,6 +443,7 @@ async function noteDirectories(page) {
     await list.evaluate((nav) => { nav.scrollTop = 0; });
 
     if (mobile) await page.keyboard.press('Escape');
+    await page.waitForTimeout(980);
     await last.evaluate((link) => {
       const heading = document.getElementById(link.dataset.heading);
       const buffer = document.querySelector('.row-buffer').getBoundingClientRect();
@@ -637,7 +649,7 @@ try {
   assert.equal((await fetch($('/favicon.svg'))).status, 200);
 
   let diagrams;
-  for (const [width, height] of [[1440, 900], [375, 812], [390, 844], [430, 932]]) {
+  for (const [width, height] of [[1440, 900], [1280, 800], [1080, 720], [375, 812], [390, 844], [430, 932]]) {
     for (const theme of ['light', 'dark']) {
       const context = await browser.newContext({ viewport: { width, height }, isMobile: width < 1024, hasTouch: width < 1024, colorScheme: theme, reducedMotion: 'reduce' });
       const page = await context.newPage();

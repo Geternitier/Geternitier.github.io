@@ -34,7 +34,7 @@ export const getStaticPaths = (async () => {
 }) satisfies GetStaticPaths;
 
 const { bank, chip, rank, previous, next, related } = Astro.props;
-const { Content, rows, metrics } = await renderNote(bank.note);
+const { Content, entries, metrics } = await renderNote(bank.note);
 const { title, description, date } = bank.note.data;
 const timestamp = formatDate(date);
 const revised = formatDate(bank.updated);
@@ -43,18 +43,18 @@ const revised = formatDate(bank.updated);
   <div class="row-buffer" data-row-buffer>
     <div class="shell row-buffer-inner">
       <div class="row-buffer-open">
-        {rows.length > 0 && <span class="dram-code">ROW HIT</span>}
+        {entries.length > 0 && <span class="dram-code" data-row-hit hidden>ROW HIT</span>}
         <span>OPEN ROW:</span>
-        <strong data-open-row>{rows[0]?.address ?? '—'}</strong>
-        <span class="row-buffer-title" data-row-title>{rows[0]?.text}</span>
+        <strong data-open-row>—</strong>
+        <span class="row-buffer-title" data-row-title></span>
       </div>
       <output data-reading-percent aria-hidden="true">0%</output>
     </div>
-    {rows.length > 0 && <button type="button" class="row-trigger" aria-label="打开章节目录" aria-controls="toc-sheet" aria-haspopup="dialog" />}
+    {entries.length > 0 && <button type="button" class="row-trigger" aria-label="打开章节目录" aria-controls="toc-sheet" aria-haspopup="dialog" />}
     <progress class="row-buffer-progress" value="0" max="100" aria-label="阅读进度"></progress>
   </div>
   <article class="reading shell" data-reading>
-    <TableOfContents headings={rows} />
+    <TableOfContents headings={entries} />
     <div class="reading-main">
       <header class="article-header">
         <h1>{title}</h1>

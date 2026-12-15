@@ -23,8 +23,8 @@ export default defineConfig({
       footnoteBackLabel: '返回正文',
       footnoteLabelProperties: { className: [] },
     },
-    // Keep Astro's content cache in sync with the word count rules.
-    rehypePlugins: [rehypeKatex, rehypeCjkSpacing, [rehypeNoteMetrics, { wordCountVersion: 2 }], rehypeNoteTables, [rehypeCsDiagrams, { dimensions: true }]],
+    // Keep Astro's content cache in sync with the heading and word count rules.
+    rehypePlugins: [rehypeKatex, rehypeCjkSpacing, [rehypeNoteMetrics, { wordCountVersion: 2, tocVersion: 1 }], rehypeNoteTables, [rehypeCsDiagrams, { dimensions: true }]],
     shikiConfig: { themes: { light: 'github-light', dark: 'github-dark-high-contrast' }, defaultColor: 'light' },
     smartypants: false,
   },

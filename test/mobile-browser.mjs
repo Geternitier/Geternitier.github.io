@@ -161,7 +161,14 @@ async function exercise(width, height, colorScheme) {
     await page.touchscreen.tap(20, 20);
     await closed();
     await tap('.toc-fab');
-    const links = page.locator('#toc-sheet a');
+    const toggle = page.locator('#toc-sheet .toc-toggle:visible').first();
+    const expanded = await toggle.getAttribute('aria-expanded');
+    await toggle.tap();
+    assert.equal(await page.locator('#toc-sheet:modal').count(), 1);
+    assert.notEqual(await toggle.getAttribute('aria-expanded'), expanded);
+    await toggle.tap();
+    await page.waitForTimeout(220);
+    const links = page.locator('#toc-sheet a:visible');
     const target = links.nth(Math.floor(await links.count() / 2));
     const address = await target.getAttribute('data-row-address');
     await target.tap();
@@ -180,7 +187,7 @@ async function exercise(width, height, colorScheme) {
         && (nav.scrollTop === 0 || nav.scrollTop + nav.clientHeight >= nav.scrollHeight - 1
           || Math.abs(box.top + box.height / 2 - rect.top - rect.height / 2) < 2);
     });
-    await tap('#toc-sheet button');
+    await tap('#toc-sheet [data-sheet-close]');
     for (const selector of ['.table-scroll', '.katex-display']) {
       const track = page.locator(selector + '[data-right]').first();
       if (!await track.count()) continue;

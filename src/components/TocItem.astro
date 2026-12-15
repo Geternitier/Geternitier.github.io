@@ -1,0 +1,29 @@
+---
+import type { TocEntry } from '@/lib/toc';
+
+interface Props { headings: TocEntry[]; index: number }
+const { headings, index } = Astro.props;
+const { address, children, code, depth, parentIndex, slug, text } = headings[index];
+const group = 'toc-group-' + index;
+const label = address + '　' + text;
+---
+<li class:list={{ 'toc-subarray': depth === 2, 'toc-column-item': depth === 4 }}>
+  <div class="toc-row">
+    <a href={'#' + encodeURIComponent(slug)} data-heading={slug} data-row-address={address}
+      data-parent={parentIndex ?? undefined} data-depth={depth} title={label} aria-label={label}>
+      {depth === 4 ? <span class="toc-dot" aria-hidden="true" /> : <span class="toc-code">{code}</span>}
+      <span data-heading-title>{text}</span>
+    </a>
+    {children.length > 0 && (
+      <button type="button" class="toc-toggle" aria-expanded="true" aria-controls={group}
+        aria-label={'展开或收起 ' + label} hidden />
+    )}
+  </div>
+  {children.length > 0 && (
+    <div class="toc-group" id={group}>
+      <ul class={depth === 2 ? 'toc-wordlines' : 'toc-columns'}>
+        {children.map((child) => <Astro.self {headings} index={child} />)}
+      </ul>
+    </div>
+  )}
+</li>

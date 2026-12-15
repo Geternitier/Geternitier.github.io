@@ -53,12 +53,12 @@ const segments = [{ label: 'CH0', href: '/' }, ...bus];
 </header>
 <BottomSheet id="bus-sheet" title="ADDRESS BUS">
   <nav aria-label="快捷路径">
-    <a href="/"><span class="dram-code">CH0</span>首页</a>
-    <a href="/categories/"><span class="dram-code">RANK</span>分类</a>
+    <a data-sheet-link href="/"><span class="dram-code">CH0</span>首页</a>
+    <a data-sheet-link href="/categories/"><span class="dram-code">RANK</span>分类</a>
     {ranks.map((rank) => rank.chips.map((chip) => (
-      <a href={chip.url}><span class="dram-code">{rank.rankCode}·{chip.chipCode}</span>{rank.name} / {chip.name}</a>
+      <a data-sheet-link href={chip.url}><span class="dram-code">{rank.rankCode}·{chip.chipCode}</span>{rank.name} / {chip.name}</a>
     )))}
-    <a href={site.github}><Icon name="github" size={18} />GitHub</a>
+    <a data-sheet-link href={site.github}><Icon name="github" size={18} />GitHub</a>
   </nav>
 </BottomSheet>
 

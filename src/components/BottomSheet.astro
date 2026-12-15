@@ -7,7 +7,7 @@ const { id, title } = Astro.props;
 <dialog class="bottom-sheet" id={id} aria-label={title}>
   <header class="sheet-handle">
     <strong>{title}</strong>
-    <button type="button" aria-label="关闭" autofocus><Icon name="close" size={20} /></button>
+    <button type="button" aria-label="关闭" data-sheet-close autofocus><Icon name="close" size={20} /></button>
   </header>
   <slot />
 </dialog>
@@ -23,6 +23,8 @@ const { id, title } = Astro.props;
     for (const button of document.querySelectorAll<HTMLButtonElement>(`[aria-controls="${sheet.id}"]`)) {
       button.addEventListener('click', () => {
         sheet.showModal();
+        sheet.dispatchEvent(new Event('sheetopen'));
+        if (sheet.querySelector('.toc')) return;
         const current = sheet.querySelector<HTMLElement>('[aria-current]');
         const nav = current?.closest('nav');
         if (nav && current) {
@@ -37,7 +39,7 @@ const { id, title } = Astro.props;
       const target = event.target as Element;
       const rect = sheet.getBoundingClientRect();
       const outside = event.clientY < rect.top || event.clientX < rect.left || event.clientX > rect.right;
-      if (target.closest('button, a') || (target === sheet && outside)) sheet.close();
+      if (target.closest('[data-sheet-close], a[data-heading], a[data-sheet-link]') || (target === sheet && outside)) sheet.close();
     });
     let start = 0;
     handle.addEventListener('pointerdown', (event) => {
@@ -52,7 +54,7 @@ const { id, title } = Astro.props;
       }
     });
     handle.addEventListener('pointerup', (event) => {
-      if (handle.hasPointerCapture(event.pointerId) && event.clientY - start > Math.min(84, sheet.clientHeight * .25)) sheet.close();
+      if (handle.hasPointerCapture(event.pointerId) && event.clientY - start > Math.min(66, sheet.clientHeight * .25)) sheet.close();
     });
     handle.addEventListener('lostpointercapture', reset);
   }
