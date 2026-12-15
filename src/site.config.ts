@@ -9,15 +9,15 @@ export const categories = {
     description: '从数字电路、存储层次到网络协议，逐层拆解现代计算系统的底层机理。',
     background: '#F0FDFA', color: '#0F766E',
   },
-  ml: {
-    name: '机器学习', english: 'Machine Learning',
-    description: '从目标函数到可复现的实验，理解模型如何学会预测。',
-    background: '#EEF2FF', color: '#4338CA',
-  },
   politics: {
     name: '政治', english: 'Politics',
     description: '从国家能力与集体行动出发，观察制度如何形成和运转。',
     background: '#FEF2F2', color: '#B91C1C',
+  },
+  ml: {
+    name: '机器学习', english: 'Machine Learning',
+    description: '从目标函数到可复现的实验，理解模型如何学会预测。',
+    background: '#EEF2FF', color: '#4338CA',
   },
   economics: {
     name: '经济', english: 'Economics',
@@ -48,6 +48,7 @@ export const topics: Readonly<Record<string, TopicMetadata>> = {
   probability: { name: '概率论与数理统计', english: 'Probability and Statistics', description: '随机变量、分布、极限定理与统计推断。' },
   'computer-networks': { name: '计算机网络', english: 'Computer Networks', description: '沿五层协议栈自底向上，梳理物理传输、介质访问、路由转发、可靠传输与应用层协议。' },
   'computer-systems': { name: '计算机系统', english: 'Computer Systems', description: '贯通数字电路、存储层次、指令流水线与操作系统，理解软硬件协同工作的底层机制。' },
+  teaching: { name: '教学', english: 'Teaching', description: '按考研政治五科梳理基本理论、历史进程、思想道德与法治。' },
   optimization: { name: '优化理论', english: 'Optimization', description: '凸分析、迭代方法与非凸优化。' },
   'deep-learning': { name: '深度学习', english: 'Deep Learning', description: '表示学习、注意力机制与模型训练。' },
   'institutional-econ': { name: '制度经济学', english: 'Institutional Economics', description: '产权、交易费用与制度变迁。' },

@@ -5,7 +5,15 @@ import { csDiagramNames } from '../src/utils/cs-diagrams.mjs';
 // Run against npm run preview or pass the deployed origin. Uses installed Chrome.
 const origin = new URL(process.argv[2] ?? 'http://127.0.0.1:4321').origin;
 const categoryRoutes = ['/categories/', '/categories/math/', '/categories/math/advanced-algebra/',
-  '/categories/cs/', '/categories/cs/computer-networks/', '/categories/cs/computer-systems/'];
+  '/categories/cs/', '/categories/cs/computer-networks/', '/categories/cs/computer-systems/',
+  '/categories/politics/', '/categories/politics/teaching/'];
+const politics = [
+  ['politics-marxism-principles', '马克思主义基本原理', '唯物史观'],
+  ['politics-mao-zedong-thought', '毛泽东思想', '新民主主义'],
+  ['politics-xi-jinping-thought', '习近平思想', '中国式现代化'],
+  ['politics-modern-chinese-history', '中国近现代史纲要', '鸦片战争'],
+  ['politics-morality-and-law', '思想道德与法治', '法治思维'],
+].map(([slug, title, keyword], index) => ({ url: `/notes/${slug}/`, title, keyword, bank: `BK0${index + 1}` }));
 const wordsPattern = /^[\d,]+ 字$/;
 const $ = (path) => new URL(path, origin).href;
 const problems = [];
@@ -66,6 +74,9 @@ async function heroAndSearch(page, theme, entries) {
   ]));
   const words = new Map(entries.map((entry) => [entry.url, entry.words]));
   for (const [path, count] of recent) assert.equal(Number(count.replace(/[^\d]/g, '')), words.get(path));
+  const teaching = page.getByRole('region', { name: '政治 / 教学' });
+  assert.deepEqual(await teaching.locator('.recent-bank-row').evaluateAll((links) => links.map((link) => link.pathname)),
+    politics.map(({ url }) => url));
 
   const canvas = page.locator('canvas');
   await page.waitForFunction(() => document.querySelector('[data-dram-bank]').textContent.includes('×'));
@@ -138,30 +149,66 @@ async function heroAndSearch(page, theme, entries) {
   assert.equal(await dialog.locator('input').evaluate((element) => element === document.activeElement), true);
   await page.keyboard.press('Escape');
   assert.equal(await dialog.count(), 0);
+
+  for (const { url, keyword, title } of politics) {
+    await page.keyboard.press('Meta+k');
+    await dialog.locator('input').fill(keyword);
+    const hit = dialog.locator(`.search-results a[href="${url}"]`);
+    assert.equal(await hit.locator('strong').innerText(), title);
+    await hit.click();
+    await page.waitForURL($(url));
+    assert.equal(await page.locator('h1').innerText(), title);
+  }
 }
 
-async function categories(page) {
+async function categories(page, entries) {
   for (const path of categoryRoutes) {
     await open(page, path);
     await page.locator('[data-bank-grid] li').first().waitFor();
     for (const count of await page.locator('.bank-stat').allTextContents()) assert.match(count, wordsPattern);
   }
+  const requests = [];
+  const recordDocument = (request) => {
+    if (request.resourceType() === 'document') requests.push(request.url());
+  };
+  page.on('request', recordDocument);
   await page.evaluate(() => { window.__spaSentinel = 'same document'; });
+  assert.deepEqual(await page.locator('[data-rank-grid] .dram-code').allTextContents(), ['RK0', 'RK1', 'RK2']);
   for (const [selector, target] of [
     ['.dimm-core', categoryRoutes[1]], ['.chip-package', categoryRoutes[2]], ['.dimm-core', categoryRoutes[3]],
-    ['.chip-package', categoryRoutes[5]], ['.chip-package', categoryRoutes[4]],
+    ['.chip-package', categoryRoutes[5]], ['.chip-package', categoryRoutes[4]], ['.dimm-core', categoryRoutes[6]],
+    ['.chip-package', categoryRoutes[7]],
   ]) {
     await page.locator(`${selector}[href="${target}"]`).click();
     await page.waitForURL($(target));
     assert.equal(await page.evaluate(() => window.__spaSentinel), 'same document');
   }
   await page.goBack();
-  await page.waitForURL($(categoryRoutes[5]));
+  await page.waitForURL($(categoryRoutes[6]));
   assert.equal(await page.evaluate(() => window.__spaSentinel), 'same document');
+  await page.goForward();
+  await page.waitForURL($(categoryRoutes[7]));
+  assert.equal(await page.evaluate(() => window.__spaSentinel), 'same document');
+  page.off('request', recordDocument);
+  assert.deepEqual(requests, []);
+  const wordsByUrl = new Map(entries.map(({ url, words }) => [url, words.toLocaleString('en-US') + ' 字']));
+  const tiles = page.locator('.bank-tile');
+  assert.deepEqual(await tiles.evaluateAll((links) => links.map((link) => ({
+    url: link.pathname,
+    bank: link.querySelector('.dram-code').textContent,
+    title: link.querySelector('h4').textContent,
+    words: link.querySelector('.bank-stat').textContent,
+  }))), politics.map(({ url, bank, title }) => ({ url, bank, title, words: wordsByUrl.get(url) })));
+  const search = page.locator('.directory-search input');
   await page.locator('[data-sort="updated"]').click();
   assert.equal(await page.locator('[data-sort="updated"]').getAttribute('aria-pressed'), 'true');
-  await page.locator('.directory-search input').fill('no such title');
+  await search.fill('法治思维');
+  assert.deepEqual(await page.locator('.bank-tile:visible h4').allTextContents(), ['思想道德与法治']);
+  await search.fill('no such title');
   assert.equal(await page.locator('[data-directory-empty]').isVisible(), true);
+  await search.clear();
+  await page.locator('[data-sort="chapter"]').click();
+  assert.deepEqual(await page.locator('.bank-tile:visible .dram-code').allTextContents(), politics.map(({ bank }) => bank));
 }
 
 async function note(page, entry) {
@@ -392,7 +439,11 @@ try {
   const response = await fetch($('/search-index.json'));
   assert.equal(response.status, 200);
   const entries = await response.json();
-  assert.equal(entries.length, 17);
+  assert.equal(entries.length, 22);
+  const politicsEntries = entries.filter(({ category }) => category === '政治')
+    .sort((a, b) => a.bankCode.localeCompare(b.bankCode));
+  assert.deepEqual(politicsEntries.map(({ title, url, address, topic }) => [title, url, address, topic]),
+    politics.map(({ title, url, bank }) => [title, url, `RK2·CHP0·${bank}`, '教学']));
   const chart = entries.find((entry) => entry.url === '/notes/cs-sys-memory/');
   assert.ok(chart);
   assert.equal((await fetch($('/favicon.svg'))).status, 200);
@@ -405,7 +456,7 @@ try {
       page.setDefaultTimeout(8000);
       monitor(page);
       await heroAndSearch(page, theme, entries);
-      await categories(page);
+      await categories(page, entries);
       const totals = { images: [], captions: 0, formulas: 0, csNotes: 0 };
       for (const entry of entries) {
         const result = await note(page, entry);
@@ -432,6 +483,8 @@ try {
     assert.ok(await noJs.locator('.dimm-core[href], .chip-package[href], .bank-tile[href]').count());
     assert.ok(await noJs.locator('.bank-tile[href]').count());
   }
+  await noJs.locator('.dimm-core[href="/categories/cs/"]').click();
+  await noJs.waitForURL($(categoryRoutes[3]));
   await noJs.locator('.chip-package[href="/categories/cs/computer-systems/"]').click();
   await noJs.waitForURL($(categoryRoutes[5]));
   await noJs.close();
