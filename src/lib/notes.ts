@@ -26,6 +26,7 @@ interface NoteMetrics extends TocMetrics {
   formulas: number;
   words: number;
   minutes: number;
+  workbenches: number;
 }
 
 export async function renderNote(note: Note) {

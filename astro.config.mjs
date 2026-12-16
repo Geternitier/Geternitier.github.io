@@ -25,7 +25,7 @@ export default defineConfig({
       footnoteLabelProperties: { className: [] },
     },
     // Keep Astro's content cache in sync with the heading and word count rules.
-    rehypePlugins: [rehypeKatex, rehypeCjkSpacing, [rehypeNoteMetrics, { wordCountVersion: 2, tocVersion: 1 }], rehypeNoteTables, [rehypeCsDiagrams, { dimensions: true }]],
+    rehypePlugins: [rehypeKatex, rehypeCjkSpacing, [rehypeNoteMetrics, { wordCountVersion: 3, tocVersion: 1 }], rehypeNoteTables, [rehypeCsDiagrams, { dimensions: true }]],
     shikiConfig: { themes: { light: 'github-light', dark: 'github-dark-high-contrast' }, defaultColor: 'light' },
     smartypants: false,
   },

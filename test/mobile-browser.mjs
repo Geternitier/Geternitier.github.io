@@ -6,7 +6,7 @@ const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath
 const issues = [];
 const dimensions = [[375, 812], [390, 844], [430, 932], [768, 1024]];
 const controls = [
-  '.site-header a', '.site-header button', '.scroll-cue', '.recent a', '.directory a',
+  '.site-header a', '.site-header button', '.scroll-cue', '.recent a', '.recent button', '.directory a',
   '.directory button', '.row-trigger', '.toc-fab', '.article-pagination a', '.bank-switch a',
   'dialog:modal button', 'dialog:modal a', 'dialog:modal input',
 ].join(',');

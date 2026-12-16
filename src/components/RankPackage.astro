@@ -1,0 +1,13 @@
+---
+interface Props {
+  layers: number;
+}
+
+const count = Math.max(1, Astro.props.layers);
+---
+<svg class="home-package" viewBox="0 0 200 134" aria-hidden="true" focusable="false">
+  <use href="#home-pkg-wires"></use>
+  <use href="#home-pkg-base"></use>
+  {Array.from({ length: count }, (_, layer) => <use href="#home-pkg-die" transform={`translate(0 ${-12 * layer})`}></use>)}
+  <use href="#home-pkg-litho" transform={`translate(0 ${-12 * (count - 1)})`}></use>
+</svg>

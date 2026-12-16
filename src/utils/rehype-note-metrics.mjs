@@ -63,9 +63,15 @@ export default function rehypeNoteMetrics() {
       });
     }
     const prose = [];
+    let workbenches = 0;
 
-    function visit(node) {
-      if (node.name === 'AlgoWorkbench' || node.tagName === 'AlgoWorkbench') return;
+    function visit(node, blocked = false) {
+      const tag = node.tagName || node.name;
+      const conceal = blocked || tag === 'pre' || tag === 'code';
+      if (tag === 'AlgoWorkbench') {
+        if (!conceal) workbenches++;
+        return;
+      }
       const properties = node.properties ?? {};
       const classes = properties.className ?? [];
       if (classes.includes('katex') || classes.includes('katex-error')) {
@@ -84,7 +90,7 @@ export default function rehypeNoteMetrics() {
       if (node.type === 'text') prose.push(node.value);
       const separatesProse = proseBreaks.has(node.tagName);
       if (separatesProse) prose.push(' ');
-      node.children?.forEach(visit);
+      node.children?.forEach((child) => visit(child, conceal));
       if (separatesProse) prose.push(' ');
     }
 
@@ -95,10 +101,13 @@ export default function rehypeNoteMetrics() {
     for (const { segment, isWordLike } of wordSegmenter.segment(text.replace(hanCharacters, ' '))) {
       if (isWordLike && /[\p{Script=Latin}\p{N}]/u.test(segment)) words++;
     }
-    file.data.astro.frontmatter.dramMetrics = {
+    const astroData = file.data.astro ?? (file.data.astro = { frontmatter: {} });
+    astroData.frontmatter ??= {};
+    astroData.frontmatter.dramMetrics = {
       formulas,
       words: han + words,
       minutes: Math.max(1, Math.ceil(han / 350 + words / 200)),
+      workbenches,
       subarrays,
       wordlines: rowAddresses.length - subarrays,
       columns: colAddresses.length,

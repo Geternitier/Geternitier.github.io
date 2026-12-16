@@ -26,7 +26,7 @@ const segments = [{ label: 'CH0', href: '/' }, ...bus];
       {segments.map(({ label, href }, index) => (
         <>
           {index > 0 && <span aria-hidden="true">›</span>}
-          <a href={href} title={label} aria-current={index === segments.length - 1 ? 'page' : undefined}>{label}</a>
+          <a href={href} title={label} data-bus-rest={index === segments.length - 1 ? label : undefined} aria-current={index === segments.length - 1 ? 'page' : undefined}>{label}</a>
         </>
       ))}
     </nav>
@@ -121,17 +121,33 @@ const segments = [{ label: 'CH0', href: '/' }, ...bus];
   const label = document.querySelector('.bus-trigger b')!;
   const syncBus = () => {
     const links = [...bus.querySelectorAll('a')];
+    const home = location.pathname === '/';
+    const preview = home ? document.documentElement.dataset.homeAddress ?? '' : '';
+    if (home) {
+      const rest = links.find((link) => link.dataset.busRest !== undefined);
+      if (rest) {
+        const next = preview || rest.dataset.busRest || '';
+        if (rest.textContent !== next) {
+          rest.textContent = next;
+          rest.title = next;
+        }
+      }
+      label.textContent = preview ? `CH0 › ${preview}` : 'CH0 › 首页';
+    } else {
+      const chip = document.querySelector<HTMLAnchorElement>('.chip-package.is-selected');
+      const codes = chip?.querySelector('.chip-address span')?.textContent?.split(' · ')
+        ?? links.slice(1).map((anchor) => anchor.textContent?.split(':')[0]);
+      label.textContent = codes.join(' › ') || 'CH0';
+    }
     const chip = document.querySelector<HTMLAnchorElement>('.chip-package.is-selected');
-    const codes = chip?.querySelector('.chip-address span')?.textContent?.split(' · ')
-      ?? links.slice(1).map((a) => a.textContent?.split(':')[0]);
-    label.textContent = location.pathname === '/' ? 'CH0 › 首页' : codes.join(' › ') || 'CH0';
     for (const link of document.querySelectorAll<HTMLAnchorElement>('#bus-sheet a')) {
-      if (chip ? link.href === chip.href : link.pathname === location.pathname || links.slice(1).some((a) => a.href === link.href)) link.setAttribute('aria-current', 'location');
+      if (chip ? link.href === chip.href : link.pathname === location.pathname || links.slice(1).some((anchor) => anchor.href === link.href)) link.setAttribute('aria-current', 'location');
       else link.removeAttribute('aria-current');
     }
   };
   syncBus();
   new MutationObserver(syncBus).observe(bus, { childList: true });
+  window.addEventListener('homeaddress', syncBus);
 
   const toggle = document.querySelector<HTMLButtonElement>('[data-theme-toggle]')!;
   const labels = {

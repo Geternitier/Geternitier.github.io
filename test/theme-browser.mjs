@@ -10,7 +10,7 @@ const undergraduate = [
   ['set-theory', '集合论', 189],
   ['limits', '极限', 209],
   ['derivatives', '导数', 181, '拉格朗日'],
-  ['definite-integrals', '定积分', 208],
+  ['definite-integrals', '定积分', 370],
   ['linear-algebra-outline', '线代提纲', 843, '齐次线性方程组'],
   ['analytic-geometry', '解析几何初步', 239],
   ['differential-equations', '微分方程', 141],
@@ -88,16 +88,14 @@ async function heroAndSearch(page, theme, entries) {
   assert.ok(nav.every(Boolean), 'Header controls and address bus fit');
   assert.equal(await page.locator('.recent-bank-row').count(), entries.length);
   const recent = await page.locator('.recent-bank-row').evaluateAll((links) => links.map((link) => [
-    link.pathname, link.querySelector('.recent-bank-meta span').textContent,
+    link.pathname, link.querySelector('.home-count').textContent,
   ]));
   const words = new Map(entries.map((entry) => [entry.url, entry.words]));
   for (const [path, count] of recent) assert.equal(Number(count.replace(/[^\d]/g, '')), words.get(path));
-  const math = page.getByRole('region', { name: '数学 / 本科' });
-  assert.deepEqual(await math.locator('.recent-bank-row').evaluateAll((links) => links.map((link) => link.pathname)),
-    undergraduate.map(({ url }) => url));
-  const teaching = page.getByRole('region', { name: '政治 / 教学' });
-  assert.deepEqual(await teaching.locator('.recent-bank-row').evaluateAll((links) => links.map((link) => link.pathname)),
-    politics.map(({ url }) => url));
+  const byBank = (chip) => page.locator(`.recent-bank-row[data-chip="${chip}"]`).evaluateAll((links) =>
+    links.map((link) => [link.dataset.bank, link.pathname]).sort(([a], [b]) => a.localeCompare(b)).map(([, path]) => path));
+  assert.deepEqual(await byBank('RK0·CHP1'), undergraduate.map(({ url }) => url));
+  assert.deepEqual(await byBank('RK2·CHP0'), politics.map(({ url }) => url));
 
   const canvas = page.locator('canvas[role="img"]');
   await page.waitForFunction(() => document.querySelector('[data-dram-bank]').textContent.includes('×'));

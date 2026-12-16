@@ -3,7 +3,7 @@ import { chromium } from 'playwright-core';
 
 const origin = new URL(process.argv[2] ?? 'http://127.0.0.1:4321').origin;
 const entries = await (await fetch(origin + '/search-index.json')).json();
-assert.equal(entries.length, 33);
+assert.equal(entries.length, 39);
 const chrome = process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' };
 const browser = await chromium.launch(chrome);
 const errors = [];
@@ -142,7 +142,7 @@ async function matrix(width, height, colorScheme) {
   console.log(JSON.stringify({ width, height, colorScheme, ...totals }));
   assert.deepEqual([totals.sa, totals.wl, totals.col, totals.direct, totals.leaves, totals.branches,
     totals.bare, totals.formulas, totals.diagrams, totals.orphans, totals.boldOrphans],
-  [108, 276, 202, 2, 21, 71, 16, 6150, 60, 0, 0]);
+  [122, 306, 210, 2, 24, 73, 21, 6828, 86, 0, 0]);
   await interactions(page);
   await page.close();
 }

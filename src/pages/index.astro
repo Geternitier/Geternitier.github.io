@@ -1,43 +1,9 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import DramRefreshHero from '@/components/DramRefreshHero.astro';
-import DimmRank from '@/components/DimmRank.astro';
-import { formatDate, publishedNotes, renderNote } from '@/lib/notes';
-import { formatWordCount } from '@/utils/category-directory';
-import { buildTaxonomy } from '@/utils/taxonomy';
+import HomeBankArray from '@/components/HomeBankArray.astro';
 import { site } from '@/site.config';
 import '@fontsource-variable/noto-sans-sc';
-
-const taxonomy = buildTaxonomy(await publishedNotes());
-const recentGroups = await Promise.all(
-  taxonomy
-    .flatMap((rank) =>
-      rank.chips.map((chip) => ({
-        rank,
-        chip,
-        latest: Math.max(...chip.banks.map((bank) => bank.updated.getTime())),
-      })),
-    )
-    .sort((a, b) =>
-      b.latest - a.latest
-      || a.rank.rankCode.localeCompare(b.rank.rankCode)
-      || a.chip.chipCode.localeCompare(b.chip.chipCode),
-    )
-    .map(async ({ rank, chip }) => ({
-      rank,
-      chip,
-      banks: await Promise.all(
-        chip.banks.map(async (bank) => {
-          const { metrics } = await renderNote(bank.note);
-          return {
-            bank,
-            words: formatWordCount(metrics.words),
-            timestamp: formatDate(bank.updated),
-          };
-        }),
-      ),
-    })),
-);
 ---
 <BaseLayout home bus={[{ label: 'AUTO-REFRESH', href: '/' }]}>
   <section id="top" class="home-hero" aria-labelledby="hero-title">
@@ -46,60 +12,12 @@ const recentGroups = await Promise.all(
       <DramRefreshHero />
     </div>
     <a class="scroll-cue" href="#recent-notes" aria-label="浏览笔记">
+      <svg class="home-wave" viewBox="0 0 280 32" aria-hidden="true"><path d="M0 16h89l5-5h20l5 5h34v-9h15v9h16v9h14V7h14v9h62" fill="none" stroke="currentColor"/><circle cx="275" cy="16" r="2.5" fill="currentColor"/></svg>
       <span aria-hidden="true">↓</span>
+      <svg class="home-wave home-wave-mirror" viewBox="0 0 280 32" aria-hidden="true"><path d="M0 16h89l5-5h20l5 5h34v-9h15v9h16v9h14V7h14v9h62" fill="none" stroke="currentColor"/><circle cx="275" cy="16" r="2.5" fill="currentColor"/></svg>
     </a>
   </section>
-  <div id="recent-notes" class="shell recent">
-    {taxonomy.length > 0 && (
-      <section aria-labelledby="ranks-title">
-        <h2 id="ranks-title" class="dram-layer-label">ACTIVE DIMM RANKS</h2>
-        <div class="dimm-grid">
-          {taxonomy.map((rank) => <DimmRank rank={rank} showChips />)}
-        </div>
-      </section>
-    )}
-    <section aria-labelledby="recent-title">
-      <div class="recent-heading">
-        <h2 id="recent-title" class="dram-layer-label">RECENT BANK ACCESS</h2>
-        <a href="/categories/">全部 {recentGroups.reduce((sum, group) => sum + group.banks.length, 0)} 篇 →</a>
-      </div>
-      {recentGroups.length > 0 ? (
-        <div class="recent-groups">
-          {recentGroups.map(({ rank, chip, banks }) => (
-            <section class="recent-group" aria-label={`${rank.name} / ${chip.name}`}>
-              <header class="recent-group-head">
-                <div class="recent-group-title">
-                  <span class="dram-code">{rank.rankCode}·{chip.chipCode}</span>
-                  <span class="recent-group-rank">{rank.name}</span>
-                  <span class="recent-group-sep" aria-hidden="true">/</span>
-                  <h3>{chip.name}</h3>
-                  <span class="recent-group-count">{banks.length} 篇</span>
-                </div>
-                <a class="recent-group-link" href={chip.url}>进入专题 →</a>
-              </header>
-              <ul class="recent-bank-grid">
-                {banks.map(({ bank, words, timestamp }) => (
-                  <li>
-                    <a class="recent-bank-row" href={bank.url}>
-                      <span class="recent-bank-main">
-                        <span class="dram-code">{bank.bankCode}</span>
-                        <span class="recent-bank-title">{bank.note.data.title}</span>
-                      </span>
-                      <span class="recent-bank-meta">
-                        <span>{words}</span>
-                        <time datetime={timestamp}>{timestamp}</time>
-                      </span>
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ))}
-        </div>
-      ) : <p class="empty-state">暂无笔记</p>}
-    </section>
-    <a class="back-top" href="#top">↑　回到顶部</a>
-  </div>
+  <HomeBankArray />
 </BaseLayout>
 
 <style>
@@ -133,133 +51,30 @@ const recentGroups = await Promise.all(
     color: transparent;
   }
   .scroll-cue {
-    display: grid;
-    justify-items: center;
-    align-self: center;
-    gap: 2px;
-    margin: 6px 0 16px;
-    padding: 5px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    width: min(760px, calc(100% - 32px));
+    min-height: 52px;
+    margin: 6px auto 16px;
     color: var(--muted);
     font: 300 .76rem/1.6 "Noto Sans SC Variable", "Inter Variable", sans-serif;
-    letter-spacing: .08em;
   }
   .scroll-cue:hover { color: var(--accent-text); }
+  .home-wave { flex: 1 1 80px; max-width: 280px; height: 32px; color: var(--trace-end); }
+  .home-wave-mirror { transform: rotate(180deg); }
   .scroll-cue span { color: var(--accent-text); animation: breathe 2.2s ease-in-out infinite; }
   @keyframes breathe {
     0%, 100% { transform: translateY(0); opacity: .6; }
     50% { transform: translateY(4px); opacity: 1; }
   }
-  .recent { display: grid; gap: clamp(1.45rem, 3.5vw, 2.3rem); padding-top: clamp(1.75rem, 4vw, 3rem); }
-  .recent-groups { display: grid; gap: .95rem; }
-  .recent-group {
-    border: 1px solid var(--edge);
-    border-radius: 14px;
-    background: var(--card);
-    overflow: hidden;
-  }
-  .recent-group-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: .45rem .85rem;
-    padding: .7rem .95rem;
-    background: var(--paper);
-    border-bottom: 1px solid var(--border);
-  }
-  .recent-group-title {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: .36rem .5rem;
-    min-width: 0;
-  }
-  .recent-group-rank { color: var(--muted); font-size: .8rem; font-weight: 550; }
-  .recent-group-sep { color: var(--group-divider, #9aa7bf); font-size: .78rem; }
-  .recent-group-title h3 { color: var(--ink); font-size: .95rem; font-weight: 660; line-height: 1.4; }
-  .recent-group-count { color: var(--muted); font: 500 .72rem/1.5 var(--mono); }
-  .recent-group-link {
-    color: var(--accent-text);
-    font-size: .78rem;
-    font-weight: 600;
-    white-space: nowrap;
-    padding: .16rem .42rem;
-    border-radius: 6px;
-    transition: background .16s;
-  }
-  .recent-group-link:is(:hover, :focus-visible) { background: var(--soft); }
-  .recent-bank-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: .48rem;
-    padding: .65rem;
-  }
-  .recent-bank-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: .6rem;
-    min-width: 0;
-    padding: .6rem .78rem;
-    border: 1px solid var(--border);
-    border-radius: 9px;
-    background: var(--card);
-    transition: background .16s, border-color .16s;
-  }
-  .recent-bank-row:is(:hover, :focus-visible) { background: var(--paper); border-color: var(--edge-hover); }
-  .recent-bank-main {
-    display: flex;
-    align-items: center;
-    gap: .52rem;
-    min-width: 0;
-  }
-  .recent-bank-title {
-    color: var(--ink);
-    font-size: .9rem;
-    font-weight: 640;
-    line-height: 1.4;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .recent-bank-row:is(:hover, :focus-visible) .recent-bank-title { color: var(--accent-text); }
-  .recent-bank-meta {
-    display: inline-flex;
-    align-items: center;
-    gap: .5rem;
-    flex: none;
-    color: var(--muted);
-    font: .71rem/1.5 var(--mono);
-    white-space: nowrap;
-  }
-  .recent-heading a, .back-top { display: none; }
   @media screen and (max-width: 1023px) {
     .home-hero { min-height: auto; }
     .home-hero-center { padding: 39px 0 0; }
     .home-hero h1 { font-size: clamp(26px, 7.7vw, 32px); margin-bottom: 18px; }
-    .scroll-cue { place-items: center; min-width: 44px; min-height: 44px; margin: 5px 0 0; font-size: 18px; }
-    .recent { padding-top: 8px; gap: 12px; }
-    .recent > section:first-child:has(.dimm-grid), .recent-bank-meta time { display: none; }
-    .recent-heading { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
-    .recent-heading h2 { flex: 1; font-size: 11px; margin: 0; }
-    .recent-heading a, .back-top { display: grid; place-items: center; min-height: 44px; color: var(--accent-text); font-size: 13px; }
-    .recent-groups { gap: 21px; }
-    .recent-group-head { position: relative; padding: 8px 13px; min-height: 52px; }
-    .recent-group-title { flex: 1; gap: 6px; padding-right: 14px; }
-    .recent-group-title h3 { font-size: 14px; }
-    .recent-group-rank, .recent-group-sep { font-size: 12px; }
-    .recent-group-count { margin-left: auto; }
-    .recent-group-link { position: absolute; inset: 0; font-size: 0; display: flex; align-items: center; justify-content: end; padding-right: 10px; }
-    .recent-group-link::after { content: "›"; font-size: 16px; }
-    .recent-group-link:hover { background: transparent; }
-    .recent-bank-grid { grid-template-columns: minmax(0, 1fr); padding: 0; gap: 0; }
-    .recent-bank-grid li + li { border-top: 1px solid var(--border); }
-    .recent-bank-row { min-height: 55px; padding: 10px 14px; border: none; border-radius: 0; }
-    .recent-bank-title { white-space: normal; font-size: 15px; font-weight: 525; }
-    .recent-bank-main { gap: 12px; }
-  }
-  @media (max-width: 365px) {
-    .recent-group-rank, .recent-group-sep { display: none; }
+    .scroll-cue { gap: 8px; min-width: 44px; min-height: 44px; margin: 5px auto 0; font-size: 18px; }
+    .home-wave { max-width: 23%; }
   }
   @media (prefers-reduced-motion: reduce) {
     .scroll-cue span { animation: none; }

@@ -1,6 +1,7 @@
 ---
 import { site } from '@/site.config';
 import BrandMark from './BrandMark.astro';
+import Icon from './Icon.astro';
 
 const year = new Date().getUTCFullYear();
 ---
@@ -8,6 +9,7 @@ const year = new Date().getUTCFullYear();
   <div class="shell flex items-center justify-between footer-inner">
     <span class="flex items-center gap-2"><BrandMark size={24} />© {year} {site.name}</span>
     <nav class="flex items-center gap-5" aria-label="页脚">
+      <a class="footer-top" href="#top"><Icon name="up" size={16} /><span>回到顶部</span></a>
       <a href="/rss.xml">RSS</a>
       <a href={site.github}>GitHub</a>
     </nav>
