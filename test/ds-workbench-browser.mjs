@@ -110,6 +110,9 @@ try {
           if (await trigger.getAttribute('aria-expanded') !== 'true') await trigger.click();
           await dock.waitFor({ state: 'visible' });
           assert.equal(await trigger.getAttribute('data-active'), 'true', id);
+          assert.equal(await dock.locator('[data-cpp]').isVisible(), true, `${id} default cpp`);
+          assert.equal(await dock.locator('[data-js]').isHidden(), true, `${id} default js hidden`);
+          await dock.locator('[data-lang="js"]').click();
           assert.deepEqual(await dock.locator('.wb-icon').allInnerTexts(), ['', '']);
           assert.deepEqual(await dock.locator('.wb-go span').allInnerTexts(), ['运行', '全测']);
           assert.equal(await dock.locator('[data-wb-close]').getAttribute('aria-label'), '关闭执行台');

@@ -94,8 +94,8 @@ const payload = JSON.stringify({
       </div>
       <div class="wb-tools">
         <div class="wb-tabs">
-          <button type="button" data-lang="js" aria-pressed="true">JS</button>
-          <button type="button" data-lang="cpp" aria-pressed="false">C++</button>
+          <button type="button" data-lang="cpp" aria-pressed="true">C++</button>
+          <button type="button" data-lang="js" aria-pressed="false">JS</button>
         </div>
         <button class="wb-icon" type="button" data-reset aria-label="重置代码">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.7"></path><path d="M4 4v5h5"></path></svg>
@@ -115,9 +115,9 @@ const payload = JSON.stringify({
       </div>
       <div class="wb-scroll">
         <div class="wb-code">
-          <pre class="wb-gutter" aria-hidden="true"></pre>
-          <textarea class="wb-js" data-js spellcheck="false" aria-label="代码"></textarea>
-          <pre class="wb-cpp" data-cpp hidden></pre>
+          <pre class="wb-gutter" aria-hidden="true" hidden></pre>
+          <textarea class="wb-js" data-js spellcheck="false" aria-label="代码" hidden></textarea>
+          <pre class="wb-cpp" data-cpp></pre>
         </div>
         <div class="wb-stage">
           <select data-case aria-label="用例"></select>
@@ -208,7 +208,7 @@ const payload = JSON.stringify({
       select.append(custom);
       select.value = saved?.caseId && [...select.options].some((option) => option.value === saved.caseId) ? saved.caseId : '0';
       viz.hidden = !spec.visualizer;
-      setLang(saved?.lang ?? 'js');
+      setLang(saved?.lang ?? 'cpp');
       gutterSync();
       paint();
     }
