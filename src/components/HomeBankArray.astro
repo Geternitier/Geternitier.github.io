@@ -72,7 +72,7 @@ const topics = taxonomy.flatMap((rank, rankIndex) => rank.chips.map((chip, index
       <a class="home-rank" href={rank.url} data-rank={rank.rankCode}>
         <span class="home-silk"><b></b>{rank.rankCode}<span>{rank.english}</span></span>
         <strong>{rank.name}</strong>
-        <span class="home-capacity" data-short={`${rank.count} BANKS`}>{rank.chips.length} CHIPS · {rank.count} BANKS</span>
+        <span class="home-capacity" data-short={`${rank.count} ${rank.count === 1 ? 'BANK' : 'BANKS'}`}>{rank.chips.length} {rank.chips.length === 1 ? 'CHIP' : 'CHIPS'} · {rank.count} {rank.count === 1 ? 'BANK' : 'BANKS'}</span>
         <RankPackage layers={rank.chips.length} />
         <i class="home-pins"></i>
       </a>
