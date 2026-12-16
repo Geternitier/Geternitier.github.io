@@ -1,5 +1,6 @@
 ---
 import { algorithms } from '../data/ds-algorithms/index.ts';
+import { formatCaseInput } from '../lib/algo-runner.ts';
 
 interface Props {
   id: string;
@@ -9,7 +10,7 @@ interface Props {
 const { id, defaultOpen = false } = Astro.props;
 const spec = algorithms[id];
 if (!spec) throw new Error(`Unknown algorithm: ${id}`);
-const sample = JSON.stringify(spec.cases[0]?.input ?? {}, null, 2);
+const sample = formatCaseInput(spec.cases[0]?.input ?? {});
 ---
 
 <section
@@ -73,7 +74,7 @@ const sample = JSON.stringify(spec.cases[0]?.input ?? {}, null, 2);
 </section>
 
 <script>
-  import { deepEqual, execute, safeStringify } from '../lib/algo-runner.ts';
+  import { deepEqual, execute, formatCaseInput, safeStringify } from '../lib/algo-runner.ts';
   import { paintWorkbench } from '../lib/algo-visualizer.ts';
 
   function linesOf(value: string) {
@@ -149,10 +150,18 @@ const sample = JSON.stringify(spec.cases[0]?.input ?? {}, null, 2);
     });
     js.addEventListener('input', gutterSync);
     js.addEventListener('scroll', () => { gutter.scrollTop = js.scrollTop; });
+    js.addEventListener('keydown', (event) => {
+      if (event.key !== 'Tab' || event.shiftKey || event.altKey || event.ctrlKey || event.metaKey || event.isComposing) return;
+      event.preventDefault();
+      const start = js.selectionStart ?? js.value.length;
+      const end = js.selectionEnd ?? start;
+      js.setRangeText('  ', start, end, 'end');
+      gutterSync();
+    });
     input.addEventListener('input', () => { select.value = 'custom'; result = null; paint(); });
     select.addEventListener('change', () => {
       if (select.value === 'custom') return;
-      input.value = JSON.stringify(cases[Number(select.value)].input, null, 2);
+      input.value = formatCaseInput(cases[Number(select.value)].input);
       result = null;
       paint();
     });

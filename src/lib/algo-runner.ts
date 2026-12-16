@@ -212,6 +212,34 @@ export function safeStringify(value: unknown) {
   }
 }
 
+function isShortRow(value: unknown): value is unknown[] {
+  if (!Array.isArray(value) || value.length === 0 || value.length > 32) return false;
+  if (!value.every((item) => item == null || typeof item === 'string' || typeof item === 'number' || typeof item === 'boolean')) return false;
+  return value.map((item) => JSON.stringify(item)).join(', ').length <= 96;
+}
+
+function formatValue(value: unknown, depth: number): string {
+  if (isShortRow(value)) return '[' + value.map((item) => JSON.stringify(item)).join(', ') + ']';
+  if (Array.isArray(value)) {
+    if (value.length === 0) return '[]';
+    const pad = '  '.repeat(depth);
+    const inner = '  '.repeat(depth + 1);
+    return `[\n${value.map((item) => inner + formatValue(item, depth + 1)).join(',\n')}\n${pad}]`;
+  }
+  if (value && typeof value === 'object') {
+    const entries = Object.entries(value).filter((entry) => entry[1] !== undefined);
+    if (entries.length === 0) return '{}';
+    const pad = '  '.repeat(depth);
+    const inner = '  '.repeat(depth + 1);
+    return `{\n${entries.map(([key, item]) => `${inner}${JSON.stringify(key)}: ${formatValue(item, depth + 1)}`).join(',\n')}\n${pad}}`;
+  }
+  return JSON.stringify(value) ?? 'null';
+}
+
+export function formatCaseInput(value: unknown) {
+  return formatValue(value, 0);
+}
+
 export function deepEqual(left: unknown, right: unknown): boolean {
   if (Object.is(left, right)) return true;
   if (typeof left !== 'object' || typeof right !== 'object' || !left || !right) return false;

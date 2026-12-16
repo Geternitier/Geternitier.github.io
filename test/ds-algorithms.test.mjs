@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { algorithmList } from '../src/data/ds-algorithms/index.ts';
-import { deepEqual, executeSync } from '../src/lib/algo-runner.ts';
+import { deepEqual, executeSync, formatCaseInput } from '../src/lib/algo-runner.ts';
 import { csDiagram, csDiagramNames } from '../src/utils/cs-diagrams.mjs';
 
 const chapters = {
@@ -32,6 +32,19 @@ test('41 algorithms are registered once', () => {
 function algorithmsHas(id) {
   return algorithmList.some((spec) => spec.id === id);
 }
+
+test('short case rows stay on one line', () => {
+  const formatted = formatCaseInput({
+    n: 4,
+    edges: [[0, 1, 1], [0, 2, 4], [1, 3, 6]],
+    pre: ['A', 'B', 'D', 'E', 'C', 'F'],
+    keys: [10, 20, 30],
+  });
+  assert.match(formatted, /\[0, 1, 1\]/);
+  assert.match(formatted, /\["A", "B", "D", "E", "C", "F"\]/);
+  assert.match(formatted, /\[10, 20, 30\]/);
+  assert.equal(formatted.includes('\n      0'), false);
+});
 
 test('starter code passes every preset case', () => {
   for (const spec of algorithmList) {

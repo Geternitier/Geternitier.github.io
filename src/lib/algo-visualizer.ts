@@ -12,6 +12,16 @@ interface Bin {
 
 interface Placed<T> { node: T; x: number; y: number }
 
+function frame(svg: SVGSVGElement, width: number, height: number) {
+  const viewW = Math.max(width, 280);
+  const viewH = Math.max(height, 150);
+  svg.setAttribute('viewBox', `0 0 ${viewW} ${viewH}`);
+  if (viewW === width && viewH === height) return;
+  const group = el('g', { transform: `translate(${(viewW - width) / 2} ${(viewH - height) / 2})` });
+  while (svg.firstChild) group.appendChild(svg.firstChild);
+  svg.append(group);
+}
+
 function el(name: string, attrs: Record<string, string | number | undefined> = {}, text?: string) {
   const node = document.createElementNS(NS, name);
   for (const [key, value] of Object.entries(attrs)) if (value != null) node.setAttribute(key, String(value));
@@ -335,7 +345,6 @@ function drawBinary(svg: SVGSVGElement, root: Bin | null, mode: string, hot: Set
   const depth = placed.reduce((max, item) => Math.max(max, item.y), 0);
   const width = Math.max(placed.length - 1, 0) * gapX + pad * 2;
   const height = depth * gapY + pad * 2 + 8;
-  svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
   const at = new Map<Bin, { x: number; y: number }>();
   for (const item of placed) at.set(item.node, { x: pad + item.x * gapX, y: pad + item.y * gapY });
   const threads: Array<[Bin, Bin]> = [];
@@ -362,16 +371,16 @@ function drawBinary(svg: SVGSVGElement, root: Bin | null, mode: string, hot: Set
   }
   for (const item of placed) {
     const here = at.get(item.node)!;
-    const fill = item.node.color === 'R' ? '#e11d48' : item.node.color === 'B' ? '#1c1917' : undefined;
+    const tone = item.node.color === 'R' ? ' is-red' : item.node.color === 'B' ? ' is-black' : '';
     svg.append(el('circle', {
       cx: here.x, cy: here.y, r: radius,
-      class: hot.has(item.node.v) ? 'node hot' : 'node',
-      fill,
-      stroke: item.node.color === 'B' ? 'var(--accent)' : undefined,
+      class: `node${tone}${hot.has(item.node.v) ? ' hot' : ''}`,
     }));
-    svg.append(el('text', { x: here.x, y: here.y + 4, class: item.node.color === 'B' ? 'label light' : 'label' }, String(item.node.v)));
+    const light = item.node.color === 'R' || item.node.color === 'B';
+    svg.append(el('text', { x: here.x, y: here.y + 4, class: light ? 'label light' : 'label' }, String(item.node.v)));
     if (item.node.bf != null) svg.append(el('text', { x: here.x + 16, y: here.y - 12, class: 'tag' }, String(item.node.bf)));
   }
+  frame(svg, width, height);
   return true;
 }
 
@@ -422,7 +431,13 @@ function drawGraph(svg: SVGSVGElement, id: string, input: Record<string, unknown
       class: dead ? 'edge dim' : hot ? 'edge hot' : 'edge',
       'marker-end': directed ? `url(#${markerId})` : undefined,
     }));
-    if (edge.length > 2) svg.append(el('text', { x: mx, y: my - 6, class: 'tag' }, String(edge[2])));
+    if (edge.length > 2) {
+      const t = 0.36;
+      const u = 1 - t;
+      const x = u * u * start.x + 2 * u * t * mx + t * t * end.x;
+      const y = u * u * start.y + 2 * u * t * my + t * t * end.y;
+      svg.append(el('text', { x: x - dy / len * 8, y: y + dx / len * 8, class: 'tag weight' }, String(edge[2])));
+    }
   }
   const origin = typeof input.start === 'number' ? input.start : null;
   points.forEach((point, index) => {
@@ -463,7 +478,8 @@ function drawBTree(svg: SVGSVGElement, root: BNode, range: Set<number>) {
   const minX = Math.min(...boxes.map((box) => box.x));
   const maxX = Math.max(...boxes.map((box) => box.x + box.width));
   const maxY = Math.max(...boxes.map((box) => box.y));
-  svg.setAttribute('viewBox', `0 0 ${maxX - minX + pad * 2} ${maxY + 56}`);
+  const contentW = maxX - minX + pad * 2;
+  const contentH = maxY + 56;
   const shift = pad - minX;
   const center = new Map<BNode, { x: number; y: number; width: number }>();
   for (const box of boxes) center.set(box.node, { x: box.x + shift, y: box.y + 24, width: box.width });
@@ -488,6 +504,7 @@ function drawBTree(svg: SVGSVGElement, root: BNode, range: Set<number>) {
       svg.append(el('text', { x: here.x + 14 + index * unit, y: here.y + 20, class: range.has(key) ? 'key hot' : 'key' }, String(key)));
     });
   }
+  frame(svg, contentW, contentH);
   return true;
 }
 
@@ -530,7 +547,8 @@ function drawHeap(svg: SVGSVGElement, root: HeapNode) {
   const pad = 26;
   const depth = placed.reduce((max, item) => Math.max(max, item.y), 0);
   const maxX = placed.reduce((max, item) => Math.max(max, item.x), 0);
-  svg.setAttribute('viewBox', `0 0 ${maxX * gapX + pad * 2} ${depth * gapY + pad * 2}`);
+  const contentW = maxX * gapX + pad * 2;
+  const contentH = depth * gapY + pad * 2;
   const at = new Map<HeapNode, { x: number; y: number }>();
   for (const item of placed) at.set(item.node, { x: pad + item.x * gapX, y: pad + item.y * gapY });
   for (const item of placed) {
@@ -545,6 +563,7 @@ function drawHeap(svg: SVGSVGElement, root: HeapNode) {
     svg.append(el('circle', { cx: here.x, cy: here.y, r: 15, class: 'node' }));
     svg.append(el('text', { x: here.x, y: here.y + 4, class: 'label' }, String(item.node.v)));
   }
+  frame(svg, contentW, contentH);
   return true;
 }
 

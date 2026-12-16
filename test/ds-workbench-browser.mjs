@@ -106,6 +106,71 @@ try {
           if (await root.getAttribute('data-collapsed') !== 'false') await root.locator('[data-toggle]').click();
           assert.deepEqual(await root.locator('.wb-icon').allInnerTexts(), ['', '']);
           assert.deepEqual(await root.locator('.wb-go span').allInnerTexts(), ['运行', '全测']);
+          const look = await root.evaluate((node) => {
+            const run = getComputedStyle(node.querySelector('[data-run]'));
+            const all = getComputedStyle(node.querySelector('[data-all]'));
+            const gutter = node.querySelector('.wb-gutter');
+            const code = node.querySelector('[data-js]');
+            const gutterStyle = getComputedStyle(gutter);
+            const codeStyle = getComputedStyle(code);
+            const contentTop = (element, style) => element.getBoundingClientRect().top + parseFloat(style.borderTopWidth) + parseFloat(style.paddingTop);
+            const svg = node.querySelector('svg.wb-svg');
+            const view = svg?.getAttribute('viewBox')?.split(/[\s,]+/).map(Number) ?? [];
+            const circle = svg?.querySelector('circle');
+            const weights = [...(svg?.querySelectorAll('.weight') ?? [])].map((item) => item.getBoundingClientRect());
+            let overlap = false;
+            for (let i = 0; i < weights.length; i += 1) {
+              for (let j = i + 1; j < weights.length; j += 1) {
+                const left = weights[i];
+                const right = weights[j];
+                if (left.left < right.right - 1 && right.left < left.right - 1 && left.top < right.bottom - 1 && right.top < left.bottom - 1) overlap = true;
+              }
+            }
+            return {
+              runBg: run.backgroundColor,
+              allBg: all.backgroundColor,
+              runPad: parseFloat(run.paddingLeft),
+              allBorder: parseFloat(all.borderTopWidth),
+              font: gutterStyle.fontSize === codeStyle.fontSize && gutterStyle.lineHeight === codeStyle.lineHeight && gutterStyle.fontFamily === codeStyle.fontFamily,
+              delta: Math.abs(contentTop(gutter, gutterStyle) - contentTop(code, codeStyle)),
+              out: getComputedStyle(node.querySelector('[data-out]')).display,
+              viewW: view[2] ?? 0,
+              viewH: view[3] ?? 0,
+              ratio: circle && svg ? circle.getBoundingClientRect().width / svg.getBoundingClientRect().width : 0,
+              overlap,
+              reds: svg?.querySelectorAll('.node.is-red').length ?? 0,
+              blacks: svg?.querySelectorAll('.node.is-black').length ?? 0,
+              red: svg?.querySelector('.node.is-red') ? getComputedStyle(svg.querySelector('.node.is-red')).fill : '',
+              black: svg?.querySelector('.node.is-black') ? getComputedStyle(svg.querySelector('.node.is-black')).fill : '',
+              input: node.querySelector('[data-input]').value,
+            };
+          });
+          assert.notEqual(look.runBg, 'rgba(0, 0, 0, 0)', id);
+          assert.notEqual(look.runBg, look.allBg, id);
+          assert.ok(look.runPad > 2, id);
+          assert.equal(look.allBorder, 1, id);
+          assert.equal(look.font, true, id);
+          assert.ok(look.delta < 1.5, `${id} gutter ${look.delta}`);
+          assert.equal(look.out, 'none', id);
+          if (look.viewW) {
+            assert.ok(look.viewW >= 280 && look.viewH >= 149, `${id} ${look.viewW}x${look.viewH}`);
+            if (look.ratio) assert.ok(look.ratio < 0.16, `${id} ratio ${look.ratio}`);
+          }
+          if (id === 'dijkstra') {
+            assert.equal(look.overlap, false, 'weight overlap');
+            assert.match(look.input, /\[0, 1, 1\]/);
+          }
+          if (id === 'rebuild') assert.match(look.input, /\["A", "B", "D", "E", "C", "F"\]/);
+          if (id === 'rbt') {
+            assert.ok(look.reds > 0 && look.blacks > 0, 'red-black nodes');
+            assert.notEqual(look.red, look.black);
+            assert.match(look.input, /\[10, 20, 30\]/);
+          }
+          if (id === 'kmp') {
+            await root.locator('[data-js]').evaluate((element) => { element.focus(); element.setSelectionRange(0, 0); });
+            await page.keyboard.press('Tab');
+            assert.equal((await root.locator('[data-js]').inputValue()).startsWith('  '), true);
+          }
           await root.locator('[data-lang="cpp"]').click();
           assert.equal(await root.locator('[data-cpp]').isVisible(), true);
           assert.equal(await root.locator('[data-js]').isHidden(), true);

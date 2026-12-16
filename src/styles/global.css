@@ -641,7 +641,7 @@ html:has(dialog:modal) { overflow: hidden; overscroll-behavior: none; }
   background: var(--card);
   color: var(--ink);
 }
-.workbench button {
+:where(.workbench button) {
   border: 0;
   background: transparent;
   color: inherit;
@@ -696,6 +696,11 @@ html:has(dialog:modal) { overflow: hidden; overscroll-behavior: none; }
   font-size: .78rem;
   font-weight: 640;
 }
+.wb-go[data-all] {
+  background: var(--soft);
+  color: var(--accent-text);
+  border: 1px solid var(--edge);
+}
 .wb-icon [data-check-icon] { display: none; }
 .wb-icon.is-copied [data-copy-icon] { display: none; }
 .wb-icon.is-copied [data-check-icon] { display: block; }
@@ -726,9 +731,18 @@ html:has(dialog:modal) { overflow: hidden; overscroll-behavior: none; }
   font-size: .78rem;
   line-height: 1.55;
 }
-.prose .workbench .wb-gutter { background: var(--paper); }
+.prose .workbench :is(.wb-gutter, .wb-js) {
+  margin: 0;
+  border: 0;
+  padding-block: .55rem;
+  font-family: var(--mono);
+  font-size: .78rem;
+  line-height: 1.55;
+  white-space: pre;
+}
+.prose .workbench .wb-gutter { padding-inline: .45rem; background: var(--paper); }
+.prose .workbench .wb-js { padding-inline: .7rem; }
 .wb-gutter {
-  padding: .55rem .45rem;
   overflow: hidden;
   color: var(--muted);
   text-align: right;
@@ -747,7 +761,7 @@ html:has(dialog:modal) { overflow: hidden; overscroll-behavior: none; }
   font: .78rem/1.55 var(--mono);
   white-space: pre;
 }
-.wb-js { resize: none; padding: .55rem .7rem; overflow: auto; }
+.wb-js { resize: none; overflow: auto; }
 .wb-cpp { grid-column: 1 / -1; padding: .55rem .7rem; overflow: auto; }
 .wb-stage {
   display: grid;
@@ -779,7 +793,7 @@ html:has(dialog:modal) { overflow: hidden; overscroll-behavior: none; }
 }
 .wb-viz-note { margin: 0; color: var(--muted); font-size: .78rem; }
 .wb-viz-note:empty { display: none; }
-.wb-svg { display: block; width: 100%; height: auto; }
+.wb-svg { display: block; width: 100%; height: auto; max-height: 240px; }
 .wb-svg :is(.edge, .thread, .arrow) { fill: none; }
 .wb-svg .edge { stroke: color-mix(in srgb, var(--accent) 48%, var(--muted)); stroke-width: 1.4; }
 .wb-svg .edge.hot { stroke: var(--accent); stroke-width: 2.2; }
@@ -787,15 +801,20 @@ html:has(dialog:modal) { overflow: hidden; overscroll-behavior: none; }
 .wb-svg .thread { stroke: var(--muted); stroke-dasharray: 4 3; }
 .wb-svg .arrow { fill: var(--accent); stroke: none; }
 .wb-svg .node { fill: var(--accent); }
+.wb-svg .node.is-red { fill: #dc2626; }
+.wb-svg .node.is-black { fill: #1e293b; }
+:root[data-theme="dark"] .wb-svg .node.is-black { stroke: var(--rail); stroke-width: 1.5; }
 .wb-svg .node.hot { stroke: var(--ink); stroke-width: 2; }
 .wb-svg .node.dim, .wb-svg .node.dim + .label { opacity: .4; }
 .wb-svg .slot { fill: var(--paper); stroke: var(--accent); stroke-width: 1.4; }
 .wb-svg text { font-family: var(--mono); font-size: 11px; text-anchor: middle; }
 .wb-svg .label { fill: var(--on-accent); }
-.wb-svg circle[fill="#e11d48"] + .label, .wb-svg .label.light { fill: #f8fafc; }
+.wb-svg .node.is-red + .label, .wb-svg .node.is-black + .label, .wb-svg .label.light { fill: #f8fafc; }
 .wb-svg .key { fill: var(--ink); }
 .wb-svg .key.hot { fill: var(--accent-text); font-weight: 700; }
 .wb-svg .tag { fill: var(--accent-text); font-size: 10px; }
+.wb-svg .weight { paint-order: stroke; stroke: var(--card); stroke-width: 4px; stroke-linejoin: round; }
+.prose .workbench .wb-out:empty { display: none; }
 .prose .workbench .wb-out {
   max-height: 168px;
   overflow: auto;
