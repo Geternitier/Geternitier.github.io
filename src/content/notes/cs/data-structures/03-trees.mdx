@@ -22,7 +22,7 @@ import AlgoWorkbench from '../../../../components/AlgoWorkbench.astro';
 >
 > 若干棵互不相交的树的集合称为**森林**。
 
-### 3.1.1 基本概念与计算性质
+### 3.1.1 基本概念
 
 树的常用基础术语如下：
 
@@ -41,7 +41,7 @@ import AlgoWorkbench from '../../../../components/AlgoWorkbench.astro';
 > 3. 高度为 $k$ 的 $m$ 叉树至多有 $\sum_&#123;i=1&#125;^&#123;k&#125;m^&#123;i-1&#125;=\frac&#123;m^&#123;k&#125;-1&#125;&#123;m-1&#125;$ 个节点；
 > 4. 具有 $n$ 个节点、度为 $m$ 的树的最小高度为 $\lceil \log_&#123;m&#125;(n(m-1)+1)\rceil$。
 
-### 3.1.2 树的存储结构
+### 3.1.2 存储结构
 
 树有三种典型物理存储方式，其中树与森林可借助**左孩子右兄弟表示法**无损转化为二叉树，如[图 3.1](#fig-3-1) 所示：
 
@@ -65,7 +65,7 @@ import AlgoWorkbench from '../../../../components/AlgoWorkbench.astro';
 
 ## 3.2 二叉树
 
-### 3.2.1 形态定义、性质与存储
+### 3.2.1 概述
 
 **二叉树**是度不大于 $2$ 的有序树，即使节点只有一个子节点，也严格区分左子节点与右子节点。常见特殊形态包括：
 
@@ -109,7 +109,7 @@ import AlgoWorkbench from '../../../../components/AlgoWorkbench.astro';
 
 <AlgoWorkbench id="threaded" />
 
-### 3.2.2 二叉树的遍历与还原
+### 3.2.2 遍历与还原
 
 二叉树的四种经典遍历方式及还原规则如[图 3.3](#fig-3-3) 所示：
 
@@ -139,7 +139,7 @@ import AlgoWorkbench from '../../../../components/AlgoWorkbench.astro';
 
 <AlgoWorkbench id="rebuild" />
 
-### 3.2.3 哈夫曼树与哈夫曼编码
+### 3.2.3 哈夫曼树
 
 节点被赋予的数值称为**权**，叶节点到根的路径长度与权的乘积称为该节点的**带权路径长度**，所有叶节点的带权路径长度之和称为**树的带权路径长度**（$\mathrm&#123;WPL&#125;=\sum w_&#123;i&#125;l_&#123;i&#125;$）。
 

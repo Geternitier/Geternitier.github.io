@@ -94,7 +94,7 @@ import AlgoWorkbench from '../../../../components/AlgoWorkbench.astro';
 
 <AlgoWorkbench id="matrix-pack" />
 
-### 2.1.4 经典算法：双指针与 KMP 模式匹配
+### 2.1.4 经典算法
 
 线性表常见双指针技巧（快慢指针、左右夹逼、滑动窗口等）。在字符串处理中，**模式匹配**指在主串中查找与模式串相同的子串，其中 **KMP 算法**基于**最长公共前后缀**实现线性时间匹配（避免主串指针回溯）：
 
@@ -149,7 +149,7 @@ int findStr(const string& s, const string& need) {
 
 ## 2.2 栈和队列
 
-### 2.2.1 双端队列、栈与队列
+### 2.2.1 双端队列
 
 只在两端进行插入或删除操作的线性表称为**双端队列**，对其端点操作能力施加限制即可衍生出常见线性受限结构：
 
@@ -165,7 +165,7 @@ int findStr(const string& s, const string& need) {
 
 <AlgoWorkbench id="stack-apps" />
 
-### 2.2.2 存储结构：共享栈与循环队列
+### 2.2.2 存储结构
 
 双端队列常采用顺序存储、链式存储以及两者复合的存储方式。顺序存储时需依次存放元素并维护双端指针（如[图 2.4](#fig-2-4) 所示）：
 

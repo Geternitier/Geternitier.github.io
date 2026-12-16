@@ -125,9 +125,11 @@ const payload = JSON.stringify({
             <p class="wb-viz-note" data-viz-note></p>
             <svg class="wb-svg" role="img" aria-label="可视化" preserveAspectRatio="xMidYMid meet"></svg>
           </div>
-          <textarea class="wb-json" data-input spellcheck="false" aria-label="输入"></textarea>
+          <div class="wb-io">
+            <textarea class="wb-json" data-input spellcheck="false" aria-label="输入"></textarea>
+            <pre class="wb-out" data-out></pre>
+          </div>
         </div>
-        <pre class="wb-out" data-out></pre>
       </div>`;
     reading.append(backdrop, dock);
 

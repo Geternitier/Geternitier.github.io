@@ -181,7 +181,7 @@ try {
           assert.equal(look.scrollbar, 'thin', id);
           assert.equal(look.overflow, 0, id);
           assert.ok(look.code >= 200 && look.code <= 320, `${id} code ${look.code}`);
-          assert.ok(look.json >= 86 && look.json <= 135, `${id} json ${look.json}`);
+          assert.ok(look.json >= 110, `${id} json ${look.json}`);
           if (look.viewW) {
             assert.ok(look.viewW >= 280 && look.viewH >= 149, `${id} ${look.viewW}x${look.viewH}`);
             if (look.ratio) assert.ok(look.ratio < 0.16, `${id} ratio ${look.ratio}`);
@@ -228,6 +228,12 @@ try {
           const entry = await root.getAttribute('data-entry');
           await dock.locator('[data-run]').click();
           await page.waitForFunction(() => document.querySelector('[data-wb-dock] [data-out]')?.textContent?.startsWith('PASS'));
+          const ioSplit = await dock.evaluate((node) => {
+            const j = node.querySelector('[data-input]').getBoundingClientRect();
+            const o = node.querySelector('[data-out]').getBoundingClientRect();
+            return { sideBySide: o.left >= j.right - 2 && Math.abs(o.top - j.top) <= 2, jW: j.width, oW: o.width };
+          });
+          assert.equal(ioSplit.sideBySide, true, `${id} io split ${JSON.stringify(ioSplit)}`);
           await dock.locator('[data-all]').click();
           await page.waitForFunction(() => {
             const text = document.querySelector('[data-wb-dock] [data-out]')?.textContent ?? '';
@@ -265,10 +271,10 @@ try {
             await dock.locator('[data-js]').fill(edited);
             const other = page.locator('[data-wb-trigger]').nth(1);
             if (width === 1440) await other.click();
-            else await other.evaluate((element) => element.click());
+            else await other.evaluate((element) => { if (element instanceof HTMLElement) element.click(); });
             await page.waitForFunction(() => document.querySelector('[data-wb-trigger][data-active="true"]')?.closest('[data-algo]')?.getAttribute('data-algo') !== 'kmp');
             if (width === 1440) await trigger.click();
-            else await trigger.evaluate((element) => element.click());
+            else await trigger.evaluate((element) => { if (element instanceof HTMLElement) element.click(); });
             await page.waitForFunction(() => document.querySelector('[data-wb-trigger][data-active="true"]')?.closest('[data-algo]')?.getAttribute('data-algo') === 'kmp');
             assert.equal(await dock.locator('[data-js]').inputValue(), edited);
             await dock.locator('[data-reset]').click();

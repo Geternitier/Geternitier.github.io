@@ -13,7 +13,7 @@ import AlgoWorkbench from '../../../../components/AlgoWorkbench.astro';
 
 ## 4.1 概述
 
-### 4.1.1 核心概念、连通性与生成树
+### 4.1.1 基本概念
 
 > **图的基本定义与分类**
 >
@@ -57,7 +57,7 @@ import AlgoWorkbench from '../../../../components/AlgoWorkbench.astro';
 
 </figure>
 
-### 4.1.2 图的存储结构与遍历
+### 4.1.2 存储与遍历
 
 图主要有四种存储结构，如[图 4.2](#fig-4-2) 所示：
 
@@ -84,9 +84,9 @@ import AlgoWorkbench from '../../../../components/AlgoWorkbench.astro';
 
 <AlgoWorkbench id="bfs" />
 
-## 4.2 经典图算法
+## 4.2 算法
 
-### 4.2.1 最小生成树：Prim 与 Kruskal 算法
+### 4.2.1 最小生成树
 
 > **最小生成树割边性质**
 >
@@ -119,7 +119,7 @@ import AlgoWorkbench from '../../../../components/AlgoWorkbench.astro';
 
 <AlgoWorkbench id="kruskal" />
 
-### 4.2.2 最短路径：BFS、Dijkstra 与 Floyd 算法
+### 4.2.2 最短路径
 
 无权图的单源最短路径可直接利用**广度优先搜索**（BFS）求解；带权图的最短路径主要使用以下两类算法：
 
@@ -153,7 +153,7 @@ import AlgoWorkbench from '../../../../components/AlgoWorkbench.astro';
 
 <AlgoWorkbench id="floyd" />
 
-### 4.2.3 有向无环图（DAG）、关键路径与拓扑排序
+### 4.2.3 有向无环图
 
 不存在环的有向图称为**有向无环图**（简称 **DAG 图**），在表达式表示中相较二叉树能够共享公共子节点。工程调度中常用两类 DAG 模型（如[图 4.4](#fig-4-4) 所示）：
 
