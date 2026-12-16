@@ -22,15 +22,12 @@ const sample = formatCaseInput(spec.cases[0]?.input ?? {});
   data-viz={spec.visualizer ?? ''}
   data-collapsed={defaultOpen ? 'false' : 'true'}
 >
-  <button class="wb-header" type="button" data-toggle aria-expanded={defaultOpen ? 'true' : 'false'}>
-    <span class="wb-badge">TESTBENCH</span>
-    <span class="wb-name">{spec.title}</span>
-    <svg class="wb-chevron" viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M6 9l6 6 6-6"></path>
-    </svg>
-  </button>
-  <div class="wb-body" hidden={!defaultOpen}>
-    <div class="wb-toolbar">
+  <div class="wb-head">
+    <button class="wb-toggle" type="button" data-toggle aria-expanded={defaultOpen ? 'true' : 'false'}>
+      <span class="wb-badge">TESTBENCH</span>
+      <span class="wb-name">{spec.title}</span>
+    </button>
+    <div class="wb-tools">
       <div class="wb-tabs">
         <button type="button" data-lang="js" aria-pressed="true">JS</button>
         <button type="button" data-lang="cpp" aria-pressed="false">C++</button>
@@ -51,22 +48,29 @@ const sample = formatCaseInput(spec.cases[0]?.input ?? {});
         <span>全测</span>
       </button>
     </div>
-    <div class="wb-code">
-      <pre class="wb-gutter" aria-hidden="true"></pre>
-      <textarea class="wb-js" data-js spellcheck="false" aria-label="代码">{spec.starterJs}</textarea>
-      <pre class="wb-cpp" data-cpp hidden>{spec.referenceCpp}</pre>
-    </div>
-    <div class="wb-stage">
-      <div class="wb-input">
+    <button class="wb-fold" type="button" data-fold aria-expanded={defaultOpen ? 'true' : 'false'} aria-label={defaultOpen ? '收起' : '展开'}>
+      <svg class="wb-chevron" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M6 9l6 6 6-6"></path>
+      </svg>
+    </button>
+  </div>
+  <div class="wb-body" hidden={!defaultOpen}>
+    <div class="wb-split">
+      <div class="wb-code">
+        <pre class="wb-gutter" aria-hidden="true"></pre>
+        <textarea class="wb-js" data-js spellcheck="false" aria-label="代码">{spec.starterJs}</textarea>
+        <pre class="wb-cpp" data-cpp hidden>{spec.referenceCpp}</pre>
+      </div>
+      <div class="wb-stage">
         <select data-case aria-label="用例"></select>
+        {spec.visualizer && (
+          <div class="wb-viz">
+            <p class="wb-viz-note" data-viz-note></p>
+            <svg class="wb-svg" data-viz role="img" aria-label={spec.title} preserveAspectRatio="xMidYMid meet"></svg>
+          </div>
+        )}
         <textarea class="wb-json" data-input spellcheck="false" aria-label="输入">{sample}</textarea>
       </div>
-      {spec.visualizer && (
-        <div class="wb-viz">
-          <p class="wb-viz-note" data-viz-note></p>
-          <svg class="wb-svg" data-viz role="img" aria-label={spec.title}></svg>
-        </div>
-      )}
     </div>
     <pre class="wb-out" data-out></pre>
     <textarea hidden data-cases>{JSON.stringify(spec.cases)}</textarea>
@@ -105,7 +109,7 @@ const sample = formatCaseInput(spec.cases[0]?.input ?? {});
     const note = root.querySelector<HTMLElement>('[data-viz-note]');
     const select = root.querySelector<HTMLSelectElement>('[data-case]')!;
     const body = root.querySelector<HTMLElement>('.wb-body')!;
-    const toggle = root.querySelector<HTMLButtonElement>('[data-toggle]')!;
+    const toggles = [...root.querySelectorAll<HTMLButtonElement>('[data-toggle], [data-fold]')];
     const cases = JSON.parse(root.querySelector<HTMLTextAreaElement>('[data-cases]')!.value) as Array<{
       name: string;
       input: Record<string, unknown>;
@@ -131,13 +135,16 @@ const sample = formatCaseInput(spec.cases[0]?.input ?? {});
     custom.textContent = '自定义';
     select.append(custom);
 
-    toggle.addEventListener('click', () => {
-      const open = toggle.getAttribute('aria-expanded') !== 'true';
-      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    const setOpen = (open: boolean) => {
+      for (const item of toggles) {
+        item.setAttribute('aria-expanded', open ? 'true' : 'false');
+        if (item.hasAttribute('data-fold')) item.setAttribute('aria-label', open ? '收起' : '展开');
+      }
       root.dataset.collapsed = open ? 'false' : 'true';
       if (open) body.removeAttribute('hidden');
       else body.setAttribute('hidden', '');
-    });
+    };
+    for (const item of toggles) item.addEventListener('click', () => setOpen(item.getAttribute('aria-expanded') !== 'true'));
     root.querySelectorAll<HTMLButtonElement>('[data-lang]').forEach((button) => {
       button.addEventListener('click', () => {
         const cppMode = button.dataset.lang === 'cpp';

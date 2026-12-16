@@ -28,6 +28,7 @@ function bump(value) {
 
 const browser = await chromium.launch(chrome);
 const problems = [];
+const samples = [];
 try {
   for (const [width, height] of [[1440, 900], [390, 844]]) {
     for (const theme of ['light', 'dark']) {
@@ -171,6 +172,41 @@ try {
             await page.keyboard.press('Tab');
             assert.equal((await root.locator('[data-js]').inputValue()).startsWith('  '), true);
           }
+          const layout = await root.evaluate((node) => {
+            const box = node.getBoundingClientRect();
+            const head = node.querySelector('.wb-head').getBoundingClientRect();
+            const fold = node.querySelector('[data-fold]').getBoundingClientRect();
+            const code = node.querySelector('.wb-code').getBoundingClientRect();
+            const stage = node.querySelector('.wb-stage').getBoundingClientRect();
+            const svg = node.querySelector('svg.wb-svg')?.getBoundingClientRect();
+            const json = node.querySelector('.wb-json').getBoundingClientRect();
+            return {
+              h: box.height,
+              head: head.height,
+              fold: fold.right <= head.right + 0.75 && fold.left >= head.left - 0.75,
+              code: code.height,
+              stage: stage.height,
+              side: Math.abs(code.top - stage.top) < 1.5 && Math.abs(code.height - stage.height) < 1.5 && Math.abs(stage.left - code.right) < 2,
+              svg: svg?.height ?? 0,
+              json: json.height,
+            };
+          });
+          assert.equal(layout.fold, true, `${id} controls clipped`);
+          assert.equal(await root.locator('.wb-tools').isVisible(), true, id);
+          if (width === 1440) {
+            assert.ok(layout.h <= 290, `${id} open ${layout.h}`);
+            assert.ok(Math.abs(layout.code - 228) <= 1.5, `${id} code ${layout.code}`);
+            assert.equal(layout.side, true, `${id} split ${layout.code}/${layout.stage}`);
+            if (layout.svg) assert.ok(layout.svg <= 126 && layout.svg >= 116, `${id} svg ${layout.svg}`);
+            if (layout.svg) assert.ok(layout.json <= 72 && layout.json >= 64, `${id} json ${layout.json}`);
+          } else {
+            assert.ok(layout.code <= 176, `${id} mobile code ${layout.code}`);
+            assert.ok(layout.svg === 0 || (layout.svg <= 146 && layout.svg >= 120), `${id} mobile svg ${layout.svg}`);
+            assert.ok(layout.json <= 98 && layout.json >= 64, `${id} mobile json ${layout.json}`);
+          }
+          if (id === 'kmp' || id === 'dijkstra' || id === 'rbt') {
+            samples.push({ width, theme, id, phase: 'open', h: Math.round(layout.h), head: Math.round(layout.head), code: Math.round(layout.code), svg: Math.round(layout.svg), json: Math.round(layout.json) });
+          }
           await root.locator('[data-lang="cpp"]').click();
           assert.equal(await root.locator('[data-cpp]').isVisible(), true);
           assert.equal(await root.locator('[data-js]').isHidden(), true);
@@ -180,6 +216,11 @@ try {
           const entry = await root.getAttribute('data-entry');
           await root.locator('[data-run]').click();
           await page.waitForFunction((id) => document.querySelector(`[data-algo="${id}"] [data-out]`)?.textContent?.startsWith('PASS'), id);
+          if (width === 1440) {
+            const ran = await root.evaluate((node) => node.getBoundingClientRect().height);
+            assert.ok(ran <= 370, `${id} ran ${ran}`);
+            if (id === 'kmp' || id === 'dijkstra' || id === 'rbt') samples.push({ width, theme, id, phase: 'ran', h: Math.round(ran) });
+          }
           await root.locator('[data-all]').click();
           await page.waitForFunction((id) => {
             const text = document.querySelector(`[data-algo="${id}"] [data-out]`)?.textContent ?? '';
@@ -213,6 +254,12 @@ try {
           await root.locator('[data-toggle]').click();
           assert.equal(await root.getAttribute('data-collapsed'), 'true');
           assert.equal(await root.locator('.wb-body').isHidden(), true);
+          assert.equal(await root.locator('.wb-tools').isHidden(), true, id);
+          if (width === 1440) {
+            const closed = await root.evaluate((node) => node.getBoundingClientRect().height);
+            assert.ok(closed <= 42, `${id} closed ${closed}`);
+            if (id === 'kmp' || id === 'dijkstra' || id === 'rbt') samples.push({ width, theme, id, phase: 'closed', h: Math.round(closed * 10) / 10 });
+          }
         }
       }
       if (await page.locator('.toc a[data-heading]').count()) {
@@ -238,7 +285,7 @@ try {
         });
         assert.equal(aligned, true, `${width}/${theme} toc`);
       }
-      console.log(JSON.stringify({ width, theme, ok: true }));
+      console.log(JSON.stringify({ width, theme, ok: true, samples: samples.filter((item) => item.width === width && item.theme === theme) }));
       await context.close();
     }
   }
