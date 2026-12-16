@@ -181,7 +181,7 @@ try {
           assert.equal(look.scrollbar, 'thin', id);
           assert.equal(look.overflow, 0, id);
           assert.ok(look.code >= 200 && look.code <= 320, `${id} code ${look.code}`);
-          assert.ok(look.json >= 110, `${id} json ${look.json}`);
+          assert.ok(look.json >= 100, `${id} json ${look.json}`);
           if (look.viewW) {
             assert.ok(look.viewW >= 280 && look.viewH >= 149, `${id} ${look.viewW}x${look.viewH}`);
             if (look.ratio) assert.ok(look.ratio < 0.16, `${id} ratio ${look.ratio}`);
@@ -229,9 +229,11 @@ try {
           await dock.locator('[data-run]').click();
           await page.waitForFunction(() => document.querySelector('[data-wb-dock] [data-out]')?.textContent?.startsWith('PASS'));
           const ioSplit = await dock.evaluate((node) => {
-            const j = node.querySelector('[data-input]').getBoundingClientRect();
-            const o = node.querySelector('[data-out]').getBoundingClientRect();
-            return { sideBySide: o.left >= j.right - 2 && Math.abs(o.top - j.top) <= 2, jW: j.width, oW: o.width };
+            const pane = node.querySelector('.wb-in').getBoundingClientRect();
+            const viz = node.querySelector('.wb-viz');
+            const out = node.querySelector('[data-out]').getBoundingClientRect();
+            const vizSide = viz.hidden ? true : out.left >= viz.getBoundingClientRect().right - 2 && Math.abs(out.top - viz.getBoundingClientRect().top) <= 2;
+            return { sideBySide: out.left >= pane.right - 2 && Math.abs(out.top - pane.top) <= 2 && vizSide, inW: pane.width, oW: out.width };
           });
           assert.equal(ioSplit.sideBySide, true, `${id} io split ${JSON.stringify(ioSplit)}`);
           await dock.locator('[data-all]').click();

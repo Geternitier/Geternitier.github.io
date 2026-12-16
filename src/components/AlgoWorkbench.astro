@@ -121,12 +121,14 @@ const payload = JSON.stringify({
         </div>
         <div class="wb-stage">
           <select data-case aria-label="用例"></select>
-          <div class="wb-viz">
-            <p class="wb-viz-note" data-viz-note></p>
-            <svg class="wb-svg" role="img" aria-label="可视化" preserveAspectRatio="xMidYMid meet"></svg>
-          </div>
           <div class="wb-io">
-            <textarea class="wb-json" data-input spellcheck="false" aria-label="输入"></textarea>
+            <div class="wb-in">
+              <div class="wb-viz">
+                <p class="wb-viz-note" data-viz-note></p>
+                <svg class="wb-svg" role="img" aria-label="可视化" preserveAspectRatio="xMidYMid meet"></svg>
+              </div>
+              <textarea class="wb-json" data-input spellcheck="false" aria-label="输入"></textarea>
+            </div>
             <pre class="wb-out" data-out></pre>
           </div>
         </div>
