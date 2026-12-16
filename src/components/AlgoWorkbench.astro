@@ -1,159 +1,293 @@
 ---
 import { algorithms } from '../data/ds-algorithms/index.ts';
-import { formatCaseInput } from '../lib/algo-runner.ts';
 
 interface Props {
   id: string;
   defaultOpen?: boolean;
 }
 
-const { id, defaultOpen = false } = Astro.props;
+const { id } = Astro.props;
 const spec = algorithms[id];
 if (!spec) throw new Error(`Unknown algorithm: ${id}`);
-const sample = formatCaseInput(spec.cases[0]?.input ?? {});
+const payload = JSON.stringify({
+  id: spec.id,
+  title: spec.title,
+  entry: spec.entry,
+  argOrder: spec.argOrder,
+  visualizer: spec.visualizer ?? '',
+  starterJs: spec.starterJs,
+  referenceCpp: spec.referenceCpp,
+  cases: spec.cases,
+}).replace(/</g, '\\u003c');
 ---
 
-<section
-  class="workbench"
-  data-workbench
-  data-algo={spec.id}
-  data-entry={spec.entry}
-  data-args={spec.argOrder.join(',')}
-  data-viz={spec.visualizer ?? ''}
-  data-collapsed={defaultOpen ? 'false' : 'true'}
->
-  <div class="wb-head">
-    <button class="wb-toggle" type="button" data-toggle aria-expanded={defaultOpen ? 'true' : 'false'}>
-      <span class="wb-badge">TESTBENCH</span>
-      <span class="wb-name">{spec.title}</span>
-    </button>
-    <div class="wb-tools">
-      <div class="wb-tabs">
-        <button type="button" data-lang="js" aria-pressed="true">JS</button>
-        <button type="button" data-lang="cpp" aria-pressed="false">C++</button>
-      </div>
-      <button class="wb-icon" type="button" data-reset aria-label="重置代码" title="重置代码">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.7"></path><path d="M4 4v5h5"></path></svg>
-      </button>
-      <button class="wb-icon" type="button" data-copy aria-label="复制代码" title="复制代码">
-        <svg data-copy-icon viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="11" height="11" rx="2"></rect><path d="M5 15V5h10"></path></svg>
-        <svg data-check-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg>
-      </button>
-      <button class="wb-go" type="button" data-run aria-label="运行">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l12 7-12 7z"></path></svg>
-        <span>运行</span>
-      </button>
-      <button class="wb-go" type="button" data-all aria-label="全测">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l4 4L19 6"></path></svg>
-        <span>全测</span>
-      </button>
-    </div>
-    <button class="wb-fold" type="button" data-fold aria-expanded={defaultOpen ? 'true' : 'false'} aria-label={defaultOpen ? '收起' : '展开'}>
-      <svg class="wb-chevron" viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M6 9l6 6 6-6"></path>
-      </svg>
-    </button>
-  </div>
-  <div class="wb-body" hidden={!defaultOpen}>
-    <div class="wb-split">
-      <div class="wb-code">
-        <pre class="wb-gutter" aria-hidden="true"></pre>
-        <textarea class="wb-js" data-js spellcheck="false" aria-label="代码">{spec.starterJs}</textarea>
-        <pre class="wb-cpp" data-cpp hidden>{spec.referenceCpp}</pre>
-      </div>
-      <div class="wb-stage">
-        <select data-case aria-label="用例"></select>
-        {spec.visualizer && (
-          <div class="wb-viz">
-            <p class="wb-viz-note" data-viz-note></p>
-            <svg class="wb-svg" data-viz role="img" aria-label={spec.title} preserveAspectRatio="xMidYMid meet"></svg>
-          </div>
-        )}
-        <textarea class="wb-json" data-input spellcheck="false" aria-label="输入">{sample}</textarea>
-      </div>
-    </div>
-    <pre class="wb-out" data-out></pre>
-    <textarea hidden data-cases>{JSON.stringify(spec.cases)}</textarea>
-  </div>
-</section>
+<div class="workbench" data-workbench data-algo={spec.id} data-entry={spec.entry}>
+  <button class="wb-trigger" type="button" data-wb-trigger aria-expanded="false" aria-controls="wb-dock">
+    <span class="wb-badge">TESTBENCH</span>
+    <span class="wb-name">{spec.title}</span>
+    <svg class="wb-panel" viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+      <path d="M15 4v16"></path>
+    </svg>
+  </button>
+  <textarea hidden data-wb-spec>{payload}</textarea>
+</div>
 
 <script>
   import { deepEqual, execute, formatCaseInput, safeStringify } from '../lib/algo-runner.ts';
   import { paintWorkbench } from '../lib/algo-visualizer.ts';
 
-  function linesOf(value: string) {
-    const count = Math.max(value.split('\n').length, 1);
-    return Array.from({ length: count }, (_, index) => String(index + 1)).join('\n');
+  interface AlgoCase {
+    name: string;
+    input: Record<string, unknown>;
+    expected: unknown;
+  }
+  interface Payload {
+    id: string;
+    title: string;
+    entry: string;
+    argOrder: string[];
+    visualizer: string;
+    starterJs: string;
+    referenceCpp: string;
+    cases: AlgoCase[];
+  }
+  interface Memory {
+    js: string;
+    input: string;
+    output: string;
+    caseId: string;
+    lang: 'js' | 'cpp';
+    result: unknown;
   }
 
-  function readInput(area: HTMLTextAreaElement) {
-    return JSON.parse(area.value) as unknown;
-  }
-
-  function argsOf(root: HTMLElement, input: Record<string, unknown>) {
-    const names = root.dataset.args ? root.dataset.args.split(',').filter(Boolean) : [];
-    return names.map((name) => input[name]);
-  }
-
-  function show(out: HTMLElement, lines: Array<string | null | undefined>) {
-    out.textContent = lines.filter((line) => line != null).join('\n');
-  }
-
-  for (const root of document.querySelectorAll<HTMLElement>('[data-workbench]')) {
-    const js = root.querySelector<HTMLTextAreaElement>('[data-js]')!;
-    const cpp = root.querySelector<HTMLElement>('[data-cpp]')!;
-    const gutter = root.querySelector<HTMLElement>('.wb-gutter')!;
-    const input = root.querySelector<HTMLTextAreaElement>('[data-input]')!;
-    const out = root.querySelector<HTMLElement>('[data-out]')!;
-    const svg = root.querySelector<SVGSVGElement>('svg.wb-svg');
-    const note = root.querySelector<HTMLElement>('[data-viz-note]');
-    const select = root.querySelector<HTMLSelectElement>('[data-case]')!;
-    const body = root.querySelector<HTMLElement>('.wb-body')!;
-    const toggles = [...root.querySelectorAll<HTMLButtonElement>('[data-toggle], [data-fold]')];
-    const cases = JSON.parse(root.querySelector<HTMLTextAreaElement>('[data-cases]')!.value) as Array<{
-      name: string;
-      input: Record<string, unknown>;
-      expected: unknown;
-    }>;
+  const triggers = [...document.querySelectorAll<HTMLButtonElement>('[data-wb-trigger]')];
+  if (!triggers.length) {
+    /* A page without a workbench never builds the dock. */
+  } else {
+    const reading = document.querySelector<HTMLElement>('[data-reading]') ?? document.body;
+    const sheetQuery = matchMedia('(max-width: 1023px)');
+    const memory = new Map<string, Memory>();
+    let current: Payload | null = null;
+    let cases: AlgoCase[] = [];
     let result: unknown = null;
+    let drag: { y: number; pointer: number } | null = null;
 
-    const paint = () => {
-      if (!svg || !note || !root.dataset.viz) return;
-      try { paintWorkbench(svg, note, root.dataset.algo ?? '', readInput(input), result); }
+    const backdrop = document.createElement('div');
+    backdrop.className = 'wb-backdrop';
+    backdrop.dataset.wbBackdrop = '';
+    backdrop.hidden = true;
+    const dock = document.createElement('aside');
+    dock.className = 'wb-dock';
+    dock.id = 'wb-dock';
+    dock.dataset.wbDock = '';
+    dock.setAttribute('aria-label', '执行台');
+    dock.hidden = true;
+    dock.innerHTML = `
+      <div class="wb-grab" data-wb-grab aria-hidden="true"></div>
+      <div class="wb-head">
+        <span class="wb-badge">TESTBENCH</span>
+        <span class="wb-name" data-wb-title></span>
+        <button class="wb-close" type="button" data-wb-close aria-label="关闭执行台">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+        </button>
+      </div>
+      <div class="wb-tools">
+        <div class="wb-tabs">
+          <button type="button" data-lang="js" aria-pressed="true">JS</button>
+          <button type="button" data-lang="cpp" aria-pressed="false">C++</button>
+        </div>
+        <button class="wb-icon" type="button" data-reset aria-label="重置代码">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.7"></path><path d="M4 4v5h5"></path></svg>
+        </button>
+        <button class="wb-icon" type="button" data-copy aria-label="复制代码">
+          <svg data-copy-icon viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="11" height="11" rx="2"></rect><path d="M5 15V5h10"></path></svg>
+          <svg data-check-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg>
+        </button>
+        <button class="wb-go" type="button" data-run aria-label="运行">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l12 7-12 7z"></path></svg>
+          <span>运行</span>
+        </button>
+        <button class="wb-go" type="button" data-all aria-label="全测">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l4 4L19 6"></path></svg>
+          <span>全测</span>
+        </button>
+      </div>
+      <div class="wb-scroll">
+        <div class="wb-code">
+          <pre class="wb-gutter" aria-hidden="true"></pre>
+          <textarea class="wb-js" data-js spellcheck="false" aria-label="代码"></textarea>
+          <pre class="wb-cpp" data-cpp hidden></pre>
+        </div>
+        <div class="wb-stage">
+          <select data-case aria-label="用例"></select>
+          <div class="wb-viz">
+            <p class="wb-viz-note" data-viz-note></p>
+            <svg class="wb-svg" role="img" aria-label="可视化" preserveAspectRatio="xMidYMid meet"></svg>
+          </div>
+          <textarea class="wb-json" data-input spellcheck="false" aria-label="输入"></textarea>
+        </div>
+        <pre class="wb-out" data-out></pre>
+      </div>`;
+    reading.append(backdrop, dock);
+
+    const js = dock.querySelector<HTMLTextAreaElement>('[data-js]')!;
+    const cpp = dock.querySelector<HTMLElement>('[data-cpp]')!;
+    const gutter = dock.querySelector<HTMLElement>('.wb-gutter')!;
+    const input = dock.querySelector<HTMLTextAreaElement>('[data-input]')!;
+    const out = dock.querySelector<HTMLElement>('[data-out]')!;
+    const svg = dock.querySelector<SVGSVGElement>('svg.wb-svg')!;
+    const note = dock.querySelector<HTMLElement>('[data-viz-note]')!;
+    const viz = dock.querySelector<HTMLElement>('.wb-viz')!;
+    const select = dock.querySelector<HTMLSelectElement>('[data-case]')!;
+    const title = dock.querySelector<HTMLElement>('[data-wb-title]')!;
+
+    function linesOf(value: string) {
+      const count = Math.max(value.split('\n').length, 1);
+      return Array.from({ length: count }, (_, index) => String(index + 1)).join('\n');
+    }
+    function gutterSync() { gutter.textContent = linesOf(js.value); }
+    function readInput() { return JSON.parse(input.value) as unknown; }
+    function argsOf(spec: Payload, value: Record<string, unknown>) {
+      return spec.argOrder.map((name) => value[name]);
+    }
+    function show(lines: Array<string | null | undefined>) {
+      out.textContent = lines.filter((line) => line != null).join('\n');
+    }
+    function paint() {
+      if (!current?.visualizer) return;
+      try { paintWorkbench(svg, note, current.id, readInput(), result); }
       catch { note.textContent = '无法绘制'; svg.replaceChildren(); }
-    };
-    const gutterSync = () => { gutter.textContent = linesOf(js.value); };
-    gutterSync();
-    cases.forEach((item, index) => {
-      const option = document.createElement('option');
-      option.value = String(index);
-      option.textContent = item.name;
-      select.append(option);
-    });
-    const custom = document.createElement('option');
-    custom.value = 'custom';
-    custom.textContent = '自定义';
-    select.append(custom);
-
-    const setOpen = (open: boolean) => {
-      for (const item of toggles) {
-        item.setAttribute('aria-expanded', open ? 'true' : 'false');
-        if (item.hasAttribute('data-fold')) item.setAttribute('aria-label', open ? '收起' : '展开');
-      }
-      root.dataset.collapsed = open ? 'false' : 'true';
-      if (open) body.removeAttribute('hidden');
-      else body.setAttribute('hidden', '');
-    };
-    for (const item of toggles) item.addEventListener('click', () => setOpen(item.getAttribute('aria-expanded') !== 'true'));
-    root.querySelectorAll<HTMLButtonElement>('[data-lang]').forEach((button) => {
-      button.addEventListener('click', () => {
-        const cppMode = button.dataset.lang === 'cpp';
-        root.querySelectorAll('[data-lang]').forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
-        js.hidden = cppMode;
-        gutter.hidden = cppMode;
-        if (cppMode) cpp.removeAttribute('hidden');
-        else cpp.setAttribute('hidden', '');
+    }
+    function setLang(lang: 'js' | 'cpp') {
+      const cppMode = lang === 'cpp';
+      dock.querySelectorAll<HTMLButtonElement>('[data-lang]').forEach((button) => {
+        button.setAttribute('aria-pressed', String(button.dataset.lang === lang));
       });
+      js.hidden = cppMode;
+      gutter.hidden = cppMode;
+      cpp.hidden = !cppMode;
+    }
+    function remember() {
+      if (!current) return;
+      memory.set(current.id, {
+        js: js.value,
+        input: input.value,
+        output: out.textContent ?? '',
+        caseId: select.value,
+        lang: cpp.hidden ? 'js' : 'cpp',
+        result,
+      });
+    }
+    function showSpec(spec: Payload) {
+      const saved = memory.get(spec.id);
+      current = spec;
+      cases = spec.cases;
+      result = saved?.result ?? null;
+      title.textContent = spec.title;
+      svg.setAttribute('aria-label', spec.title);
+      js.defaultValue = spec.starterJs;
+      js.value = saved?.js ?? spec.starterJs;
+      cpp.textContent = spec.referenceCpp;
+      input.value = saved?.input ?? formatCaseInput(spec.cases[0]?.input ?? {});
+      out.textContent = saved?.output ?? '';
+      select.replaceChildren();
+      spec.cases.forEach((item, index) => {
+        const option = document.createElement('option');
+        option.value = String(index);
+        option.textContent = item.name;
+        select.append(option);
+      });
+      const custom = document.createElement('option');
+      custom.value = 'custom';
+      custom.textContent = '自定义';
+      select.append(custom);
+      select.value = saved?.caseId && [...select.options].some((option) => option.value === saved.caseId) ? saved.caseId : '0';
+      viz.hidden = !spec.visualizer;
+      setLang(saved?.lang ?? 'js');
+      gutterSync();
+      paint();
+    }
+    function mark(id: string | null) {
+      for (const button of triggers) {
+        const on = id != null && button.closest('[data-algo]')?.getAttribute('data-algo') === id;
+        if (on) button.dataset.active = 'true';
+        else delete button.dataset.active;
+        button.setAttribute('aria-expanded', on ? 'true' : 'false');
+      }
+    }
+    function syncChrome() {
+      const open = reading.dataset.wbOpen === 'true';
+      const sheet = sheetQuery.matches;
+      backdrop.hidden = !open || !sheet;
+      document.documentElement.classList.toggle('wb-lock', open && sheet);
+    }
+    function setOpen(open: boolean) {
+      if (open) reading.dataset.wbOpen = 'true';
+      else delete reading.dataset.wbOpen;
+      dock.hidden = !open;
+      dock.style.transform = '';
+      syncChrome();
+      window.dispatchEvent(new Event('resize'));
+    }
+    function close() {
+      remember();
+      setOpen(false);
+      mark(null);
+    }
+    function openHost(host: HTMLElement) {
+      const spec = JSON.parse(host.querySelector<HTMLTextAreaElement>('[data-wb-spec]')!.value) as Payload;
+      if (current?.id === spec.id && reading.dataset.wbOpen === 'true') {
+        close();
+        return;
+      }
+      remember();
+      showSpec(spec);
+      setOpen(true);
+      mark(spec.id);
+    }
+
+    for (const button of triggers) {
+      button.addEventListener('click', () => {
+        const host = button.closest<HTMLElement>('[data-workbench]');
+        if (host) openHost(host);
+      });
+    }
+    backdrop.addEventListener('click', close);
+    dock.querySelector<HTMLButtonElement>('[data-wb-close]')!.addEventListener('click', close);
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || dock.hidden || document.querySelector('dialog[open]')) return;
+      event.preventDefault();
+      close();
+    });
+    sheetQuery.addEventListener('change', () => {
+      syncChrome();
+      window.dispatchEvent(new Event('resize'));
+    });
+    dock.addEventListener('pointerdown', (event) => {
+      if (!sheetQuery.matches || event.button) return;
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      if (!target.closest('[data-wb-grab], .wb-head') || target.closest('button, a, input, textarea, select')) return;
+      drag = { y: event.clientY, pointer: event.pointerId };
+      dock.setPointerCapture(event.pointerId);
+    });
+    dock.addEventListener('pointermove', (event) => {
+      if (!drag || event.pointerId !== drag.pointer) return;
+      const dy = Math.max(0, event.clientY - drag.y);
+      dock.style.transform = dy ? `translateY(${dy}px)` : '';
+    });
+    const endDrag = (event: PointerEvent) => {
+      if (!drag || event.pointerId !== drag.pointer) return;
+      const dy = Math.max(0, event.clientY - drag.y);
+      drag = null;
+      dock.style.transform = '';
+      if (dy > 56) close();
+    };
+    dock.addEventListener('pointerup', endDrag);
+    dock.addEventListener('pointercancel', endDrag);
+    dock.querySelectorAll<HTMLButtonElement>('[data-lang]').forEach((button) => {
+      button.addEventListener('click', () => setLang(button.dataset.lang === 'cpp' ? 'cpp' : 'js'));
     });
     js.addEventListener('input', gutterSync);
     js.addEventListener('scroll', () => { gutter.scrollTop = js.scrollTop; });
@@ -167,40 +301,40 @@ const sample = formatCaseInput(spec.cases[0]?.input ?? {});
     });
     input.addEventListener('input', () => { select.value = 'custom'; result = null; paint(); });
     select.addEventListener('change', () => {
-      if (select.value === 'custom') return;
+      if (!current || select.value === 'custom') return;
       input.value = formatCaseInput(cases[Number(select.value)].input);
       result = null;
       paint();
     });
-    root.querySelector<HTMLButtonElement>('[data-reset]')!.addEventListener('click', () => { js.value = js.defaultValue; gutterSync(); });
-    root.querySelector<HTMLButtonElement>('[data-copy]')!.addEventListener('click', async () => {
-      const button = root.querySelector<HTMLButtonElement>('[data-copy]')!;
+    dock.querySelector<HTMLButtonElement>('[data-reset]')!.addEventListener('click', () => { js.value = js.defaultValue; gutterSync(); });
+    dock.querySelector<HTMLButtonElement>('[data-copy]')!.addEventListener('click', async () => {
+      const button = dock.querySelector<HTMLButtonElement>('[data-copy]')!;
       try { await navigator.clipboard.writeText(js.hidden ? cpp.textContent ?? '' : js.value); }
       catch { return; }
       button.classList.add('is-copied');
       window.setTimeout(() => button.classList.remove('is-copied'), 1500);
     });
-    root.querySelector<HTMLButtonElement>('[data-run]')!.addEventListener('click', async () => {
-      let data;
-      try { data = readInput(input); }
-      catch { show(out, ['无法读取']); return; }
-      const outcome = await execute(js.value, root.dataset.entry ?? '', argsOf(root, data as Record<string, unknown>));
+    dock.querySelector<HTMLButtonElement>('[data-run]')!.addEventListener('click', async () => {
+      if (!current) return;
+      let data: unknown;
+      try { data = readInput(); }
+      catch { show(['无法读取']); return; }
+      const outcome = await execute(js.value, current.entry, argsOf(current, data as Record<string, unknown>));
       result = outcome.ok ? outcome.value : null;
       paint();
       const selected = select.value === 'custom' ? null : cases[Number(select.value)];
       const verdict = !outcome.ok ? null : selected ? (deepEqual(outcome.value, selected.expected) ? 'PASS' : 'FAIL') : null;
-      show(out, [verdict, outcome.ok ? safeStringify(outcome.value) : outcome.error, ...outcome.logs]);
+      show([verdict, outcome.ok ? safeStringify(outcome.value) : outcome.error, ...outcome.logs]);
     });
-    root.querySelector<HTMLButtonElement>('[data-all]')!.addEventListener('click', async () => {
+    dock.querySelector<HTMLButtonElement>('[data-all]')!.addEventListener('click', async () => {
+      if (!current) return;
       const lines: string[] = [];
       for (const item of cases) {
-        const outcome = await execute(js.value, root.dataset.entry ?? '', argsOf(root, item.input));
-        const verdict = outcome.ok && deepEqual(outcome.value, item.expected) ? 'PASS' : 'FAIL';
-        lines.push(`${item.name} ${verdict}`);
+        const outcome = await execute(js.value, current.entry, argsOf(current, item.input));
+        lines.push(`${item.name} ${outcome.ok && deepEqual(outcome.value, item.expected) ? 'PASS' : 'FAIL'}`);
         if (!outcome.ok && outcome.error) lines.push(outcome.error);
       }
-      show(out, lines);
+      show(lines);
     });
-    paint();
   }
 </script>

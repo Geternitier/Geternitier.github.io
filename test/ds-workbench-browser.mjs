@@ -101,13 +101,19 @@ try {
         assert.equal(audit.scrollbars, 0, path);
         assert.equal(audit.overflow, 0, path);
 
+        assert.equal(await page.locator('[data-wb-dock]').count(), 1, path);
         for (const id of ids) {
           const root = page.locator(`[data-algo="${id}"]`);
+          const dock = page.locator('[data-wb-dock]');
+          const trigger = root.locator('[data-wb-trigger]');
           await root.scrollIntoViewIfNeeded();
-          if (await root.getAttribute('data-collapsed') !== 'false') await root.locator('[data-toggle]').click();
-          assert.deepEqual(await root.locator('.wb-icon').allInnerTexts(), ['', '']);
-          assert.deepEqual(await root.locator('.wb-go span').allInnerTexts(), ['运行', '全测']);
-          const look = await root.evaluate((node) => {
+          if (await trigger.getAttribute('aria-expanded') !== 'true') await trigger.click();
+          await dock.waitFor({ state: 'visible' });
+          assert.equal(await trigger.getAttribute('data-active'), 'true', id);
+          assert.deepEqual(await dock.locator('.wb-icon').allInnerTexts(), ['', '']);
+          assert.deepEqual(await dock.locator('.wb-go span').allInnerTexts(), ['运行', '全测']);
+          assert.equal(await dock.locator('[data-wb-close]').getAttribute('aria-label'), '关闭执行台');
+          const look = await dock.evaluate((node) => {
             const run = getComputedStyle(node.querySelector('[data-run]'));
             const all = getComputedStyle(node.querySelector('[data-all]'));
             const gutter = node.querySelector('.wb-gutter');
@@ -115,7 +121,7 @@ try {
             const gutterStyle = getComputedStyle(gutter);
             const codeStyle = getComputedStyle(code);
             const contentTop = (element, style) => element.getBoundingClientRect().top + parseFloat(style.borderTopWidth) + parseFloat(style.paddingTop);
-            const svg = node.querySelector('svg.wb-svg');
+            const svg = node.querySelector('.wb-viz').hidden ? null : node.querySelector('svg.wb-svg');
             const view = svg?.getAttribute('viewBox')?.split(/[\s,]+/).map(Number) ?? [];
             const circle = svg?.querySelector('circle');
             const weights = [...(svg?.querySelectorAll('.weight') ?? [])].map((item) => item.getBoundingClientRect());
@@ -127,6 +133,10 @@ try {
                 if (left.left < right.right - 1 && right.left < left.right - 1 && left.top < right.bottom - 1 && right.top < left.bottom - 1) overlap = true;
               }
             }
+            const main = document.querySelector('.reading-main').getBoundingClientRect();
+            const box = node.getBoundingClientRect();
+            const header = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-height'));
+            const buffer = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--buffer-height'));
             return {
               runBg: run.backgroundColor,
               allBg: all.backgroundColor,
@@ -135,6 +145,7 @@ try {
               font: gutterStyle.fontSize === codeStyle.fontSize && gutterStyle.lineHeight === codeStyle.lineHeight && gutterStyle.fontFamily === codeStyle.fontFamily,
               delta: Math.abs(contentTop(gutter, gutterStyle) - contentTop(code, codeStyle)),
               out: getComputedStyle(node.querySelector('[data-out]')).display,
+              scrollbar: getComputedStyle(code).scrollbarWidth,
               viewW: view[2] ?? 0,
               viewH: view[3] ?? 0,
               ratio: circle && svg ? circle.getBoundingClientRect().width / svg.getBoundingClientRect().width : 0,
@@ -144,6 +155,20 @@ try {
               red: svg?.querySelector('.node.is-red') ? getComputedStyle(svg.querySelector('.node.is-red')).fill : '',
               black: svg?.querySelector('.node.is-black') ? getComputedStyle(svg.querySelector('.node.is-black')).fill : '',
               input: node.querySelector('[data-input]').value,
+              left: box.left,
+              mainRight: main.right,
+              width: box.width,
+              height: box.height,
+              bottom: box.bottom,
+              viewHpx: window.innerHeight,
+              expectedH: window.innerHeight - header - buffer - 24,
+              backdropHidden: document.querySelector('[data-wb-backdrop]').hidden,
+              asideDisplay: getComputedStyle(document.querySelector('.reading-aside')).display,
+              locked: document.documentElement.classList.contains('wb-lock'),
+              overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+              code: node.querySelector('.wb-code').getBoundingClientRect().height,
+              svg: svg ? svg.getBoundingClientRect().height : 0,
+              json: node.querySelector('.wb-json').getBoundingClientRect().height,
             };
           });
           assert.notEqual(look.runBg, 'rgba(0, 0, 0, 0)', id);
@@ -153,9 +178,28 @@ try {
           assert.equal(look.font, true, id);
           assert.ok(look.delta < 1.5, `${id} gutter ${look.delta}`);
           assert.equal(look.out, 'none', id);
+          assert.equal(look.scrollbar, 'thin', id);
+          assert.equal(look.overflow, 0, id);
+          assert.ok(look.code >= 200 && look.code <= 320, `${id} code ${look.code}`);
+          assert.ok(look.json >= 86 && look.json <= 135, `${id} json ${look.json}`);
           if (look.viewW) {
             assert.ok(look.viewW >= 280 && look.viewH >= 149, `${id} ${look.viewW}x${look.viewH}`);
             if (look.ratio) assert.ok(look.ratio < 0.16, `${id} ratio ${look.ratio}`);
+          }
+          if (width === 1440) {
+            assert.ok(look.left >= look.mainRight - 2, `${id} dock ${look.left} main ${look.mainRight}`);
+            assert.equal(look.backdropHidden, true, id);
+            assert.equal(look.locked, false, id);
+            assert.equal(look.asideDisplay, 'none', id);
+            assert.ok(look.width >= 420 && look.width <= 560, `${id} dock width ${look.width}`);
+            assert.ok(Math.abs(look.height - look.expectedH) <= 8, `${id} dock height ${look.height} expected ${look.expectedH}`);
+            if (look.svg) assert.ok(look.svg >= 165 && look.svg <= 195, `${id} svg ${look.svg}`);
+          } else {
+            assert.equal(look.backdropHidden, false, id);
+            assert.equal(look.locked, true, id);
+            assert.ok(Math.abs(look.height / height - 0.7) < 0.05, `${id} sheet ${look.height}`);
+            assert.ok(Math.abs(look.bottom - height) <= 2, `${id} bottom ${look.bottom}`);
+            assert.ok(look.svg === 0 || (look.svg >= 140 && look.svg <= 165), `${id} mobile svg ${look.svg}`);
           }
           if (id === 'dijkstra') {
             assert.equal(look.overlap, false, 'weight overlap');
@@ -167,104 +211,89 @@ try {
             assert.notEqual(look.red, look.black);
             assert.match(look.input, /\[10, 20, 30\]/);
           }
-          if (id === 'kmp') {
-            await root.locator('[data-js]').evaluate((element) => { element.focus(); element.setSelectionRange(0, 0); });
-            await page.keyboard.press('Tab');
-            assert.equal((await root.locator('[data-js]').inputValue()).startsWith('  '), true);
-          }
-          const layout = await root.evaluate((node) => {
-            const box = node.getBoundingClientRect();
-            const head = node.querySelector('.wb-head').getBoundingClientRect();
-            const fold = node.querySelector('[data-fold]').getBoundingClientRect();
-            const code = node.querySelector('.wb-code').getBoundingClientRect();
-            const stage = node.querySelector('.wb-stage').getBoundingClientRect();
-            const svg = node.querySelector('svg.wb-svg')?.getBoundingClientRect();
-            const json = node.querySelector('.wb-json').getBoundingClientRect();
-            return {
-              h: box.height,
-              head: head.height,
-              fold: fold.right <= head.right + 0.75 && fold.left >= head.left - 0.75,
-              code: code.height,
-              stage: stage.height,
-              side: Math.abs(code.top - stage.top) < 1.5 && Math.abs(code.height - stage.height) < 1.5 && Math.abs(stage.left - code.right) < 2,
-              svg: svg?.height ?? 0,
-              json: json.height,
-            };
-          });
-          assert.equal(layout.fold, true, `${id} controls clipped`);
-          assert.equal(await root.locator('.wb-tools').isVisible(), true, id);
-          if (width === 1440) {
-            assert.ok(layout.h <= 290, `${id} open ${layout.h}`);
-            assert.ok(Math.abs(layout.code - 228) <= 1.5, `${id} code ${layout.code}`);
-            assert.equal(layout.side, true, `${id} split ${layout.code}/${layout.stage}`);
-            if (layout.svg) assert.ok(layout.svg <= 126 && layout.svg >= 116, `${id} svg ${layout.svg}`);
-            if (layout.svg) assert.ok(layout.json <= 72 && layout.json >= 64, `${id} json ${layout.json}`);
-          } else {
-            assert.ok(layout.code <= 176, `${id} mobile code ${layout.code}`);
-            assert.ok(layout.svg === 0 || (layout.svg <= 146 && layout.svg >= 120), `${id} mobile svg ${layout.svg}`);
-            assert.ok(layout.json <= 98 && layout.json >= 64, `${id} mobile json ${layout.json}`);
-          }
           if (id === 'kmp' || id === 'dijkstra' || id === 'rbt') {
-            samples.push({ width, theme, id, phase: 'open', h: Math.round(layout.h), head: Math.round(layout.head), code: Math.round(layout.code), svg: Math.round(layout.svg), json: Math.round(layout.json) });
+            samples.push({ width, theme, id, phase: 'open', h: Math.round(look.height), code: Math.round(look.code), svg: Math.round(look.svg), json: Math.round(look.json), dock: Math.round(look.width) });
           }
-          await root.locator('[data-lang="cpp"]').click();
-          assert.equal(await root.locator('[data-cpp]').isVisible(), true);
-          assert.equal(await root.locator('[data-js]').isHidden(), true);
-          await root.locator('[data-lang="js"]').click();
-          await root.locator('[data-copy]').click();
-          await root.locator('[data-copy].is-copied').waitFor();
+          if (id === 'kmp') {
+            await dock.locator('[data-js]').evaluate((element) => { element.focus(); element.setSelectionRange(0, 0); });
+            await page.keyboard.press('Tab');
+            assert.equal((await dock.locator('[data-js]').inputValue()).startsWith('  '), true);
+          }
+          await dock.locator('[data-lang="cpp"]').click();
+          assert.equal(await dock.locator('[data-cpp]').isVisible(), true);
+          assert.equal(await dock.locator('[data-js]').isHidden(), true);
+          await dock.locator('[data-lang="js"]').click();
+          await dock.locator('[data-copy]').click();
+          await dock.locator('[data-copy].is-copied').waitFor();
           const entry = await root.getAttribute('data-entry');
-          await root.locator('[data-run]').click();
-          await page.waitForFunction((id) => document.querySelector(`[data-algo="${id}"] [data-out]`)?.textContent?.startsWith('PASS'), id);
-          if (width === 1440) {
-            const ran = await root.evaluate((node) => node.getBoundingClientRect().height);
-            assert.ok(ran <= 370, `${id} ran ${ran}`);
-            if (id === 'kmp' || id === 'dijkstra' || id === 'rbt') samples.push({ width, theme, id, phase: 'ran', h: Math.round(ran) });
-          }
-          await root.locator('[data-all]').click();
-          await page.waitForFunction((id) => {
-            const text = document.querySelector(`[data-algo="${id}"] [data-out]`)?.textContent ?? '';
+          await dock.locator('[data-run]').click();
+          await page.waitForFunction(() => document.querySelector('[data-wb-dock] [data-out]')?.textContent?.startsWith('PASS'));
+          await dock.locator('[data-all]').click();
+          await page.waitForFunction(() => {
+            const text = document.querySelector('[data-wb-dock] [data-out]')?.textContent ?? '';
             return text.includes('PASS') && !text.includes('FAIL');
-          }, id);
-          const before = await root.locator('svg.wb-svg').count() ? await root.locator('svg.wb-svg').innerHTML() : '';
+          });
+          const before = await dock.locator('svg.wb-svg').count() && await dock.locator('.wb-viz').isVisible()
+            ? await dock.locator('svg.wb-svg').innerHTML()
+            : '';
           if (before) {
-            const next = bump(JSON.parse(await root.locator('[data-input]').inputValue()));
-            await root.locator('[data-input]').fill(JSON.stringify(next));
-            await page.waitForFunction(({ id, before }) => {
-              const svg = document.querySelector(`[data-algo="${id}"] svg.wb-svg`)?.innerHTML ?? '';
-              return svg !== before;
-            }, { id, before });
-            await root.locator('[data-input]').fill('{');
-            await page.waitForFunction((id) => document.querySelector(`[data-algo="${id}"] [data-viz-note]`)?.textContent === '无法绘制', id);
-            await root.locator('[data-case]').selectOption('0');
+            const next = bump(JSON.parse(await dock.locator('[data-input]').inputValue()));
+            await dock.locator('[data-input]').fill(JSON.stringify(next));
+            await page.waitForFunction((previous) => {
+              const svg = document.querySelector('[data-wb-dock] svg.wb-svg')?.innerHTML ?? '';
+              return svg !== previous;
+            }, before);
+            await dock.locator('[data-input]').fill('{');
+            await page.waitForFunction(() => document.querySelector('[data-wb-dock] [data-viz-note]')?.textContent === '无法绘制');
+            await dock.locator('[data-case]').selectOption('0');
           }
-          const starter = await root.locator('[data-js]').evaluate((element) => element.defaultValue);
-          const previous = await root.locator('[data-out]').textContent();
-          await root.locator('[data-js]').fill(`${starter}\nfunction ${entry}(){ return { changed: true }; }`);
-          await root.locator('[data-run]').click();
-          await page.waitForFunction(({ id, previous }) => {
-            const text = document.querySelector(`[data-algo="${id}"] [data-out]`)?.textContent ?? '';
-            return text !== previous && !text.startsWith('PASS');
-          }, { id, previous });
-          await root.locator('[data-js]').fill(`function ${entry}(){ while(true){} }`);
-          await root.locator('[data-run]').click();
-          await page.waitForFunction((id) => (document.querySelector(`[data-algo="${id}"] [data-out]`)?.textContent ?? '').includes('熔断'), id);
-          await root.locator('[data-reset]').click();
-          assert.equal(await root.locator('[data-js]').inputValue(), starter);
-          await root.locator('[data-toggle]').click();
-          assert.equal(await root.getAttribute('data-collapsed'), 'true');
-          assert.equal(await root.locator('.wb-body').isHidden(), true);
-          assert.equal(await root.locator('.wb-tools').isHidden(), true, id);
+          const starter = await dock.locator('[data-js]').evaluate((element) => element.defaultValue);
+          const previous = await dock.locator('[data-out]').textContent();
+          await dock.locator('[data-js]').fill(`${starter}\nfunction ${entry}(){ return { changed: true }; }`);
+          await dock.locator('[data-run]').click();
+          await page.waitForFunction((prior) => {
+            const text = document.querySelector('[data-wb-dock] [data-out]')?.textContent ?? '';
+            return text !== prior && !text.startsWith('PASS');
+          }, previous);
+          await dock.locator('[data-js]').fill(`function ${entry}(){ while(true){} }`);
+          await dock.locator('[data-run]').click();
+          await page.waitForFunction(() => (document.querySelector('[data-wb-dock] [data-out]')?.textContent ?? '').includes('熔断'));
+          await dock.locator('[data-reset]').click();
+          assert.equal(await dock.locator('[data-js]').inputValue(), starter);
+          if (id === 'kmp') {
+            const edited = `${starter}\n/* keep */`;
+            await dock.locator('[data-js]').fill(edited);
+            const other = page.locator('[data-wb-trigger]').nth(1);
+            if (width === 1440) await other.click();
+            else await other.evaluate((element) => element.click());
+            await page.waitForFunction(() => document.querySelector('[data-wb-trigger][data-active="true"]')?.closest('[data-algo]')?.getAttribute('data-algo') !== 'kmp');
+            if (width === 1440) await trigger.click();
+            else await trigger.evaluate((element) => element.click());
+            await page.waitForFunction(() => document.querySelector('[data-wb-trigger][data-active="true"]')?.closest('[data-algo]')?.getAttribute('data-algo') === 'kmp');
+            assert.equal(await dock.locator('[data-js]').inputValue(), edited);
+            await dock.locator('[data-reset]').click();
+          }
+          if (width === 1440 && id === 'kmp') await page.keyboard.press('Escape');
+          else if (width === 1440 && id === 'dijkstra') await trigger.click();
+          else if (width !== 1440 && id === 'kmp') await page.locator('[data-wb-backdrop]').click({ position: { x: 20, y: 20 } });
+          else await dock.locator('[data-wb-close]').click();
+          await dock.waitFor({ state: 'hidden' });
+          assert.equal(await trigger.getAttribute('aria-expanded'), 'false', id);
+          assert.equal(await trigger.getAttribute('data-active'), null, id);
+          assert.equal(await page.evaluate(() => document.documentElement.classList.contains('wb-lock')), false, id);
+          const triggerH = await trigger.evaluate((node) => node.getBoundingClientRect().height);
+          assert.ok(triggerH >= 40 && triggerH <= 44, `${id} trigger ${triggerH}`);
           if (width === 1440) {
-            const closed = await root.evaluate((node) => node.getBoundingClientRect().height);
-            assert.ok(closed <= 42, `${id} closed ${closed}`);
-            if (id === 'kmp' || id === 'dijkstra' || id === 'rbt') samples.push({ width, theme, id, phase: 'closed', h: Math.round(closed * 10) / 10 });
+            assert.equal(await page.locator('[data-reading]').getAttribute('data-wb-open'), null, id);
+            const asideDisplay = await page.locator('.reading-aside').evaluate((node) => getComputedStyle(node).display);
+            assert.notEqual(asideDisplay, 'none', id);
           }
+          assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), 0, id);
         }
       }
       if (await page.locator('.toc a[data-heading]').count()) {
-        await page.locator('[data-workbench] [data-toggle]').first().click();
-        await page.waitForTimeout(200);
+        await page.locator('[data-wb-trigger]').first().click();
+        await page.waitForTimeout(400);
         const aligned = await page.evaluate(() => {
           const current = document.querySelector('.toc a[aria-current]');
           if (!current) return false;
