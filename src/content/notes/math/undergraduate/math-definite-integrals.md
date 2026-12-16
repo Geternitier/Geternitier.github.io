@@ -1,9 +1,10 @@
 ---
 title: "定积分"
-description: "整理定积分与微分的联系、反常积分和变限积分，以及曲线、曲面与重积分的计算。"
+description: "整理定积分与微分的联系、反常积分和变限积分，曲线、曲面与重积分的计算，以及定积分在几何和物理中的应用。"
 date: 2026-12-07
+updated: 2026-12-16
 category: math
-tags: ["反常积分", "变限积分", "曲线积分", "重积分", "曲面积分"]
+tags: ["反常积分", "变限积分", "曲线积分", "重积分", "曲面积分", "定积分的应用", "微元法"]
 topic: "本科"
 topicSlug: "undergraduate"
 order: 4
@@ -241,3 +242,249 @@ $f(x) = \frac{P(x)}{Q(x)}=\frac{a_0+a_1x+...+a_nx^n}{b_0+b_1x+...+b_mx^m}$
 3. 曲面积分$\int_\Sigma f\mathrm d\sigma=\int_\Sigma f|\vec e_u\times\vec e_v|\mathrm du\mathrm dv=\int_\Sigma f\sqrt{1+(z'_x)^2+(z'_y)^2}\mathrm dx\mathrm dy$。
 
 类似地，可以推广到$n$维空间。
+
+## 4. 定积分的应用
+
+定积分应用的常用方法为**微元法**：在区间$[a,b]$上取典型微元$\mathrm{d}U=f(x)\,\mathrm{d}x$，积分得总量$U=\int_{a}^{b}f(x)\,\mathrm{d}x$。
+
+### 几何应用
+
+#### 平面图形面积
+
+1. 直角坐标：
+
+   1. 由曲线$y=f_{1}(x),\;y=f_{2}(x)$与直线$x=a,\;x=b$围成的图形：
+
+      $$
+      A=\int_{a}^{b}|f_{2}(x)-f_{1}(x)|\,\mathrm{d}x
+      $$
+
+   2. 由曲线$x=g_{1}(y),\;x=g_{2}(y)$与直线$y=c,\;y=d$围成的图形：
+
+      $$
+      A=\int_{c}^{d}|g_{2}(y)-g_{1}(y)|\,\mathrm{d}y
+      $$
+
+2. 参数方程：曲线$\begin{cases}x=x(t)\\y=y(t)\end{cases}$（$t\in[\alpha,\beta]$，$y(t)\ge0$，$x(t)$单调）与$x$轴及$x=x(\alpha),\;x=x(\beta)$围成的图形：
+
+   $$
+   A=\left|\int_{\alpha}^{\beta}y(t)x'(t)\,\mathrm{d}t\right|
+   $$
+
+3. 极坐标：由曲线$r=r(\theta)$与射线$\theta=\alpha,\;\theta=\beta$围成的曲边扇形（面积微元$\mathrm{d}A=\frac{1}{2}r^{2}\,\mathrm{d}\theta$）：
+
+   $$
+   A=\frac{1}{2}\int_{\alpha}^{\beta}r^{2}(\theta)\,\mathrm{d}\theta
+   $$
+
+   - 若由两条曲线$r_{1}(\theta)\le r_{2}(\theta)$与$\theta=\alpha,\;\theta=\beta$围成，则
+
+     $$
+     A={\displaystyle\frac{1}{2}}\int_{\alpha}^{\beta}[r_{2}^{2}(\theta)-r_{1}^{2}(\theta)]\,\mathrm{d}\theta\text{。}
+     $$
+
+#### 曲线弧长
+
+光滑曲线弧$L$的弧微元为$\mathrm{d}s=\sqrt{(\mathrm{d}x)^{2}+(\mathrm{d}y)^{2}}$，弧长$s=\int_{L}\mathrm{d}s$：
+
+1. 直角坐标：$y=f(x),\;x\in[a,b]$，则
+
+   $$
+   s=\int_{a}^{b}\sqrt{1+[f'(x)]^{2}}\,\mathrm{d}x\text{。}
+   $$
+
+2. 参数方程：$\begin{cases}x=x(t)\\y=y(t)\end{cases},\;t\in[\alpha,\beta]$，则
+
+   $$
+   s=\int_{\alpha}^{\beta}\sqrt{[x'(t)]^{2}+[y'(t)]^{2}}\,\mathrm{d}t\text{。}
+   $$
+
+   - 空间曲线$\begin{cases}x=x(t)\\y=y(t)\\z=z(t)\end{cases}$推广为
+
+     $$
+     s=\int_{\alpha}^{\beta}\sqrt{[x'(t)]^{2}+[y'(t)]^{2}+[z'(t)]^{2}}\,\mathrm{d}t\text{。}
+     $$
+
+3. 极坐标：$r=r(\theta),\;\theta\in[\alpha,\beta]$，由$x=r\cos\theta,\;y=r\sin\theta$得$\mathrm{d}s=\sqrt{r^{2}(\theta)+[r'(\theta)]^{2}}\,\mathrm{d}\theta$，则
+
+   $$
+   s=\int_{\alpha}^{\beta}\sqrt{r^{2}(\theta)+[r'(\theta)]^{2}}\,\mathrm{d}\theta\text{。}
+   $$
+
+#### 旋转体的体积与表面积
+
+一般已知截面面积的立体：若过点$x\in[a,b]$且垂直于$x$轴的截面面积为$A(x)$，则体积$V=\int_{a}^{b}A(x)\,\mathrm{d}x$。
+
+**旋转体体积**：设连续曲线$y=f(x)\ge0$（$x\in[a,b]$）与$x$轴及直线$x=a,\;x=b$围成曲边梯形：
+
+1. 绕$x$轴旋转（圆盘法，体积微元$\mathrm{d}V=\pi y^{2}\,\mathrm{d}x$）：
+
+   $$
+   V_{x}=\pi\int_{a}^{b}[f(x)]^{2}\,\mathrm{d}x
+   $$
+
+2. 绕$y$轴旋转（柱壳法，$0\le a<b$，体积微元$\mathrm{d}V=2\pi xy\,\mathrm{d}x$）：
+
+   $$
+   V_{y}=2\pi\int_{a}^{b}xf(x)\,\mathrm{d}x
+   $$
+
+   - 若由$x=g(y)\ge0$（$y\in[c,d]$）绕$y$轴旋转，同理有$V_{y}=\pi\int_{c}^{d}[g(y)]^{2}\,\mathrm{d}y$。
+
+3. 绕一般直线$Ax+By+C=0$（平面区域$D$位于直线同侧，古尔丁第二定理）：
+
+   $$
+   V=2\pi\iint_{D}d(x,y)\,\mathrm{d}\sigma=2\pi d_{C}A
+   $$
+
+   其中$d(x,y)$为点$(x,y)$到旋转轴的距离，$d_{C}$为区域$D$形心到旋转轴的距离，$A$为$D$的面积。
+
+**旋转曲面表面积**（侧面积）：设光滑曲线弧$L$位于旋转轴同侧，弧微元为$\mathrm{d}s$：
+
+1. 绕$x$轴旋转（侧面积微元$\mathrm{d}S=2\pi|y|\,\mathrm{d}s$）：$S_{x}=2\pi\int_{L}|y|\,\mathrm{d}s$：
+
+   1. 直角坐标$y=f(x)\ge0$：
+
+      $$
+      S_{x}=2\pi\int_{a}^{b}f(x)\sqrt{1+[f'(x)]^{2}}\,\mathrm{d}x\text{；}
+      $$
+
+   2. 参数方程$x=x(t),\;y=y(t)$：
+
+      $$
+      S_{x}=2\pi\int_{\alpha}^{\beta}|y(t)|\sqrt{[x'(t)]^{2}+[y'(t)]^{2}}\,\mathrm{d}t\text{；}
+      $$
+
+   3. 极坐标$r=r(\theta)$：
+
+      $$
+      S_{x}=2\pi\int_{\alpha}^{\beta}|r(\theta)\sin\theta|\sqrt{r^{2}(\theta)+[r'(\theta)]^{2}}\,\mathrm{d}\theta\text{。}
+      $$
+
+2. 绕$y$轴旋转（侧面积微元$\mathrm{d}S=2\pi|x|\,\mathrm{d}s$）：$S_{y}=2\pi\int_{L}|x|\,\mathrm{d}s$，代入相应弧微元即可。
+
+3. 绕一般直线（古尔丁第一定理）：$S=2\pi d_{C}s$，其中$d_{C}$为曲线$L$形心到旋转轴的距离，$s$为弧长。
+
+### 物理应用
+
+#### 形心、重心与质心
+
+1. 概念区分：
+
+   - **质心**：质量分布的加权平均位置，由质量密度$\rho$决定；
+
+   - **重心**：物体所受重力的等效作用点，在均匀重力场中与质心重合；
+
+   - **形心**：纯几何中心，物体密度均匀（$\rho$为常数）时，质心、重心与形心重合。
+
+2. 质心一般公式：记质量微元为$\mathrm{d}m$，总质量$M=\int\mathrm{d}m$，则质心$(\bar{x},\bar{y})$（三维同理加$\bar{z}$）为
+
+   $$
+   \begin{aligned}
+   \bar{x}&=\frac{\int x\,\mathrm{d}m}{\int\mathrm{d}m},\\
+   \bar{y}&=\frac{\int y\,\mathrm{d}m}{\int\mathrm{d}m}\text{。}
+   \end{aligned}
+   $$
+
+3. 常见情形（均匀物体密度$\rho$约去，即得形心）：
+
+   1. 细杆（$[a,b]$，线密度$\rho(x)$）：
+
+      $$
+      \bar{x}={\displaystyle\frac{\int_{a}^{b}x\rho(x)\,\mathrm{d}x}{\int_{a}^{b}\rho(x)\,\mathrm{d}x}}\text{。}
+      $$
+
+   2. 均匀平面曲线弧$L$（弧长$s=\int_{L}\mathrm{d}s$）：
+
+      $$
+      \begin{aligned}
+      \bar{x}&={\displaystyle\frac{1}{s}}\int_{L}x\,\mathrm{d}s,\\
+      \bar{y}&={\displaystyle\frac{1}{s}}\int_{L}y\,\mathrm{d}s
+      \end{aligned}\text{。}
+      $$
+
+   3. 均匀平面区域$D$（面积$A=\iint_{D}\mathrm{d}\sigma$）：
+
+      $$
+      \begin{aligned}
+      \bar{x}&={\displaystyle\frac{1}{A}}\iint_{D}x\,\mathrm{d}\sigma,\\
+      \bar{y}&={\displaystyle\frac{1}{A}}\iint_{D}y\,\mathrm{d}\sigma
+      \end{aligned}\text{。}
+      $$
+
+   4. 均匀曲边梯形$0\le y\le f(x),\;x\in[a,b]$（竖条微元$\mathrm{d}A=f(x)\,\mathrm{d}x$，微元形心$(x,\frac{1}{2}f(x))$）：
+
+      $$
+      \begin{aligned}
+      \bar{x}&=\frac{\int_{a}^{b}xf(x)\,\mathrm{d}x}{\int_{a}^{b}f(x)\,\mathrm{d}x},\\
+      \bar{y}&=\frac{\frac{1}{2}\int_{a}^{b}[f(x)]^{2}\,\mathrm{d}x}{\int_{a}^{b}f(x)\,\mathrm{d}x}
+      \end{aligned}
+      $$
+
+      - 若由$f_{1}(x)\le y\le f_{2}(x)$围成，分子分别替换为$x[f_{2}(x)-f_{1}(x)]$与$\frac{1}{2}([f_{2}(x)]^{2}-[f_{1}(x)]^{2})$。
+
+#### 变力做功
+
+1. 直线运动：物体沿$x$轴由$x=a$移至$x=b$，沿运动方向受变力$F(x)$作用，做功微元$\mathrm{d}W=F(x)\,\mathrm{d}x$，总功$W=\int_{a}^{b}F(x)\,\mathrm{d}x$。
+
+2. 曲线运动：质点在变力场$\mathbf{F}$作用下沿曲线$L$运动，做功微元$\mathrm{d}W=\mathbf{F}\cdot\mathrm{d}\mathbf{s}$，总功$W=\int_{L}\mathbf{F}\cdot\mathrm{d}\mathbf{s}$。
+
+#### 抽水做功
+
+设液体密度为$\rho$，重力加速度为$g$，沿竖直方向建立坐标轴，液层分布区间为$[a,b]$：
+
+1. 在位置$x$处取厚度为$\mathrm{d}x$、水平截面积为$A(x)$的薄液层，其重力微元为$\mathrm{d}G=\rho gA(x)\,\mathrm{d}x$；
+
+2. 将该液层提升至出口高度的竖直位移记为$h(x)$，做功微元$\mathrm{d}W=\rho gh(x)A(x)\,\mathrm{d}x$；
+
+3. 抽水总功为$W=\int_{a}^{b}\rho gh(x)A(x)\,\mathrm{d}x$。
+
+   - 物理意义上等价于将全部液体质量集中于质心处提升至出口所做的功：$W=Mgh_{C}$。
+
+#### 静水压力
+
+设液体密度为$\rho$，重力加速度为$g$，深度$h$处液体压强为$p=\rho gh$（同深度各方向压强相等）。
+
+1. 竖直平面薄板：取$x$轴竖直向下（水面为$x=0$），薄板位于深度区间$[a,b]$，在深度$x$处水平宽度为$l(x)$，面积微元$\mathrm{d}A=l(x)\,\mathrm{d}x$，压力微元$\mathrm{d}F=\rho gx\,l(x)\,\mathrm{d}x$，总静水压力为
+
+   $$
+   F=\int_{a}^{b}\rho gx\,l(x)\,\mathrm{d}x=\rho g\bar{x}A
+   $$
+
+   即等于薄板形心处的压强与薄板面积之积。
+
+2. 倾斜平面薄板：若薄板与水面成倾角$\theta$，沿板面向下取坐标$u$，深度$h(u)=u\sin\theta$，则
+
+   $$
+   F=\int_{a}^{b}\rho gh(u)l(u)\,\mathrm{d}u\text{。}
+   $$
+
+#### 力矩
+
+1. **力的力矩**：力微元$\mathrm{d}F$对支点或转轴的力臂为$r(x)$，力矩微元$\mathrm{d}M=r(x)\,\mathrm{d}F$，总力矩$M=\int_{a}^{b}r(x)\,\mathrm{d}F$：
+
+   - 连续分布载荷$q(x)$对点$x_{0}$的力矩：
+
+     $$
+     M=\int_{a}^{b}(x-x_{0})q(x)\,\mathrm{d}x\text{；}
+     $$
+
+   - 静水压力对水面或底边的力矩：
+
+     $$
+     M=\int_{a}^{b}r(x)\cdot\rho gx\,l(x)\,\mathrm{d}x\text{。}
+     $$
+
+2. **静矩**（一阶质量矩）：质量微元$\mathrm{d}m$对$x$轴、$y$轴的静矩分别为$M_{x}=\int y\,\mathrm{d}m,\;M_{y}=\int x\,\mathrm{d}m$，由此质心坐标满足$\bar{x}={\displaystyle\frac{M_{y}}{M}},\;\bar{y}={\displaystyle\frac{M_{x}}{M}}$。
+
+3. **转动惯量**（二阶质量矩）：质量微元$\mathrm{d}m$到转轴距离为$r$，转动惯量$I=\int r^{2}\,\mathrm{d}m$：
+
+   - 对$x$轴、$y$轴及原点的转动惯量分别为
+
+     $$
+     \begin{aligned}
+     I_{x}&=\int y^{2}\,\mathrm{d}m,\\
+     I_{y}&=\int x^{2}\,\mathrm{d}m,\\
+     I_{O}&=\int(x^{2}+y^{2})\,\mathrm{d}m=I_{x}+I_{y}
+     \end{aligned}\text{。}
+     $$
