@@ -65,6 +65,7 @@ export default function rehypeNoteMetrics() {
     const prose = [];
 
     function visit(node) {
+      if (node.name === 'AlgoWorkbench' || node.tagName === 'AlgoWorkbench') return;
       const properties = node.properties ?? {};
       const classes = properties.className ?? [];
       if (classes.includes('katex') || classes.includes('katex-error')) {

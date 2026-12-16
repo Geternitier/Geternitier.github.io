@@ -23,7 +23,7 @@ const undergraduate = [
 }));
 const categoryRoutes = ['/categories/', '/categories/math/', '/categories/math/advanced-algebra/',
   '/categories/cs/', '/categories/cs/computer-networks/', '/categories/cs/computer-systems/',
-  '/categories/politics/', '/categories/politics/teaching/', undergraduateRoute];
+  '/categories/politics/', '/categories/politics/teaching/', '/categories/cs/data-structures/', undergraduateRoute];
 const linearAlgebraAlias = '/categories/math/linear-algebra/';
 const directoryDescriptions = [site, ...Object.values(rankMetadata), ...Object.values(topics)].map(({ description }) => description);
 const politics = [
@@ -636,7 +636,7 @@ try {
   const response = await fetch($('/search-index.json'));
   assert.equal(response.status, 200);
   const entries = await response.json();
-  assert.equal(entries.length, 22 + undergraduate.length);
+  assert.equal(entries.length, 28 + undergraduate.length);
   const mathEntries = entries.filter(({ topic }) => topic === '本科').sort((a, b) => a.bankCode.localeCompare(b.bankCode));
   assert.deepEqual(mathEntries.map(({ title, url, address, category }) => [title, url, address, category]),
     undergraduate.map(({ title, url, bank }) => [title, url, 'RK0·CHP1·' + bank, '数学']));
@@ -676,7 +676,7 @@ try {
         }
       }
       assert.deepEqual(totals.images.map(({ name }) => name).sort(), expectedDiagrams);
-      assert.deepEqual([totals.csNotes, totals.images.length, totals.captions, originalFormulas], [11, 60, 31, 3034]);
+      assert.deepEqual([totals.csNotes, totals.images.length, totals.captions, originalFormulas], [17, 86, 36, 3550]);
       if (theme === 'dark') diagrams = totals.images;
       const contrast = theme === 'dark' ? await contrastAndPrint(page, chart) : undefined;
       console.log(JSON.stringify({ origin, width, theme, notes: entries.length, ...totals, images: totals.images.length, contrast }));

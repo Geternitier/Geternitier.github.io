@@ -1,27 +1,63 @@
-const hasClass = (node, name) => node.properties?.className?.includes(name);
+function classList(node) {
+  const names = [];
+  const value = node.properties?.className ?? node.properties?.class;
+  if (Array.isArray(value)) names.push(...value.flatMap((item) => String(item).split(/\s+/)));
+  else if (typeof value === 'string') names.push(...value.split(/\s+/));
+  for (const attribute of node.attributes ?? []) {
+    if (attribute.name !== 'class' && attribute.name !== 'className') continue;
+    const raw = typeof attribute.value === 'string' ? attribute.value : attribute.value?.value;
+    if (typeof raw === 'string') names.push(...raw.split(/\s+/));
+  }
+  return names.filter(Boolean);
+}
+
+function readAttr(node, name) {
+  const propertyName = name === 'aria-labelledby' ? 'ariaLabelledBy' : name === 'aria-label' ? 'ariaLabel' : name;
+  const property = node.properties?.[propertyName];
+  if (Array.isArray(property)) return property.map(String).join(' ');
+  if (property != null && property !== false) return String(property);
+  const attribute = node.attributes?.find((item) => item.name === name);
+  if (!attribute) return '';
+  return typeof attribute.value === 'string' ? attribute.value : attribute.value?.value ?? '';
+}
+
+function writeAttr(node, name, value) {
+  if (node.properties) {
+    if (name === 'aria-labelledby') node.properties.ariaLabelledBy = [value];
+    else node.properties[name] = value;
+    return;
+  }
+  node.attributes ??= [];
+  const attribute = node.attributes.find((item) => item.name === name);
+  if (attribute) attribute.value = value;
+  else node.attributes.push({ type: 'mdxJsxAttribute', name, value });
+}
+
+const hasClass = (node, name) => classList(node).includes(name);
 const isTable = (node) => node.tagName === 'table';
 
 export default function rehypeNoteTables() {
   return (tree) => {
     const ids = new Set();
     function collectIds(node) {
-      if (node.properties?.id) ids.add(node.properties.id);
+      const id = readAttr(node, 'id');
+      if (id) ids.add(id);
       node.children?.forEach(collectIds);
     }
     collectIds(tree);
 
     let nextId = 1;
     function labelTable(table, caption) {
-      if (table.properties.ariaLabel || table.properties.ariaLabelledBy) return;
-      if (!caption.properties.id) {
-        let id;
+      if (readAttr(table, 'aria-label') || readAttr(table, 'aria-labelledby')) return;
+      let id = readAttr(caption, 'id');
+      if (!id) {
         do {
           id = 'note-table-caption-' + nextId++;
         } while (ids.has(id));
-        caption.properties.id = id;
+        writeAttr(caption, 'id', id);
         ids.add(id);
       }
-      table.properties.ariaLabelledBy = [caption.properties.id];
+      writeAttr(table, 'aria-labelledby', id);
     }
 
     function formatTables(parent) {

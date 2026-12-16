@@ -13,6 +13,8 @@ const surfaces = {
   '#f0fdfa': '#1c3433', '#f5fefc': '#1b2d2c', '#bbe1de': '#2a4c47', '#b6dfdb': '#2b504a',
   '#fffbeb': '#392e20', '#fffcf0': '#30291f', '#fffcf2': '#28241e', '#f3d3af': '#533e24', '#f4d6b4': '#594225',
   '#fff1f2': '#3d292e', '#f5f3ff': '#302a3c',
+  '#f8fbff': '#1d2734', '#f9fbff': '#202b39', '#fbfcfd': '#23272d',
+  '#f8fefc': '#1b2d2c', '#fffdf4': '#28241e',
 };
 
 const foreground = {
@@ -28,6 +30,7 @@ const foreground = {
   '#b86505': '#e9bc7a', '#c36b05': '#e5b46e', '#d97706': '#dcb673', '#e39944': '#b68f5f',
   '#bf193d': '#f4a2ac', '#ca1a41': '#f3a4ad', '#e11d48': '#eca0ac', '#e85676': '#c98797', '#ea617f': '#bd7d8d',
   '#6931c9': '#ceb5eb', '#7034d5': '#ceb0f2', '#7c3aed': '#c7adf3', '#9d6bf2': '#9c83bf',
+  '#6ebfb8': '#8fc9c2', '#b089f4': '#c3b0e4', '#e4a051': '#e0b06a', '#e8ad6a': '#e6c48a',
 };
 
 const lightLabels = { '#ffffff': '#f5e9cc', '#eff6ff': '#e3edff', '#d5dde7': '#d5dde7' };

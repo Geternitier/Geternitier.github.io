@@ -1,0 +1,190 @@
+---
+import { algorithms } from '../data/ds-algorithms/index.ts';
+
+interface Props {
+  id: string;
+  defaultOpen?: boolean;
+}
+
+const { id, defaultOpen = false } = Astro.props;
+const spec = algorithms[id];
+if (!spec) throw new Error(`Unknown algorithm: ${id}`);
+const sample = JSON.stringify(spec.cases[0]?.input ?? {}, null, 2);
+---
+
+<section
+  class="workbench"
+  data-workbench
+  data-algo={spec.id}
+  data-entry={spec.entry}
+  data-args={spec.argOrder.join(',')}
+  data-viz={spec.visualizer ?? ''}
+  data-collapsed={defaultOpen ? 'false' : 'true'}
+>
+  <button class="wb-header" type="button" data-toggle aria-expanded={defaultOpen ? 'true' : 'false'}>
+    <span class="wb-badge">TESTBENCH</span>
+    <span class="wb-name">{spec.title}</span>
+    <svg class="wb-chevron" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M6 9l6 6 6-6"></path>
+    </svg>
+  </button>
+  <div class="wb-body" hidden={!defaultOpen}>
+    <div class="wb-toolbar">
+      <div class="wb-tabs">
+        <button type="button" data-lang="js" aria-pressed="true">JS</button>
+        <button type="button" data-lang="cpp" aria-pressed="false">C++</button>
+      </div>
+      <button class="wb-icon" type="button" data-reset aria-label="重置代码" title="重置代码">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.7"></path><path d="M4 4v5h5"></path></svg>
+      </button>
+      <button class="wb-icon" type="button" data-copy aria-label="复制代码" title="复制代码">
+        <svg data-copy-icon viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="11" height="11" rx="2"></rect><path d="M5 15V5h10"></path></svg>
+        <svg data-check-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg>
+      </button>
+      <button class="wb-go" type="button" data-run aria-label="运行">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l12 7-12 7z"></path></svg>
+        <span>运行</span>
+      </button>
+      <button class="wb-go" type="button" data-all aria-label="全测">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l4 4L19 6"></path></svg>
+        <span>全测</span>
+      </button>
+    </div>
+    <div class="wb-code">
+      <pre class="wb-gutter" aria-hidden="true"></pre>
+      <textarea class="wb-js" data-js spellcheck="false" aria-label="代码">{spec.starterJs}</textarea>
+      <pre class="wb-cpp" data-cpp hidden>{spec.referenceCpp}</pre>
+    </div>
+    <div class="wb-stage">
+      <div class="wb-input">
+        <select data-case aria-label="用例"></select>
+        <textarea class="wb-json" data-input spellcheck="false" aria-label="输入">{sample}</textarea>
+      </div>
+      {spec.visualizer && (
+        <div class="wb-viz">
+          <p class="wb-viz-note" data-viz-note></p>
+          <svg class="wb-svg" data-viz role="img" aria-label={spec.title}></svg>
+        </div>
+      )}
+    </div>
+    <pre class="wb-out" data-out></pre>
+    <textarea hidden data-cases>{JSON.stringify(spec.cases)}</textarea>
+  </div>
+</section>
+
+<script>
+  import { deepEqual, execute, safeStringify } from '../lib/algo-runner.ts';
+  import { paintWorkbench } from '../lib/algo-visualizer.ts';
+
+  function linesOf(value: string) {
+    const count = Math.max(value.split('\n').length, 1);
+    return Array.from({ length: count }, (_, index) => String(index + 1)).join('\n');
+  }
+
+  function readInput(area: HTMLTextAreaElement) {
+    return JSON.parse(area.value) as unknown;
+  }
+
+  function argsOf(root: HTMLElement, input: Record<string, unknown>) {
+    const names = root.dataset.args ? root.dataset.args.split(',').filter(Boolean) : [];
+    return names.map((name) => input[name]);
+  }
+
+  function show(out: HTMLElement, lines: Array<string | null | undefined>) {
+    out.textContent = lines.filter((line) => line != null).join('\n');
+  }
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-workbench]')) {
+    const js = root.querySelector<HTMLTextAreaElement>('[data-js]')!;
+    const cpp = root.querySelector<HTMLElement>('[data-cpp]')!;
+    const gutter = root.querySelector<HTMLElement>('.wb-gutter')!;
+    const input = root.querySelector<HTMLTextAreaElement>('[data-input]')!;
+    const out = root.querySelector<HTMLElement>('[data-out]')!;
+    const svg = root.querySelector<SVGSVGElement>('svg.wb-svg');
+    const note = root.querySelector<HTMLElement>('[data-viz-note]');
+    const select = root.querySelector<HTMLSelectElement>('[data-case]')!;
+    const body = root.querySelector<HTMLElement>('.wb-body')!;
+    const toggle = root.querySelector<HTMLButtonElement>('[data-toggle]')!;
+    const cases = JSON.parse(root.querySelector<HTMLTextAreaElement>('[data-cases]')!.value) as Array<{
+      name: string;
+      input: Record<string, unknown>;
+      expected: unknown;
+    }>;
+    let result: unknown = null;
+
+    const paint = () => {
+      if (!svg || !note || !root.dataset.viz) return;
+      try { paintWorkbench(svg, note, root.dataset.algo ?? '', readInput(input), result); }
+      catch { note.textContent = '无法绘制'; svg.replaceChildren(); }
+    };
+    const gutterSync = () => { gutter.textContent = linesOf(js.value); };
+    gutterSync();
+    cases.forEach((item, index) => {
+      const option = document.createElement('option');
+      option.value = String(index);
+      option.textContent = item.name;
+      select.append(option);
+    });
+    const custom = document.createElement('option');
+    custom.value = 'custom';
+    custom.textContent = '自定义';
+    select.append(custom);
+
+    toggle.addEventListener('click', () => {
+      const open = toggle.getAttribute('aria-expanded') !== 'true';
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      root.dataset.collapsed = open ? 'false' : 'true';
+      if (open) body.removeAttribute('hidden');
+      else body.setAttribute('hidden', '');
+    });
+    root.querySelectorAll<HTMLButtonElement>('[data-lang]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const cppMode = button.dataset.lang === 'cpp';
+        root.querySelectorAll('[data-lang]').forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
+        js.hidden = cppMode;
+        gutter.hidden = cppMode;
+        if (cppMode) cpp.removeAttribute('hidden');
+        else cpp.setAttribute('hidden', '');
+      });
+    });
+    js.addEventListener('input', gutterSync);
+    js.addEventListener('scroll', () => { gutter.scrollTop = js.scrollTop; });
+    input.addEventListener('input', () => { select.value = 'custom'; result = null; paint(); });
+    select.addEventListener('change', () => {
+      if (select.value === 'custom') return;
+      input.value = JSON.stringify(cases[Number(select.value)].input, null, 2);
+      result = null;
+      paint();
+    });
+    root.querySelector<HTMLButtonElement>('[data-reset]')!.addEventListener('click', () => { js.value = js.defaultValue; gutterSync(); });
+    root.querySelector<HTMLButtonElement>('[data-copy]')!.addEventListener('click', async () => {
+      const button = root.querySelector<HTMLButtonElement>('[data-copy]')!;
+      try { await navigator.clipboard.writeText(js.hidden ? cpp.textContent ?? '' : js.value); }
+      catch { return; }
+      button.classList.add('is-copied');
+      window.setTimeout(() => button.classList.remove('is-copied'), 1500);
+    });
+    root.querySelector<HTMLButtonElement>('[data-run]')!.addEventListener('click', async () => {
+      let data;
+      try { data = readInput(input); }
+      catch { show(out, ['无法读取']); return; }
+      const outcome = await execute(js.value, root.dataset.entry ?? '', argsOf(root, data as Record<string, unknown>));
+      result = outcome.ok ? outcome.value : null;
+      paint();
+      const selected = select.value === 'custom' ? null : cases[Number(select.value)];
+      const verdict = !outcome.ok ? null : selected ? (deepEqual(outcome.value, selected.expected) ? 'PASS' : 'FAIL') : null;
+      show(out, [verdict, outcome.ok ? safeStringify(outcome.value) : outcome.error, ...outcome.logs]);
+    });
+    root.querySelector<HTMLButtonElement>('[data-all]')!.addEventListener('click', async () => {
+      const lines: string[] = [];
+      for (const item of cases) {
+        const outcome = await execute(js.value, root.dataset.entry ?? '', argsOf(root, item.input));
+        const verdict = outcome.ok && deepEqual(outcome.value, item.expected) ? 'PASS' : 'FAIL';
+        lines.push(`${item.name} ${verdict}`);
+        if (!outcome.ok && outcome.error) lines.push(outcome.error);
+      }
+      show(out, lines);
+    });
+    paint();
+  }
+</script>

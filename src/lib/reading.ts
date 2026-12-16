@@ -176,6 +176,7 @@ document.fonts.ready.then(() => {
 });
 
 for (const pre of prose.querySelectorAll<HTMLPreElement>('pre')) {
+  if (pre.closest('[data-workbench]')) continue;
   const code = pre.querySelector('code');
   if (!code) continue;
   const shell = document.createElement('div');

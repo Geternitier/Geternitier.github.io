@@ -4,6 +4,7 @@ import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 import remarkCjkFriendly from 'remark-cjk-friendly';
 import remarkMath from 'remark-math';
+import remarkMdxMathBraces from './src/utils/remark-mdx-math-braces.mjs';
 import rehypeKatex from 'rehype-katex';
 import rehypeCjkSpacing from './src/utils/rehype-cjk-spacing.mjs';
 import rehypeNoteMetrics from './src/utils/rehype-note-metrics.mjs';
@@ -17,7 +18,7 @@ export default defineConfig({
   integrations: [mdx(), sitemap()],
   markdown: {
     // Applied to Markdown and MDX after built-in remark-gfm. CJK emphasis runs before math.
-    remarkPlugins: [remarkCjkFriendly, remarkMath],
+    remarkPlugins: [remarkCjkFriendly, remarkMdxMathBraces, remarkMath],
     remarkRehype: {
       footnoteLabel: '脚注',
       footnoteBackLabel: '返回正文',

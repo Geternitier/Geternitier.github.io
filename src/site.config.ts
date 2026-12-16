@@ -49,6 +49,7 @@ export const topics: Readonly<Record<string, TopicMetadata>> = {
   probability: { name: '概率论与数理统计', english: 'Probability and Statistics', description: '随机变量、分布、极限定理与统计推断。' },
   'computer-networks': { name: '计算机网络', english: 'Computer Networks', description: '沿五层协议栈自底向上，梳理物理传输、介质访问、路由转发、可靠传输与应用层协议。' },
   'computer-systems': { name: '计算机系统', english: 'Computer Systems', description: '贯通数字电路、存储层次、指令流水线与操作系统，理解软硬件协同工作的底层机制。' },
+  'data-structures': { name: '数据结构', english: 'Data Structures', description: '梳理线性表、树、图、查找与排序的核心结构、性质与算法实现。' },
   teaching: { name: '教学', english: 'Teaching', description: '按考研政治五科梳理基本理论、历史进程、思想道德与法治。' },
   optimization: { name: '优化理论', english: 'Optimization', description: '凸分析、迭代方法与非凸优化。' },
   'deep-learning': { name: '深度学习', english: 'Deep Learning', description: '表示学习、注意力机制与模型训练。' },
