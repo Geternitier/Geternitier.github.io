@@ -68,7 +68,7 @@ try {
         words: node.dataset.words,
         benches: node.dataset.benches,
       }));
-      assert.deepEqual(inventory, { ranks: '3', chips: '6', banks: '39', words: '164898', benches: '41' });
+      assert.deepEqual(inventory, { ranks: '3', chips: '6', banks: '39', words: '166293', benches: '41' });
       assert.equal(await page.locator('.home-rank').count(), 3);
       assert.equal(await page.locator('a.home-topic').count(), 6);
       assert.equal(await page.locator('.home-bank').count(), 39);
@@ -78,7 +78,7 @@ try {
       }));
       assert.ok(boxes.every((box) => box.every(Boolean)), `${width} ranks ${JSON.stringify(boxes)}`);
       assert.equal(await page.locator('.home-rows li:not([hidden])').count(), 7);
-      assert.equal(await page.locator('.home-rows li:not([hidden]) strong').first().innerText(), '定积分');
+      assert.equal(await page.locator('.home-rows li:not([hidden]) strong').first().innerText(), '存储');
 
       await page.locator('.scroll-cue').click();
       await page.waitForFunction(() => scrollY > 40);

@@ -46,7 +46,9 @@ const solid = {
 const pathOverrides = {
   'computer-systems/fig-4-4.svg': { '#1e293b': '#dcb673' },
 };
-const supportedElements = new Set(['svg', 'defs', 'g', 'clipPath', 'path', 'use', 'title', 'desc']);
+const labels = new Set(['use', 'text', 'tspan']);
+const paintable = new Set([...labels, 'path', 'rect', 'line', 'circle', 'ellipse', 'polygon', 'polyline', 'marker']);
+const supportedElements = new Set(['svg', 'defs', 'g', 'clipPath', 'title', 'desc', ...paintable]);
 
 function colorRules(source, name) {
   const rules = new Set();
@@ -55,12 +57,12 @@ function colorRules(source, name) {
     if (!supportedElements.has(element) || /\sstyle\s*=/i.test(tag[0])) return;
     for (const [, property, , original] of tag[0].matchAll(/\s(fill|stroke)\s*=\s*(["'])(.*?)\2/g)) {
       if (original === 'none') continue;
-      if (element !== 'path' && element !== 'use') return;
+      if (!paintable.has(element)) return;
       const color = original.toLowerCase();
       const overrides = pathOverrides[name];
       const replacement = property === 'stroke'
         ? foreground[color]
-        : element === 'use' ? (lightLabels[color] ?? foreground[color])
+        : labels.has(element) ? (lightLabels[color] ?? foreground[color])
           : (overrides?.[color] ?? surfaces[color] ?? solid[color] ?? foreground[color]);
       if (!replacement) return;
       rules.add(`${element}[${property}="${original}"]{${property}:${replacement}}`);

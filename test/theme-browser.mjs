@@ -560,7 +560,8 @@ async function diagramPixels(page, entries) {
 async function sampleLabelContrast(page) {
   const diagrams = [
     'computer-networks/fig-1-2.svg', 'computer-networks/fig-3-1.svg',
-    'computer-systems/fig-3-1.svg', 'computer-systems/fig-3-3.svg', 'computer-systems/fig-4-1.svg',
+    ...[1, 2, 3, 4, 5].map((id) => 'computer-systems/fig-3-' + id + '.svg'),
+    'computer-systems/fig-4-1.svg',
   ];
   return page.evaluate(async (diagrams) => {
     function luminance(data, index) {
@@ -593,9 +594,11 @@ async function sampleLabelContrast(page) {
       const markup = await fetch('/images/cs-themed/' + name).then((response) => response.text());
       const svg = new DOMParser().parseFromString(markup.replace('@media (prefers-color-scheme:dark)', '@media all'), 'image/svg+xml').documentElement;
       const background = svg.cloneNode(true);
-      background.querySelectorAll('use').forEach((label) => label.remove());
+      background.querySelectorAll('use, text').forEach((label) => label.remove());
       const mask = svg.cloneNode(true);
-      mask.querySelectorAll('g path').forEach((shape) => shape.remove());
+      mask.querySelectorAll('path, rect, line, circle, ellipse, polygon, polyline').forEach((shape) => {
+        if (!shape.closest('defs')) shape.remove();
+      });
       const [ink, paper, glyphs] = await Promise.all([rasterize(svg), rasterize(background), rasterize(mask, true)]);
       let core = 0;
       let readable = 0;
@@ -674,7 +677,7 @@ try {
         }
       }
       assert.deepEqual(totals.images.map(({ name }) => name).sort(), expectedDiagrams);
-      assert.deepEqual([totals.csNotes, totals.images.length, totals.captions, originalFormulas], [17, 86, 36, 3550]);
+      assert.deepEqual([totals.csNotes, totals.images.length, totals.captions, originalFormulas], [17, 88, 36, 3542]);
       if (theme === 'dark') diagrams = totals.images;
       const contrast = theme === 'dark' ? await contrastAndPrint(page, chart) : undefined;
       console.log(JSON.stringify({ origin, width, theme, notes: entries.length, ...totals, images: totals.images.length, contrast }));
