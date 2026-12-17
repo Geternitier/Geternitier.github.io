@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="566" viewBox="0 0 600 566" font-family="Arial, Microsoft YaHei, sans-serif" font-weight="500" text-anchor="middle" stroke-linecap="round" stroke-linejoin="round">
+  <title>虚拟文件系统对象关系与读调用</title>
+  <rect x="20" y="15" width="560" height="42" rx="6" fill="#eff6ff" stroke="#1e40af" stroke-width="1.6"/>
+  <text x="300" y="42.5" fill="#1e293b" font-size="19">POSIX     open  /  read  /  write  /  close</text>
+  <path d="M300 57V84m-5 -7 5 7 5 -7" fill="none" stroke="#1e40af" stroke-width="2"/>
+  <rect x="13" y="86" width="574" height="318" rx="6" fill="#eff6ff" stroke="#1e40af" stroke-width="1.6"/>
+  <text x="300" y="118.1" fill="#1e293b" font-size="21">VFS · 内核对象</text>
+  <rect x="32" y="149" width="232" height="42" rx="6" fill="#f0fdfa" stroke="#0a766d" stroke-width="1.6"/>
+  <text x="148" y="176.5" fill="#1e293b" font-size="19">File · 打开实例</text>
+  <rect x="336" y="149" width="232" height="42" rx="6" fill="#f0fdfa" stroke="#0a766d" stroke-width="1.6"/>
+  <text x="452" y="176.5" fill="#1e293b" font-size="19">Dentry · 名字</text>
+  <path d="M264 170H334m-7 -5 7 5 -7 5" fill="none" stroke="#0a766d" stroke-width="2"/>
+  <text x="148" y="220.8" fill="#1e293b" font-size="17">偏移 f_pos</text>
+  <text x="452" y="220.8" fill="#1e293b" font-size="17">目录项缓存 dcache</text>
+  <path d="M452 235V266m-5 -7 5 7 5 -7" fill="none" stroke="#1e40af" stroke-width="2"/>
+  <path d="M264 182L334 284m-9 -4 9 4 -1 -10" fill="none" stroke="#1e40af" stroke-width="2"/>
+  <rect x="336" y="268" width="232" height="42" rx="6" fill="#f0fdfa" stroke="#0a766d" stroke-width="1.6"/>
+  <text x="452" y="295.5" fill="#1e293b" font-size="19">Inode · 文件实体</text>
+  <path d="M336 289H266m7 -5 -7 5 7 5" fill="none" stroke="#0a766d" stroke-width="2"/>
+  <rect x="32" y="268" width="232" height="42" rx="6" fill="#f0fdfa" stroke="#0a766d" stroke-width="1.6"/>
+  <text x="148" y="295.5" fill="#1e293b" font-size="19">Superblock · 文件系统</text>
+  <text x="300" y="362.5" fill="#1e293b" font-size="19">file_operations  按操作表分派</text>
+  <path d="M300 375V435m-5 -7 5 7 5 -7" fill="none" stroke="#1e40af" stroke-width="2"/>
+  <rect x="20" y="437" width="560" height="42" rx="6" fill="#eff6ff" stroke="#1e40af" stroke-width="1.6"/>
+  <text x="300" y="464.5" fill="#1e293b" font-size="19">ext4   /   NTFS   /   FAT32   /   NFS   /   procfs</text>
+  <path d="M300 479V508m-5 -7 5 7 5 -7" fill="none" stroke="#1e40af" stroke-width="2"/>
+  <rect x="20" y="510" width="560" height="42" rx="6" fill="#f0fdfa" stroke="#0a766d" stroke-width="1.6"/>
+  <text x="300" y="537.1" fill="#1e293b" font-size="18">普通磁盘文件 · 页缓存未命中时调用块设备驱动</text>
+</svg>

@@ -489,8 +489,9 @@ async function contrastAndPrint(page, chart) {
 
 async function diagramPixels(page, entries) {
   const pixels = [];
-  for (let offset = 0; offset < entries.length; offset += 8) {
-    const batch = entries.slice(offset, offset + 8);
+  const batchSize = 6;
+  for (let offset = 0; offset < entries.length; offset += batchSize) {
+    const batch = entries.slice(offset, offset + batchSize);
     const auditPath = '/__diagram-audit__?batch=' + offset;
     const auditUrl = $(auditPath);
     const rows = batch.map(({ name, type }) => `<section>
@@ -561,7 +562,7 @@ async function sampleLabelContrast(page) {
   const diagrams = [
     'computer-networks/fig-1-2.svg', 'computer-networks/fig-3-1.svg',
     ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13].map((id) => 'computer-systems/fig-3-' + id + '.svg'),
-    ...[1, 2, 3, 4, 5, 6].map((id) => 'computer-systems/fig-4-' + id + '.svg'),
+    ...[4, 5].flatMap((chapter) => [1, 2, 3, 4, 5, 6].map((id) => 'computer-systems/fig-' + chapter + '-' + id + '.svg')),
   ];
   return page.evaluate(async (diagrams) => {
     function luminance(data, index) {
@@ -677,7 +678,7 @@ try {
         }
       }
       assert.deepEqual(totals.images.map(({ name }) => name).sort(), expectedDiagrams);
-      assert.deepEqual([totals.csNotes, totals.images.length, totals.captions, originalFormulas], [17, 92, 36, 3468]);
+      assert.deepEqual([totals.csNotes, totals.images.length, totals.captions, originalFormulas], [17, 93, 36, 3411]);
       if (theme === 'dark') diagrams = totals.images;
       const contrast = theme === 'dark' ? await contrastAndPrint(page, chart) : undefined;
       console.log(JSON.stringify({ origin, width, theme, notes: entries.length, ...totals, images: totals.images.length, contrast }));
@@ -719,7 +720,7 @@ try {
   monitor(pixelsPage);
   const pixels = await diagramPixels(pixelsPage, diagrams);
   const labels = await sampleLabelContrast(pixelsPage);
-  for (const sample of labels) assert.ok(sample.samples > 200 && sample.fraction >= (sample.name.startsWith('computer-systems/fig-4-') ? 1 : .9), JSON.stringify(sample));
+  for (const sample of labels) assert.ok(sample.samples > 200 && sample.fraction >= (/^computer-systems\/fig-[45]-/.test(sample.name) ? 1 : .9), JSON.stringify(sample));
   assert.deepEqual(problems, []);
   console.log(JSON.stringify({
     diagrams: pixels.length,
