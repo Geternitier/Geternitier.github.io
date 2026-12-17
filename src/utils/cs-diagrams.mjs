@@ -7,6 +7,16 @@ const diagramName = /^[a-z][a-z0-9-]*\/fig-[\d-]+\.svg$/;
 // The drawings export labels as <use> glyphs and contours as <path>.
 // A color can mean a surface on a path and a foreground on a label.
 const surfaces = {
+  // DRAM Precision Schematic (docs/diagram-style-guide.md)
+  '#fefeff': '#171a1f',
+  '#f7faff': '#15171b',
+  '#f1f4fa': '#1d2026',
+  '#f6f9ff': '#191b1f',
+  '#eef2ff': '#30291f',
+  '#ecf1fb': '#2c251c',
+  '#edf7f5': '#182c29',
+  '#fdf4f0': '#34221f',
+  '#fbf6eb': '#30291f',
   '#ffffff': '#191c21', '#f8fafc': '#23272d', '#f1f5f9': '#262b32', '#cbd5e1': '#484f5a',
   '#eff6ff': '#233245', '#f5faff': '#202b39', '#f6faff': '#202b39', '#f7fbff': '#1d2734',
   '#e0e9fc': '#2b3d54', '#cfddfb': '#344961', '#c2d3f9': '#3b5270', '#bed0f9': '#405675',
@@ -18,6 +28,18 @@ const surfaces = {
 };
 
 const foreground = {
+  // DRAM Precision Schematic (docs/diagram-style-guide.md)
+  '#dce6fa': '#3d3b37',
+  '#b6c5fc': '#786342',
+  '#354fc8': '#e4c38a',
+  '#4d6bfe': '#dcb673',
+  '#34579a': '#9dbddf',
+  '#166e61': '#90c8b5',
+  '#994a34': '#e4a28a',
+  '#9a5b13': '#dcb673',
+  '#111827': '#f3efe6',
+  '#374151': '#dad7d0',
+  '#626d80': '#a7a7a9',
   '#1e293b': '#e7e1d7', '#263244': '#dad7d0', '#404958': '#b7b3ac', '#4b5462': '#c3bcae',
   '#565f6c': '#bcb7af', '#616976': '#aeb3be', '#64748b': '#acb4be', '#6d7480': '#a5aab4',
   '#8390a2': '#8794a6', '#adb5bf': '#707981', '#b7c0ca': '#727c85',

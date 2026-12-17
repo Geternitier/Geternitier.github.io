@@ -1,36 +1,68 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="600" height="412" viewBox="0 0 600 412" font-family="Arial, Microsoft YaHei, sans-serif" font-weight="500" text-anchor="middle" stroke-linecap="round" stroke-linejoin="round">
-  <title>主存与显卡的连接路径</title>
-  <text x="145" y="28.1" fill="#1e293b" font-size="21">南北桥架构</text>
-  <text x="455" y="28.1" fill="#1e293b" font-size="21">集成北桥的 CPU</text>
-  <rect x="85" y="55" width="120" height="42" rx="6" fill="#eff6ff" stroke="#1e40af" stroke-width="1.6"/>
-  <text x="145" y="82.5" fill="#1e293b" font-size="19">CPU</text>
-  <path d="M145 97V130M80 172V202M210 172V202M145 172V284M145 326V357" fill="none" stroke="#1e40af" stroke-width="2"/>
-  <rect x="15" y="130" width="260" height="42" rx="6" fill="#eff6ff" stroke="#1e40af" stroke-width="1.6"/>
-  <text x="145" y="157.5" fill="#1e293b" font-size="19">北桥 · 内存控制器</text>
-  <rect x="27" y="202" width="106" height="42" rx="6" fill="#eff6ff" stroke="#1e40af" stroke-width="1.6"/>
-  <text x="80" y="229.5" fill="#1e293b" font-size="19">主存</text>
-  <rect x="157" y="202" width="106" height="42" rx="6" fill="#eff6ff" stroke="#1e40af" stroke-width="1.6"/>
-  <text x="210" y="229.5" fill="#1e293b" font-size="19">GPU</text>
-  <text x="208" y="270.4" fill="#1e293b" font-size="16">桥间总线</text>
-  <rect x="15" y="284" width="260" height="42" rx="6" fill="#f0fdfa" stroke="#0a766d" stroke-width="1.6"/>
-  <text x="145" y="311.5" fill="#1e293b" font-size="19">南桥 · I/O 控制器</text>
-  <rect x="68" y="357" width="154" height="42" rx="6" fill="#f0fdfa" stroke="#0a766d" stroke-width="1.6"/>
-  <text x="145" y="384.5" fill="#1e293b" font-size="19">低速外设</text>
-  <rect x="317" y="48" width="276" height="132" rx="6" fill="#eff6ff" stroke="#1e40af" stroke-width="1.6"/>
-  <text x="455" y="78.5" fill="#1e293b" font-size="19">CPU</text>
-  <rect x="327" y="97" width="116" height="60" rx="6" fill="#f0fdfa" stroke="#0a766d" stroke-width="1.6"/>
-  <text x="385" y="133.1" fill="#1e293b" font-size="18">内存控制器</text>
-  <rect x="462" y="97" width="116" height="60" rx="6" fill="#f0fdfa" stroke="#0a766d" stroke-width="1.6"/>
-  <text x="520" y="132.8" fill="#1e293b" font-size="17">PCIe 控制器</text>
-  <path d="M385 157V202M520 157V202M520 190H451V202M520 190H585V263H455V284M455 326V357" fill="none" stroke="#0a766d" stroke-width="2"/>
-  <rect x="318" y="202" width="90" height="42" rx="6" fill="#f0fdfa" stroke="#0a766d" stroke-width="1.6"/>
-  <text x="363" y="229.5" fill="#1e293b" font-size="19">内存条</text>
-  <rect x="415" y="202" width="72" height="42" rx="6" fill="#f0fdfa" stroke="#0a766d" stroke-width="1.6"/>
-  <text x="451" y="229.5" fill="#1e293b" font-size="19">GPU</text>
-  <rect x="500" y="202" width="76" height="42" rx="6" fill="#f0fdfa" stroke="#0a766d" stroke-width="1.6"/>
-  <text x="538" y="229.5" fill="#1e293b" font-size="19">SSD</text>
-  <rect x="325" y="284" width="260" height="42" rx="6" fill="#f0fdfa" stroke="#0a766d" stroke-width="1.6"/>
-  <text x="455" y="311.5" fill="#1e293b" font-size="19">芯片组 · I/O 控制器</text>
-  <rect x="378" y="357" width="154" height="42" rx="6" fill="#f0fdfa" stroke="#0a766d" stroke-width="1.6"/>
-  <text x="455" y="384.5" fill="#1e293b" font-size="19">低速外设</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="480" viewBox="0 0 720 480" font-family="&quot;Inter Variable&quot;, &quot;PingFang SC&quot;, &quot;Microsoft YaHei&quot;, sans-serif" text-anchor="middle">
+  <title>南北桥分层总线与现代 CPU 直连架构</title>
+  <rect x="0" y="0" width="720" height="480" fill="#fefeff"/>
+  <rect x="24" y="24" width="328" height="432" rx="10" fill="#f6f9ff" stroke="#dce6fa"/>
+  <rect x="368" y="24" width="328" height="432" rx="10" fill="#f6f9ff" stroke="#dce6fa"/>
+  <rect x="40" y="42" width="64" height="28" rx="4" fill="#eef2ff" stroke="#b6c5fc"/>
+  <text x="72" y="60" fill="#354fc8" font-size="11" font-weight="500" font-family="&quot;JetBrains Mono&quot;, ui-monospace, &quot;Cascadia Mono&quot;, Menlo, monospace">LEGACY</text>
+  <text x="120" y="61" fill="#111827" font-size="15" font-weight="600" text-anchor="start">南北桥架构</text>
+  <rect x="384" y="42" width="64" height="28" rx="4" fill="#eef2ff" stroke="#b6c5fc"/>
+  <text x="416" y="60" fill="#354fc8" font-size="11" font-weight="500" font-family="&quot;JetBrains Mono&quot;, ui-monospace, &quot;Cascadia Mono&quot;, Menlo, monospace">MODERN</text>
+  <text x="464" y="61" fill="#111827" font-size="15" font-weight="600" text-anchor="start">集成北桥的 CPU</text>
+  <rect x="128" y="88" width="120" height="48" rx="6" fill="#f7faff" stroke="#dce6fa"/>
+  <text x="188" y="117" fill="#111827" font-size="14" font-weight="600">CPU</text>
+  <polygon points="188,175 192,167 184,167" fill="#4d6bfe"/>
+  <line x1="188" y1="136" x2="188" y2="167" stroke="#4d6bfe" stroke-width="1.75"/>
+  <rect x="136" y="176" width="104" height="56" rx="6" fill="#eef2ff" stroke="#b6c5fc"/>
+  <text x="188" y="198" fill="#354fc8" font-size="14" font-weight="600">北桥</text>
+  <text x="188" y="221" fill="#374151" font-size="12" font-weight="500">内存控制器</text>
+  <rect x="40" y="180" width="56" height="48" rx="6" fill="#f7faff" stroke="#dce6fa"/>
+  <text x="68" y="209" fill="#111827" font-size="14" font-weight="600">主存</text>
+  <rect x="280" y="180" width="56" height="48" rx="6" fill="#f7faff" stroke="#dce6fa"/>
+  <text x="308" y="209" fill="#111827" font-size="14" font-weight="600">GPU</text>
+  <polygon points="97,204 105,200 105,208" fill="#4d6bfe"/>
+  <line x1="136" y1="204" x2="105" y2="204" stroke="#4d6bfe" stroke-width="1.75"/>
+  <polygon points="279,204 271,208 271,200" fill="#4d6bfe"/>
+  <line x1="240" y1="204" x2="271" y2="204" stroke="#4d6bfe" stroke-width="1.75"/>
+  <polygon points="188,295 192,287 184,287" fill="#4d6bfe"/>
+  <line x1="188" y1="232" x2="188" y2="287" stroke="#4d6bfe" stroke-width="1.75"/>
+  <text x="236" y="268" fill="#374151" font-size="12" font-weight="500">桥间总线</text>
+  <rect x="108" y="296" width="160" height="56" rx="6" fill="#f7faff" stroke="#dce6fa"/>
+  <text x="188" y="318" fill="#111827" font-size="14" font-weight="600">南桥</text>
+  <text x="188" y="341" fill="#374151" font-size="12" font-weight="500">I/O 控制器</text>
+  <rect x="384" y="88" width="296" height="104" rx="10" fill="#eef2ff" stroke="#b6c5fc"/>
+  <text x="532" y="121" fill="#354fc8" font-size="14" font-weight="600">CPU 封装</text>
+  <rect x="400" y="144" width="96" height="48" rx="6" fill="#f7faff" stroke="#dce6fa"/>
+  <text x="448" y="173" fill="#111827" font-size="14" font-weight="600">内存控制器</text>
+  <rect x="512" y="144" width="152" height="48" rx="6" fill="#f7faff" stroke="#dce6fa"/>
+  <text x="588" y="173" fill="#111827" font-size="14" font-weight="600">PCIe 控制器</text>
+  <polygon points="448,247 452,239 444,239" fill="#4d6bfe"/>
+  <line x1="448" y1="192" x2="448" y2="239" stroke="#4d6bfe" stroke-width="1.75"/>
+  <rect x="408" y="248" width="80" height="48" rx="6" fill="#f7faff" stroke="#dce6fa"/>
+  <text x="448" y="277" fill="#111827" font-size="14" font-weight="600">内存条</text>
+  <line x1="588" y1="192" x2="588" y2="224" stroke="#4d6bfe" stroke-width="1.75"/>
+  <line x1="528" y1="224" x2="588" y2="224" stroke="#4d6bfe" stroke-width="1.75"/>
+  <line x1="588" y1="224" x2="648" y2="224" stroke="#4d6bfe" stroke-width="1.75"/>
+  <circle cx="588" cy="224" r="3" fill="#4d6bfe"/>
+  <polygon points="528,263 532,255 524,255" fill="#4d6bfe"/>
+  <line x1="528" y1="224" x2="528" y2="255" stroke="#4d6bfe" stroke-width="1.75"/>
+  <rect x="500" y="264" width="56" height="48" rx="6" fill="#f7faff" stroke="#dce6fa"/>
+  <text x="528" y="293" fill="#111827" font-size="14" font-weight="600">GPU</text>
+  <polygon points="648,263 652,255 644,255" fill="#4d6bfe"/>
+  <line x1="648" y1="224" x2="648" y2="255" stroke="#4d6bfe" stroke-width="1.75"/>
+  <rect x="620" y="264" width="56" height="48" rx="6" fill="#f7faff" stroke="#dce6fa"/>
+  <text x="648" y="293" fill="#111827" font-size="14" font-weight="600">SSD</text>
+  <polygon points="588,327 592,319 584,319" fill="#4d6bfe"/>
+  <line x1="588" y1="224" x2="588" y2="319" stroke="#4d6bfe" stroke-width="1.75"/>
+  <rect x="500" y="328" width="176" height="40" rx="6" fill="#f7faff" stroke="#dce6fa"/>
+  <text x="588" y="353" fill="#111827" font-size="14" font-weight="600">芯片组 · I/O 控制器</text>
+  <text x="548" y="212" fill="#354fc8" font-size="11" font-weight="500" font-family="&quot;JetBrains Mono&quot;, ui-monospace, &quot;Cascadia Mono&quot;, Menlo, monospace">PCIe</text>
+  <polygon points="188,407 192,399 184,399" fill="#4d6bfe"/>
+  <line x1="188" y1="352" x2="188" y2="399" stroke="#4d6bfe" stroke-width="1.75"/>
+  <rect x="116" y="408" width="144" height="32" rx="6" fill="#f1f4fa" stroke="#dce6fa"/>
+  <text x="188" y="429" fill="#111827" font-size="14" font-weight="600">低速外设</text>
+  <polygon points="588,407 592,399 584,399" fill="#4d6bfe"/>
+  <line x1="588" y1="368" x2="588" y2="399" stroke="#4d6bfe" stroke-width="1.75"/>
+  <rect x="516" y="408" width="144" height="32" rx="6" fill="#f1f4fa" stroke="#dce6fa"/>
+  <text x="588" y="429" fill="#111827" font-size="14" font-weight="600">低速外设</text>
 </svg>

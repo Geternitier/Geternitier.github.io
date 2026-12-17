@@ -1,57 +1,74 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="600" height="467" viewBox="0 0 600 467" font-family="Arial, Microsoft YaHei, sans-serif" font-weight="500" text-anchor="middle" stroke-linecap="round" stroke-linejoin="round">
-  <title>混合索引的四条访问路径</title>
-  <text x="300" y="28.1" fill="#1e293b" font-size="21">磁盘分区布局</text>
-  <rect x="10" y="45.5" width="84" height="49" rx="6" fill="#eff6ff" stroke="#1e40af" stroke-width="1.6"/>
-  <text x="52" y="75.8" fill="#1e293b" font-size="17">引导块</text>
-  <rect x="100" y="45.5" width="88" height="49" rx="6" fill="#eff6ff" stroke="#1e40af" stroke-width="1.6"/>
-  <text x="144" y="75.8" fill="#1e293b" font-size="17">超级块</text>
-  <rect x="192" y="45.5" width="132" height="49" rx="6" fill="#eff6ff" stroke="#1e40af" stroke-width="1.6"/>
-  <text x="258" y="75.8" fill="#1e293b" font-size="17">空闲空间管理</text>
-  <rect x="328" y="45.5" width="100" height="49" rx="6" fill="#f0fdfa" stroke="#0a766d" stroke-width="1.6"/>
-  <text x="378" y="75.8" fill="#1e293b" font-size="17">inode 表</text>
-  <rect x="432" y="45.5" width="162" height="49" rx="6" fill="#eff6ff" stroke="#1e40af" stroke-width="1.6"/>
-  <text x="513" y="75.8" fill="#1e293b" font-size="17">根目录与数据区</text>
-  <path d="M378 95V110H72" fill="none" stroke="#1e40af" stroke-width="2"/>
-  <path d="M72 110V139m-5 -7 5 7 5 -7" fill="none" stroke="#1e40af" stroke-width="2"/>
-  <text x="72" y="164.1" fill="#1e293b" font-size="21">inode</text>
-  <text x="301" y="163.8" fill="#1e293b" font-size="20">间接索引块</text>
-  <text x="538" y="163.8" fill="#1e293b" font-size="20">数据块</text>
-  <rect x="9" y="189" width="126" height="42" rx="6" fill="#f0fdfa" stroke="#0a766d" stroke-width="1.6"/>
-  <text x="72" y="216.5" fill="#1e293b" font-size="19">直接项</text>
-  <path d="M135 210H485m-7 -5 7 5 -7 5" fill="none" stroke="#1e40af" stroke-width="2"/>
-  <rect x="487" y="189" width="102" height="42" rx="6" fill="#f0fdfa" stroke="#0a766d" stroke-width="1.6"/>
-  <text x="538" y="216.5" fill="#1e293b" font-size="19">数据</text>
-  <rect x="9" y="262" width="126" height="42" rx="6" fill="#f0fdfa" stroke="#0a766d" stroke-width="1.6"/>
-  <text x="72" y="289.5" fill="#1e293b" font-size="19">一级间接</text>
-  <path d="M135 283H370m-7 -5 7 5 -7 5" fill="none" stroke="#1e40af" stroke-width="2"/>
-  <rect x="372" y="262" width="84" height="42" rx="6" fill="#eff6ff" stroke="#1e40af" stroke-width="1.6"/>
-  <text x="414" y="289.1" fill="#1e293b" font-size="18">索引</text>
-  <path d="M456 283H485m-7 -5 7 5 -7 5" fill="none" stroke="#1e40af" stroke-width="2"/>
-  <rect x="487" y="262" width="102" height="42" rx="6" fill="#f0fdfa" stroke="#0a766d" stroke-width="1.6"/>
-  <text x="538" y="289.5" fill="#1e293b" font-size="19">数据</text>
-  <rect x="9" y="335" width="126" height="42" rx="6" fill="#f0fdfa" stroke="#0a766d" stroke-width="1.6"/>
-  <text x="72" y="362.5" fill="#1e293b" font-size="19">二级间接</text>
-  <path d="M135 356H259m-7 -5 7 5 -7 5" fill="none" stroke="#1e40af" stroke-width="2"/>
-  <rect x="261" y="335" width="84" height="42" rx="6" fill="#eff6ff" stroke="#1e40af" stroke-width="1.6"/>
-  <text x="303" y="362.1" fill="#1e293b" font-size="18">索引</text>
-  <path d="M345 356H370m-7 -5 7 5 -7 5" fill="none" stroke="#1e40af" stroke-width="2"/>
-  <rect x="372" y="335" width="84" height="42" rx="6" fill="#eff6ff" stroke="#1e40af" stroke-width="1.6"/>
-  <text x="414" y="362.1" fill="#1e293b" font-size="18">索引</text>
-  <path d="M456 356H485m-7 -5 7 5 -7 5" fill="none" stroke="#1e40af" stroke-width="2"/>
-  <rect x="487" y="335" width="102" height="42" rx="6" fill="#f0fdfa" stroke="#0a766d" stroke-width="1.6"/>
-  <text x="538" y="362.5" fill="#1e293b" font-size="19">数据</text>
-  <rect x="9" y="408" width="126" height="42" rx="6" fill="#f0fdfa" stroke="#0a766d" stroke-width="1.6"/>
-  <text x="72" y="435.5" fill="#1e293b" font-size="19">三级间接</text>
-  <path d="M135 429H148m-7 -5 7 5 -7 5" fill="none" stroke="#1e40af" stroke-width="2"/>
-  <rect x="150" y="408" width="84" height="42" rx="6" fill="#eff6ff" stroke="#1e40af" stroke-width="1.6"/>
-  <text x="192" y="435.1" fill="#1e293b" font-size="18">索引</text>
-  <path d="M234 429H259m-7 -5 7 5 -7 5" fill="none" stroke="#1e40af" stroke-width="2"/>
-  <rect x="261" y="408" width="84" height="42" rx="6" fill="#eff6ff" stroke="#1e40af" stroke-width="1.6"/>
-  <text x="303" y="435.1" fill="#1e293b" font-size="18">索引</text>
-  <path d="M345 429H370m-7 -5 7 5 -7 5" fill="none" stroke="#1e40af" stroke-width="2"/>
-  <rect x="372" y="408" width="84" height="42" rx="6" fill="#eff6ff" stroke="#1e40af" stroke-width="1.6"/>
-  <text x="414" y="435.1" fill="#1e293b" font-size="18">索引</text>
-  <path d="M456 429H485m-7 -5 7 5 -7 5" fill="none" stroke="#1e40af" stroke-width="2"/>
-  <rect x="487" y="408" width="102" height="42" rx="6" fill="#f0fdfa" stroke="#0a766d" stroke-width="1.6"/>
-  <text x="538" y="435.5" fill="#1e293b" font-size="19">数据</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="544" viewBox="0 0 720 544" font-family="&quot;Inter Variable&quot;, &quot;PingFang SC&quot;, &quot;Microsoft YaHei&quot;, sans-serif" text-anchor="middle">
+  <title>UNIX 混合索引与磁盘分区布局</title>
+  <rect x="0" y="0" width="720" height="544" fill="#fefeff"/>
+  <rect x="24" y="24" width="672" height="112" rx="10" fill="#f6f9ff" stroke="#dce6fa"/>
+  <rect x="48" y="38" width="167" height="28" rx="4" fill="#eef2ff" stroke="#b6c5fc"/>
+  <text x="131" y="56" fill="#354fc8" font-size="11" font-weight="500" font-family="&quot;JetBrains Mono&quot;, ui-monospace, &quot;Cascadia Mono&quot;, Menlo, monospace">DISK PARTITION LAYOUT</text>
+  <text x="231" y="57" fill="#111827" font-size="15" font-weight="600" text-anchor="start">磁盘分区布局</text>
+  <rect x="48" y="80" width="80" height="40" rx="6" fill="#f7faff" stroke="#dce6fa"/>
+  <text x="88" y="105" fill="#111827" font-size="14" font-weight="600">引导块</text>
+  <rect x="136" y="80" width="96" height="40" rx="6" fill="#f7faff" stroke="#dce6fa"/>
+  <text x="184" y="105" fill="#111827" font-size="14" font-weight="600">超级块</text>
+  <rect x="240" y="80" width="144" height="40" rx="6" fill="#f7faff" stroke="#dce6fa"/>
+  <text x="312" y="105" fill="#111827" font-size="14" font-weight="600">空闲空间管理</text>
+  <rect x="392" y="80" width="112" height="40" rx="6" fill="#eef2ff" stroke="#b6c5fc"/>
+  <text x="448" y="105" fill="#354fc8" font-size="14" font-weight="600">inode 表</text>
+  <rect x="512" y="80" width="160" height="40" rx="6" fill="#f7faff" stroke="#dce6fa"/>
+  <text x="592" y="105" fill="#111827" font-size="14" font-weight="600">根目录与数据区</text>
+  <rect x="24" y="200" width="672" height="320" rx="10" fill="#f6f9ff" stroke="#dce6fa"/>
+  <rect x="48" y="218" width="153" height="28" rx="4" fill="#eef2ff" stroke="#b6c5fc"/>
+  <text x="124" y="236" fill="#354fc8" font-size="11" font-weight="500" font-family="&quot;JetBrains Mono&quot;, ui-monospace, &quot;Cascadia Mono&quot;, Menlo, monospace">UNIX MIXED INDEXING</text>
+  <text x="217" y="237" fill="#111827" font-size="15" font-weight="600" text-anchor="start">inode 索引项</text>
+  <line x1="448" y1="120" x2="448" y2="160" stroke="#4d6bfe" stroke-width="1.75"/>
+  <line x1="448" y1="160" x2="360" y2="160" stroke="#4d6bfe" stroke-width="1.75"/>
+  <polygon points="360,199 364,191 356,191" fill="#4d6bfe"/>
+  <line x1="360" y1="160" x2="360" y2="191" stroke="#4d6bfe" stroke-width="1.75"/>
+  <rect x="48" y="272" width="120" height="40" rx="6" fill="#eef2ff" stroke="#b6c5fc"/>
+  <text x="108" y="297" fill="#354fc8" font-size="14" font-weight="600">直接项</text>
+  <polygon points="583,292 575,296 575,288" fill="#4d6bfe"/>
+  <line x1="168" y1="292" x2="575" y2="292" stroke="#4d6bfe" stroke-width="1.75"/>
+  <rect x="584" y="272" width="88" height="40" rx="6" fill="#edf7f5" stroke="#166e61"/>
+  <text x="628" y="297" fill="#166e61" font-size="14" font-weight="600">数据块</text>
+  <rect x="48" y="336" width="120" height="40" rx="6" fill="#eef2ff" stroke="#b6c5fc"/>
+  <text x="108" y="361" fill="#354fc8" font-size="14" font-weight="600">一级间接</text>
+  <polygon points="463,356 455,360 455,352" fill="#4d6bfe"/>
+  <line x1="168" y1="356" x2="455" y2="356" stroke="#4d6bfe" stroke-width="1.75"/>
+  <rect x="464" y="336" width="80" height="40" rx="6" fill="#f7faff" stroke="#dce6fa"/>
+  <text x="504" y="361" fill="#111827" font-size="14" font-weight="600">一级索引</text>
+  <polygon points="583,356 575,360 575,352" fill="#4d6bfe"/>
+  <line x1="544" y1="356" x2="575" y2="356" stroke="#4d6bfe" stroke-width="1.75"/>
+  <rect x="584" y="336" width="88" height="40" rx="6" fill="#edf7f5" stroke="#166e61"/>
+  <text x="628" y="361" fill="#166e61" font-size="14" font-weight="600">数据块</text>
+  <rect x="48" y="400" width="120" height="40" rx="6" fill="#eef2ff" stroke="#b6c5fc"/>
+  <text x="108" y="425" fill="#354fc8" font-size="14" font-weight="600">二级间接</text>
+  <polygon points="343,420 335,424 335,416" fill="#4d6bfe"/>
+  <line x1="168" y1="420" x2="335" y2="420" stroke="#4d6bfe" stroke-width="1.75"/>
+  <rect x="344" y="400" width="80" height="40" rx="6" fill="#f7faff" stroke="#dce6fa"/>
+  <text x="384" y="425" fill="#111827" font-size="14" font-weight="600">二级索引</text>
+  <polygon points="463,420 455,424 455,416" fill="#4d6bfe"/>
+  <line x1="424" y1="420" x2="455" y2="420" stroke="#4d6bfe" stroke-width="1.75"/>
+  <rect x="464" y="400" width="80" height="40" rx="6" fill="#f7faff" stroke="#dce6fa"/>
+  <text x="504" y="425" fill="#111827" font-size="14" font-weight="600">一级索引</text>
+  <polygon points="583,420 575,424 575,416" fill="#4d6bfe"/>
+  <line x1="544" y1="420" x2="575" y2="420" stroke="#4d6bfe" stroke-width="1.75"/>
+  <rect x="584" y="400" width="88" height="40" rx="6" fill="#edf7f5" stroke="#166e61"/>
+  <text x="628" y="425" fill="#166e61" font-size="14" font-weight="600">数据块</text>
+  <rect x="48" y="464" width="120" height="40" rx="6" fill="#eef2ff" stroke="#b6c5fc"/>
+  <text x="108" y="489" fill="#354fc8" font-size="14" font-weight="600">三级间接</text>
+  <polygon points="223,484 215,488 215,480" fill="#4d6bfe"/>
+  <line x1="168" y1="484" x2="215" y2="484" stroke="#4d6bfe" stroke-width="1.75"/>
+  <rect x="224" y="464" width="80" height="40" rx="6" fill="#f7faff" stroke="#dce6fa"/>
+  <text x="264" y="489" fill="#111827" font-size="14" font-weight="600">三级索引</text>
+  <polygon points="343,484 335,488 335,480" fill="#4d6bfe"/>
+  <line x1="304" y1="484" x2="335" y2="484" stroke="#4d6bfe" stroke-width="1.75"/>
+  <rect x="344" y="464" width="80" height="40" rx="6" fill="#f7faff" stroke="#dce6fa"/>
+  <text x="384" y="489" fill="#111827" font-size="14" font-weight="600">二级索引</text>
+  <polygon points="463,484 455,488 455,480" fill="#4d6bfe"/>
+  <line x1="424" y1="484" x2="455" y2="484" stroke="#4d6bfe" stroke-width="1.75"/>
+  <rect x="464" y="464" width="80" height="40" rx="6" fill="#f7faff" stroke="#dce6fa"/>
+  <text x="504" y="489" fill="#111827" font-size="14" font-weight="600">一级索引</text>
+  <polygon points="583,484 575,488 575,480" fill="#4d6bfe"/>
+  <line x1="544" y1="484" x2="575" y2="484" stroke="#4d6bfe" stroke-width="1.75"/>
+  <rect x="584" y="464" width="88" height="40" rx="6" fill="#edf7f5" stroke="#166e61"/>
+  <text x="628" y="489" fill="#166e61" font-size="14" font-weight="600">数据块</text>
 </svg>

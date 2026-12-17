@@ -1,32 +1,52 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="600" height="405" viewBox="0 0 600 405" font-family="Arial, Microsoft YaHei, sans-serif" font-weight="500" text-anchor="middle" stroke-linecap="round" stroke-linejoin="round">
-  <title>五表查询与资源分配</title>
-  <text x="62" y="45.1" fill="#1e293b" font-size="18">名称映射</text>
-  <rect x="117" y="12" width="468" height="54" rx="6" fill="#eff6ff" stroke="#1e40af" stroke-width="1.6"/>
-  <text x="173" y="45.8" fill="#1e293b" font-size="20">LUT</text>
-  <path d="M226 12v54" fill="none" stroke="#1e40af" stroke-width="2"/>
-  <text x="405" y="45.1" fill="#1e293b" font-size="18">逻辑名 → 物理名、驱动入口</text>
-  <path d="M351 66V92m-5 -7 5 7 5 -7" fill="none" stroke="#1e40af" stroke-width="2"/>
-  <text x="62" y="127.1" fill="#1e293b" font-size="18">全局查找</text>
-  <rect x="117" y="94" width="468" height="54" rx="6" fill="#eff6ff" stroke="#1e40af" stroke-width="1.6"/>
-  <text x="173" y="127.8" fill="#1e293b" font-size="20">SDT</text>
-  <path d="M226 94v54" fill="none" stroke="#1e40af" stroke-width="2"/>
-  <text x="405" y="127.1" fill="#1e293b" font-size="18">物理设备名 → DCT 指针</text>
-  <path d="M351 148V174m-5 -7 5 7 5 -7" fill="none" stroke="#1e40af" stroke-width="2"/>
-  <text x="62" y="209.1" fill="#1e293b" font-size="18">① 设备</text>
-  <rect x="117" y="176" width="468" height="54" rx="6" fill="#f0fdfa" stroke="#0a766d" stroke-width="1.6"/>
-  <text x="173" y="209.8" fill="#1e293b" font-size="20">DCT</text>
-  <path d="M226 176v54" fill="none" stroke="#0a766d" stroke-width="2"/>
-  <text x="405" y="209.1" fill="#1e293b" font-size="18">设备标识、忙闲、COCT 指针</text>
-  <path d="M351 230V256m-5 -7 5 7 5 -7" fill="none" stroke="#0a766d" stroke-width="2"/>
-  <text x="62" y="291.1" fill="#1e293b" font-size="18">② 控制器</text>
-  <rect x="117" y="258" width="468" height="54" rx="6" fill="#f0fdfa" stroke="#0a766d" stroke-width="1.6"/>
-  <text x="173" y="291.8" fill="#1e293b" font-size="20">COCT</text>
-  <path d="M226 258v54" fill="none" stroke="#0a766d" stroke-width="2"/>
-  <text x="405" y="291.1" fill="#1e293b" font-size="18">控制器状态、CHCT 指针</text>
-  <path d="M351 312V338m-5 -7 5 7 5 -7" fill="none" stroke="#0a766d" stroke-width="2"/>
-  <text x="62" y="373.1" fill="#1e293b" font-size="18">③ 通道</text>
-  <rect x="117" y="340" width="468" height="54" rx="6" fill="#f0fdfa" stroke="#0a766d" stroke-width="1.6"/>
-  <text x="173" y="373.8" fill="#1e293b" font-size="20">CHCT</text>
-  <path d="M226 340v54" fill="none" stroke="#0a766d" stroke-width="2"/>
-  <text x="405" y="373.1" fill="#1e293b" font-size="18">通道状态、下属控制器</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="464" viewBox="0 0 720 464" font-family="&quot;Inter Variable&quot;, &quot;PingFang SC&quot;, &quot;Microsoft YaHei&quot;, sans-serif" text-anchor="middle">
+  <title>设备名查找与设备、控制器、通道的分配顺序</title>
+  <rect x="0" y="0" width="720" height="464" fill="#fefeff"/>
+  <rect x="24" y="24" width="672" height="176" rx="10" fill="#f6f9ff" stroke="#dce6fa"/>
+  <rect x="48" y="34" width="69" height="28" rx="4" fill="#eef2ff" stroke="#b6c5fc"/>
+  <text x="82" y="52" fill="#354fc8" font-size="11" font-weight="500" font-family="&quot;JetBrains Mono&quot;, ui-monospace, &quot;Cascadia Mono&quot;, Menlo, monospace">PHASE 1</text>
+  <text x="133" y="53" fill="#111827" font-size="15" font-weight="600" text-anchor="start">逻辑名解析</text>
+  <rect x="24" y="256" width="672" height="184" rx="10" fill="#f6f9ff" stroke="#dce6fa"/>
+  <rect x="48" y="270" width="69" height="28" rx="4" fill="#eef2ff" stroke="#b6c5fc"/>
+  <text x="82" y="288" fill="#354fc8" font-size="11" font-weight="500" font-family="&quot;JetBrains Mono&quot;, ui-monospace, &quot;Cascadia Mono&quot;, Menlo, monospace">PHASE 2</text>
+  <text x="133" y="289" fill="#111827" font-size="15" font-weight="600" text-anchor="start">三级资源分配链</text>
+  <rect x="48" y="80" width="280" height="104" rx="6" fill="#f7faff" stroke="#dce6fa"/>
+  <rect x="60" y="90" width="64" height="28" rx="4" fill="#eef2ff" stroke="#b6c5fc"/>
+  <text x="92" y="108" fill="#354fc8" font-size="11" font-weight="500" font-family="&quot;JetBrains Mono&quot;, ui-monospace, &quot;Cascadia Mono&quot;, Menlo, monospace">LUT</text>
+  <text x="140" y="109" fill="#111827" font-size="15" font-weight="600" text-anchor="start">逻辑设备表</text>
+  <text x="64" y="142" fill="#374151" font-size="12" font-weight="500" text-anchor="start">查找逻辑设备名</text>
+  <text x="64" y="166" fill="#354fc8" font-size="12" font-weight="500" text-anchor="start">取得物理名与驱动入口</text>
+  <rect x="392" y="80" width="280" height="104" rx="6" fill="#f7faff" stroke="#dce6fa"/>
+  <rect x="404" y="90" width="64" height="28" rx="4" fill="#eef2ff" stroke="#b6c5fc"/>
+  <text x="436" y="108" fill="#354fc8" font-size="11" font-weight="500" font-family="&quot;JetBrains Mono&quot;, ui-monospace, &quot;Cascadia Mono&quot;, Menlo, monospace">SDT</text>
+  <text x="484" y="109" fill="#111827" font-size="15" font-weight="600" text-anchor="start">系统设备表</text>
+  <text x="408" y="142" fill="#374151" font-size="12" font-weight="500" text-anchor="start">按物理设备名查找</text>
+  <text x="408" y="166" fill="#354fc8" font-size="12" font-weight="500" text-anchor="start">取得 DCT 指针</text>
+  <polygon points="391,132 383,136 383,128" fill="#4d6bfe"/>
+  <line x1="328" y1="132" x2="383" y2="132" stroke="#4d6bfe" stroke-width="1.75"/>
+  <line x1="532" y1="184" x2="532" y2="216" stroke="#4d6bfe" stroke-width="1.75"/>
+  <line x1="532" y1="216" x2="360" y2="216" stroke="#4d6bfe" stroke-width="1.75"/>
+  <polygon points="360,255 364,247 356,247" fill="#4d6bfe"/>
+  <line x1="360" y1="216" x2="360" y2="247" stroke="#4d6bfe" stroke-width="1.75"/>
+  <rect x="40" y="312" width="176" height="104" rx="6" fill="#f7faff" stroke="#dce6fa"/>
+  <rect x="52" y="322" width="64" height="28" rx="4" fill="#eef2ff" stroke="#b6c5fc"/>
+  <text x="84" y="340" fill="#354fc8" font-size="11" font-weight="500" font-family="&quot;JetBrains Mono&quot;, ui-monospace, &quot;Cascadia Mono&quot;, Menlo, monospace">DCT</text>
+  <text x="132" y="341" fill="#111827" font-size="15" font-weight="600" text-anchor="start">① 设备</text>
+  <text x="56" y="374" fill="#374151" font-size="12" font-weight="500" text-anchor="start">设备标识 · 忙闲状态</text>
+  <text x="56" y="398" fill="#354fc8" font-size="12" font-weight="500" text-anchor="start">COCT 指针</text>
+  <polygon points="271,364 263,368 263,360" fill="#4d6bfe"/>
+  <line x1="216" y1="364" x2="263" y2="364" stroke="#4d6bfe" stroke-width="1.75"/>
+  <rect x="272" y="312" width="176" height="104" rx="6" fill="#f7faff" stroke="#dce6fa"/>
+  <rect x="284" y="322" width="64" height="28" rx="4" fill="#eef2ff" stroke="#b6c5fc"/>
+  <text x="316" y="340" fill="#354fc8" font-size="11" font-weight="500" font-family="&quot;JetBrains Mono&quot;, ui-monospace, &quot;Cascadia Mono&quot;, Menlo, monospace">COCT</text>
+  <text x="364" y="341" fill="#111827" font-size="15" font-weight="600" text-anchor="start">② 控制器</text>
+  <text x="288" y="374" fill="#374151" font-size="12" font-weight="500" text-anchor="start">控制器状态</text>
+  <text x="288" y="398" fill="#354fc8" font-size="12" font-weight="500" text-anchor="start">CHCT 指针</text>
+  <polygon points="503,364 495,368 495,360" fill="#4d6bfe"/>
+  <line x1="448" y1="364" x2="495" y2="364" stroke="#4d6bfe" stroke-width="1.75"/>
+  <rect x="504" y="312" width="176" height="104" rx="6" fill="#f7faff" stroke="#dce6fa"/>
+  <rect x="516" y="322" width="64" height="28" rx="4" fill="#eef2ff" stroke="#b6c5fc"/>
+  <text x="548" y="340" fill="#354fc8" font-size="11" font-weight="500" font-family="&quot;JetBrains Mono&quot;, ui-monospace, &quot;Cascadia Mono&quot;, Menlo, monospace">CHCT</text>
+  <text x="596" y="341" fill="#111827" font-size="15" font-weight="600" text-anchor="start">③ 通道</text>
+  <text x="520" y="374" fill="#374151" font-size="12" font-weight="500" text-anchor="start">通道状态</text>
+  <text x="520" y="398" fill="#354fc8" font-size="12" font-weight="500" text-anchor="start">下属控制器</text>
 </svg>

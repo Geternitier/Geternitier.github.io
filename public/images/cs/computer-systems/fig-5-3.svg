@@ -1,41 +1,68 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="600" height="442" viewBox="0 0 600 442" font-family="Arial, Microsoft YaHei, sans-serif" font-weight="500" text-anchor="middle" stroke-linecap="round" stroke-linejoin="round">
-  <title>四层 I/O 软件与键盘中断</title>
-  <text x="142" y="29.1" fill="#1e293b" font-size="21">软件层次</text>
-  <text x="443" y="29.1" fill="#1e293b" font-size="21">按键输入</text>
-  <rect x="20.5" y="55" width="243" height="42" rx="6" fill="#eff6ff" stroke="#1e40af" stroke-width="1.6"/>
-  <text x="142" y="82.5" fill="#1e293b" font-size="19">用户软件</text>
-  <rect x="315" y="55" width="256" height="42" rx="6" fill="#f0fdfa" stroke="#0a766d" stroke-width="1.6"/>
-  <text x="443" y="82.5" fill="#1e293b" font-size="19">用户缓冲区</text>
-  <path d="M142 97V136m-5 -7 5 7 5 -7" fill="none" stroke="#1e40af" stroke-width="2"/>
-  <path d="M443 138V99m-5 7 5 -7 5 7" fill="none" stroke="#0a766d" stroke-width="2"/>
-  <text x="209" y="122.4" fill="#1e293b" font-size="16">read</text>
-  <text x="507" y="122.4" fill="#1e293b" font-size="16">调度后复制</text>
-  <rect x="20.5" y="138" width="243" height="42" rx="6" fill="#eff6ff" stroke="#1e40af" stroke-width="1.6"/>
-  <text x="142" y="165.5" fill="#1e293b" font-size="19">设备独立软件</text>
-  <rect x="315" y="138" width="256" height="42" rx="6" fill="#f0fdfa" stroke="#0a766d" stroke-width="1.6"/>
-  <text x="443" y="165.5" fill="#1e293b" font-size="19">内核缓冲区</text>
-  <path d="M142 180V219m-5 -7 5 7 5 -7" fill="none" stroke="#1e40af" stroke-width="2"/>
-  <path d="M443 221V182m-5 7 5 -7 5 7" fill="none" stroke="#0a766d" stroke-width="2"/>
-  <text x="209" y="205.4" fill="#1e293b" font-size="16">调用驱动</text>
-  <text x="507" y="205.4" fill="#1e293b" font-size="16">写入并唤醒</text>
-  <rect x="20.5" y="221" width="243" height="42" rx="6" fill="#eff6ff" stroke="#1e40af" stroke-width="1.6"/>
-  <text x="142" y="248.5" fill="#1e293b" font-size="19">设备驱动软件</text>
-  <rect x="315" y="221" width="256" height="42" rx="6" fill="#f0fdfa" stroke="#0a766d" stroke-width="1.6"/>
-  <text x="443" y="248.5" fill="#1e293b" font-size="19">读取寄存器</text>
-  <path d="M142 263V302m-5 -7 5 7 5 -7" fill="none" stroke="#1e40af" stroke-width="2"/>
-  <path d="M443 304V265m-5 7 5 -7 5 7" fill="none" stroke="#0a766d" stroke-width="2"/>
-  <text x="209" y="288.4" fill="#1e293b" font-size="16">登记处理程序</text>
-  <text x="507" y="288.4" fill="#1e293b" font-size="16">调用驱动</text>
-  <rect x="20.5" y="304" width="243" height="42" rx="6" fill="#eff6ff" stroke="#1e40af" stroke-width="1.6"/>
-  <text x="142" y="331.5" fill="#1e293b" font-size="19">中断处理软件</text>
-  <rect x="315" y="304" width="256" height="42" rx="6" fill="#f0fdfa" stroke="#0a766d" stroke-width="1.6"/>
-  <text x="443" y="331.5" fill="#1e293b" font-size="19">响应中断</text>
-  <path d="M142 346V385m-5 -7 5 7 5 -7" fill="none" stroke="#1e40af" stroke-width="2"/>
-  <path d="M443 387V348m-5 7 5 -7 5 7" fill="none" stroke="#0a766d" stroke-width="2"/>
-  <text x="209" y="371.4" fill="#1e293b" font-size="16">等待中断</text>
-  <text x="507" y="371.4" fill="#1e293b" font-size="16">中断请求</text>
-  <rect x="20.5" y="387" width="243" height="42" rx="6" fill="#f0fdfa" stroke="#0a766d" stroke-width="1.6"/>
-  <text x="142" y="414.5" fill="#1e293b" font-size="19">键盘控制器</text>
-  <rect x="315" y="387" width="256" height="42" rx="6" fill="#f0fdfa" stroke="#0a766d" stroke-width="1.6"/>
-  <text x="443" y="414.5" fill="#1e293b" font-size="19">数据寄存器</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="568" viewBox="0 0 720 568" font-family="&quot;Inter Variable&quot;, &quot;PingFang SC&quot;, &quot;Microsoft YaHei&quot;, sans-serif" text-anchor="middle">
+  <title>I/O 软件四层与按键输入的数据流</title>
+  <rect x="0" y="0" width="720" height="568" fill="#fefeff"/>
+  <rect x="24" y="26" width="64" height="28" rx="4" fill="#eef2ff" stroke="#b6c5fc"/>
+  <text x="56" y="44" fill="#354fc8" font-size="11" font-weight="500" font-family="&quot;JetBrains Mono&quot;, ui-monospace, &quot;Cascadia Mono&quot;, Menlo, monospace">READ</text>
+  <text x="104" y="45" fill="#111827" font-size="15" font-weight="600" text-anchor="start">下行请求</text>
+  <rect x="416" y="26" width="64" height="28" rx="4" fill="#eef2ff" stroke="#b6c5fc"/>
+  <text x="448" y="44" fill="#354fc8" font-size="11" font-weight="500" font-family="&quot;JetBrains Mono&quot;, ui-monospace, &quot;Cascadia Mono&quot;, Menlo, monospace">IRQ</text>
+  <text x="496" y="45" fill="#111827" font-size="15" font-weight="600" text-anchor="start">中断与数据回传</text>
+  <rect x="24" y="72" width="672" height="80" rx="10" fill="#f6f9ff" stroke="#dce6fa"/>
+  <rect x="24" y="168" width="672" height="272" rx="10" fill="#f1f4fa" stroke="#dce6fa"/>
+  <rect x="24" y="456" width="672" height="88" rx="10" fill="#f6f9ff" stroke="#dce6fa"/>
+  <text x="112" y="104" fill="#354fc8" font-size="11" font-weight="500" font-family="&quot;JetBrains Mono&quot;, ui-monospace, &quot;Cascadia Mono&quot;, Menlo, monospace">USER</text>
+  <text x="112" y="129" fill="#111827" font-size="14" font-weight="600">用户态</text>
+  <rect x="192" y="84" width="208" height="56" rx="6" fill="#eef2ff" stroke="#b6c5fc"/>
+  <text x="296" y="106" fill="#354fc8" font-size="14" font-weight="600">调用 read</text>
+  <text x="296" y="129" fill="#374151" font-size="12" font-weight="500">陷入内核</text>
+  <rect x="448" y="84" width="224" height="56" rx="6" fill="#edf7f5" stroke="#166e61"/>
+  <text x="560" y="106" fill="#166e61" font-size="14" font-weight="600">返回用户态</text>
+  <text x="560" y="129" fill="#374151" font-size="12" font-weight="500">系统调用完成</text>
+  <polygon points="296,179 300,171 292,171" fill="#4d6bfe"/>
+  <line x1="296" y1="140" x2="296" y2="171" stroke="#4d6bfe" stroke-width="1.75"/>
+  <polygon points="560,141 556,149 564,149" fill="#166e61"/>
+  <line x1="560" y1="180" x2="560" y2="149" stroke="#166e61" stroke-width="1.75"/>
+  <text x="112" y="200" fill="#354fc8" font-size="11" font-weight="500" font-family="&quot;JetBrains Mono&quot;, ui-monospace, &quot;Cascadia Mono&quot;, Menlo, monospace">KERNEL 01</text>
+  <text x="112" y="225" fill="#111827" font-size="14" font-weight="600">设备独立软件</text>
+  <rect x="192" y="180" width="208" height="56" rx="6" fill="#f7faff" stroke="#dce6fa"/>
+  <text x="296" y="213" fill="#111827" font-size="14" font-weight="600">检查内核缓冲区，调用驱动</text>
+  <rect x="448" y="180" width="224" height="56" rx="6" fill="#f7faff" stroke="#dce6fa"/>
+  <text x="560" y="202" fill="#111827" font-size="14" font-weight="600">唤醒进程，等待调度</text>
+  <text x="560" y="225" fill="#374151" font-size="12" font-weight="500">调度后复制到用户缓冲区</text>
+  <polygon points="296,275 300,267 292,267" fill="#4d6bfe"/>
+  <line x1="296" y1="236" x2="296" y2="267" stroke="#4d6bfe" stroke-width="1.75"/>
+  <polygon points="560,237 556,245 564,245" fill="#166e61"/>
+  <line x1="560" y1="276" x2="560" y2="245" stroke="#166e61" stroke-width="1.75"/>
+  <text x="112" y="296" fill="#354fc8" font-size="11" font-weight="500" font-family="&quot;JetBrains Mono&quot;, ui-monospace, &quot;Cascadia Mono&quot;, Menlo, monospace">KERNEL 02</text>
+  <text x="112" y="321" fill="#111827" font-size="14" font-weight="600">设备驱动软件</text>
+  <rect x="192" y="276" width="208" height="56" rx="6" fill="#f7faff" stroke="#dce6fa"/>
+  <text x="296" y="309" fill="#111827" font-size="14" font-weight="600">启动键盘设备</text>
+  <rect x="448" y="276" width="224" height="56" rx="6" fill="#f7faff" stroke="#dce6fa"/>
+  <text x="560" y="298" fill="#111827" font-size="14" font-weight="600">驱动读取数据寄存器</text>
+  <text x="560" y="321" fill="#374151" font-size="12" font-weight="500">写入内核缓冲区</text>
+  <polygon points="296,371 300,363 292,363" fill="#4d6bfe"/>
+  <line x1="296" y1="332" x2="296" y2="363" stroke="#4d6bfe" stroke-width="1.75"/>
+  <polygon points="560,333 556,341 564,341" fill="#166e61"/>
+  <line x1="560" y1="372" x2="560" y2="341" stroke="#166e61" stroke-width="1.75"/>
+  <text x="112" y="392" fill="#354fc8" font-size="11" font-weight="500" font-family="&quot;JetBrains Mono&quot;, ui-monospace, &quot;Cascadia Mono&quot;, Menlo, monospace">KERNEL 03</text>
+  <text x="112" y="417" fill="#111827" font-size="14" font-weight="600">中断处理软件</text>
+  <rect x="192" y="372" width="208" height="56" rx="6" fill="#f7faff" stroke="#dce6fa"/>
+  <text x="296" y="405" fill="#111827" font-size="14" font-weight="600">登记中断处理程序</text>
+  <rect x="448" y="372" width="224" height="56" rx="6" fill="#f7faff" stroke="#dce6fa"/>
+  <text x="560" y="405" fill="#111827" font-size="14" font-weight="600">CPU 响应中断，进入 ISR</text>
+  <polygon points="296,467 300,459 292,459" fill="#4d6bfe"/>
+  <line x1="296" y1="428" x2="296" y2="459" stroke="#4d6bfe" stroke-width="1.75"/>
+  <polygon points="560,429 556,437 564,437" fill="#166e61"/>
+  <line x1="560" y1="468" x2="560" y2="437" stroke="#166e61" stroke-width="1.75"/>
+  <text x="112" y="488" fill="#354fc8" font-size="11" font-weight="500" font-family="&quot;JetBrains Mono&quot;, ui-monospace, &quot;Cascadia Mono&quot;, Menlo, monospace">DEVICE</text>
+  <text x="112" y="513" fill="#111827" font-size="14" font-weight="600">硬件</text>
+  <rect x="192" y="468" width="208" height="56" rx="6" fill="#eef2ff" stroke="#b6c5fc"/>
+  <text x="296" y="490" fill="#354fc8" font-size="14" font-weight="600">键盘控制器等待输入</text>
+  <text x="296" y="513" fill="#374151" font-size="12" font-weight="500">请求进程阻塞</text>
+  <rect x="448" y="468" width="224" height="56" rx="6" fill="#edf7f5" stroke="#166e61"/>
+  <text x="560" y="490" fill="#166e61" font-size="14" font-weight="600">数据寄存器接收键值</text>
+  <text x="560" y="513" fill="#374151" font-size="12" font-weight="500">发出中断请求</text>
+  <polygon points="447,496 439,500 439,492" fill="#4d6bfe"/>
+  <line x1="400" y1="496" x2="439" y2="496" stroke="#4d6bfe" stroke-width="1.75"/>
+  <text x="424" y="480" fill="#374151" font-size="12" font-weight="500">按键</text>
 </svg>
