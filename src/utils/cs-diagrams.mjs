@@ -41,16 +41,11 @@ const solid = {
   '#7c3aed': '#5a4477', '#d97706': '#644b2b',
 };
 
-// The processor datapath uses the same slate for four small port dots that
-// other drawings use for solid caption plates.
-const pathOverrides = {
-  'computer-systems/fig-4-4.svg': { '#1e293b': '#dcb673' },
-};
 const labels = new Set(['use', 'text', 'tspan']);
 const paintable = new Set([...labels, 'path', 'rect', 'line', 'circle', 'ellipse', 'polygon', 'polyline', 'marker']);
 const supportedElements = new Set(['svg', 'defs', 'g', 'clipPath', 'title', 'desc', ...paintable]);
 
-function colorRules(source, name) {
+function colorRules(source) {
   const rules = new Set();
   for (const tag of source.matchAll(/<([a-z][\w:.-]*)\b[^>]*>/gi)) {
     const [, element] = tag;
@@ -59,11 +54,10 @@ function colorRules(source, name) {
       if (original === 'none') continue;
       if (!paintable.has(element)) return;
       const color = original.toLowerCase();
-      const overrides = pathOverrides[name];
       const replacement = property === 'stroke'
         ? foreground[color]
         : labels.has(element) ? (lightLabels[color] ?? foreground[color])
-          : (overrides?.[color] ?? surfaces[color] ?? solid[color] ?? foreground[color]);
+          : (surfaces[color] ?? solid[color] ?? foreground[color]);
       if (!replacement) return;
       rules.add(`${element}[${property}="${original}"]{${property}:${replacement}}`);
     }
@@ -71,8 +65,8 @@ function colorRules(source, name) {
   if (rules.size) return [...rules].sort().join('\n');
 }
 
-function themeDiagram(source, name) {
-  const rules = colorRules(source, name);
+function themeDiagram(source) {
+  const rules = colorRules(source);
   const category = rules ? 'A' : 'C';
   // Tone the whole drawing when its palette cannot be interpreted safely.
   const css = rules ?? 'svg{filter:brightness(.91) sepia(.08)}';
@@ -82,7 +76,7 @@ function themeDiagram(source, name) {
 
 export function csDiagram(name) {
   if (!diagramName.test(name)) throw new Error(`Invalid CS diagram path: ${name}`);
-  return themeDiagram(readFileSync(join(publicRoot, name), 'utf8'), name);
+  return themeDiagram(readFileSync(join(publicRoot, name), 'utf8'));
 }
 
 export function csDiagramNames() {

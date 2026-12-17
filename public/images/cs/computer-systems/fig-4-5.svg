@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="338" viewBox="0 0 600 338" font-family="Arial, Microsoft YaHei, sans-serif" font-weight="500" text-anchor="middle" stroke-linecap="round" stroke-linejoin="round">
+  <title>用户级、内核级与混合线程模型</title>
+  <rect x="9" y="8" width="186" height="278" rx="6" fill="#f8fafc" stroke="#64748b" stroke-width="1.6"/>
+  <text x="102" y="40" fill="#1e40af" font-size="20">ULT · 多对一</text>
+  <path d="M22 146h160" fill="none" stroke="#64748b" stroke-width="2"/>
+  <circle cx="47" cy="85" r="20" fill="#eff6ff" stroke="#1e40af" stroke-width="2"/>
+  <text x="47" y="91" fill="#1e293b" font-size="19">U</text>
+  <path d="M47 107L87 188m-1.5 -9.5L87 188l-8.5 -4.5" fill="none" stroke="#0a766d" stroke-width="2.5"/>
+  <circle cx="102" cy="85" r="20" fill="#eff6ff" stroke="#1e40af" stroke-width="2"/>
+  <text x="102" y="91" fill="#1e293b" font-size="19">U</text>
+  <path d="M102 107L102 183m4.5 -9L102 183l-4.5 -9" fill="none" stroke="#0a766d" stroke-width="2.5"/>
+  <circle cx="157" cy="85" r="20" fill="#eff6ff" stroke="#1e40af" stroke-width="2"/>
+  <text x="157" y="91" fill="#1e293b" font-size="19">U</text>
+  <path d="M157 107L117 188m8.5 -4.5L117 188l1.5 -9.5" fill="none" stroke="#0a766d" stroke-width="2.5"/>
+  <circle cx="102" cy="206" r="20" fill="#f0fdfa" stroke="#0a766d" stroke-width="2"/>
+  <text x="102" y="212" fill="#1e293b" font-size="19">K</text>
+  <text x="102" y="262" fill="#1e293b" font-size="18">共享内核线程</text>
+  <rect x="207" y="8" width="186" height="278" rx="6" fill="#f8fafc" stroke="#64748b" stroke-width="1.6"/>
+  <text x="300" y="40" fill="#1e40af" font-size="20">KLT · 一对一</text>
+  <path d="M220 146h160" fill="none" stroke="#64748b" stroke-width="2"/>
+  <circle cx="245" cy="85" r="20" fill="#eff6ff" stroke="#1e40af" stroke-width="2"/>
+  <text x="245" y="91" fill="#1e293b" font-size="19">U</text>
+  <path d="M245 107L245 183m4.5 -9L245 183l-4.5 -9" fill="none" stroke="#0a766d" stroke-width="2.5"/>
+  <circle cx="300" cy="85" r="20" fill="#eff6ff" stroke="#1e40af" stroke-width="2"/>
+  <text x="300" y="91" fill="#1e293b" font-size="19">U</text>
+  <path d="M300 107L300 183m4.5 -9L300 183l-4.5 -9" fill="none" stroke="#0a766d" stroke-width="2.5"/>
+  <circle cx="355" cy="85" r="20" fill="#eff6ff" stroke="#1e40af" stroke-width="2"/>
+  <text x="355" y="91" fill="#1e293b" font-size="19">U</text>
+  <path d="M355 107L355 183m4.5 -9L355 183l-4.5 -9" fill="none" stroke="#0a766d" stroke-width="2.5"/>
+  <circle cx="245" cy="206" r="20" fill="#f0fdfa" stroke="#0a766d" stroke-width="2"/>
+  <text x="245" y="212" fill="#1e293b" font-size="19">K</text>
+  <circle cx="300" cy="206" r="20" fill="#f0fdfa" stroke="#0a766d" stroke-width="2"/>
+  <text x="300" y="212" fill="#1e293b" font-size="19">K</text>
+  <circle cx="355" cy="206" r="20" fill="#f0fdfa" stroke="#0a766d" stroke-width="2"/>
+  <text x="355" y="212" fill="#1e293b" font-size="19">K</text>
+  <text x="300" y="262" fill="#1e293b" font-size="18">独立调度</text>
+  <rect x="405" y="8" width="186" height="278" rx="6" fill="#f8fafc" stroke="#64748b" stroke-width="1.6"/>
+  <text x="498" y="40" fill="#1e40af" font-size="20">混合 · M:N</text>
+  <path d="M418 146h160" fill="none" stroke="#64748b" stroke-width="2"/>
+  <circle cx="443" cy="85" r="20" fill="#eff6ff" stroke="#1e40af" stroke-width="2"/>
+  <text x="443" y="91" fill="#1e293b" font-size="19">U</text>
+  <path d="M443 107L451 184m2.5 -10L451 184l-6.5 -8" fill="none" stroke="#0a766d" stroke-width="2.5"/>
+  <circle cx="498" cy="85" r="20" fill="#eff6ff" stroke="#1e40af" stroke-width="2"/>
+  <text x="498" y="91" fill="#1e293b" font-size="19">U</text>
+  <path d="M498 107L469 184m8 -6L469 184l0 -10" fill="none" stroke="#0a766d" stroke-width="2.5"/>
+  <circle cx="553" cy="85" r="20" fill="#eff6ff" stroke="#1e40af" stroke-width="2"/>
+  <text x="553" y="91" fill="#1e293b" font-size="19">U</text>
+  <path d="M553 107L545 184m6.5 -8L545 184l-2.5 -10" fill="none" stroke="#0a766d" stroke-width="2.5"/>
+  <path d="M498 107L527 184m0 -10L527 184l-8 -6" fill="none" stroke="#0a766d" stroke-width="2.5"/>
+  <circle cx="460" cy="206" r="20" fill="#f0fdfa" stroke="#0a766d" stroke-width="2"/>
+  <text x="460" y="212" fill="#1e293b" font-size="19">K</text>
+  <circle cx="536" cy="206" r="20" fill="#f0fdfa" stroke="#0a766d" stroke-width="2"/>
+  <text x="536" y="212" fill="#1e293b" font-size="19">K</text>
+  <text x="498" y="262" fill="#1e293b" font-size="18">动态映射</text>
+  <text x="300" y="321" fill="#1e293b" font-size="17">U  用户线程     /     K  内核线程     /     横线为用户与内核边界</text>
+</svg>

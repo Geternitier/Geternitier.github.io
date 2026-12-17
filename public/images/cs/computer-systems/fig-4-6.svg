@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="354" viewBox="0 0 600 354" font-family="Arial, Microsoft YaHei, sans-serif" font-weight="500" text-anchor="middle" stroke-linecap="round" stroke-linejoin="round">
+  <title>资源分配图的简化与死锁检测</title>
+  <rect x="12" y="10" width="281" height="295" rx="6" fill="#f0fdfa" stroke="#0a766d" stroke-width="1.6"/>
+  <text x="153" y="43" fill="#0a766d" font-size="21">可完全简化</text>
+  <circle cx="77" cy="95" r="25" fill="#eff6ff" stroke="#1e40af" stroke-width="2"/>
+  <text x="77" y="101" fill="#1e293b" font-size="19">P1</text>
+  <circle cx="229" cy="214" r="25" fill="#eff6ff" stroke="#1e40af" stroke-width="2"/>
+  <text x="229" y="220" fill="#1e293b" font-size="19">P2</text>
+  <rect x="202" y="70" width="54" height="50" rx="6" fill="#fffbeb" stroke="#b86505" stroke-width="1.6"/>
+  <circle cx="229" cy="95" r="5" fill="#1e40af" stroke="#1e40af" stroke-width="2"/>
+  <text x="179" y="84" fill="#1e293b" font-size="16">R1</text>
+  <rect x="50" y="189" width="54" height="50" rx="6" fill="#fffbeb" stroke="#b86505" stroke-width="1.6"/>
+  <circle cx="77" cy="214" r="5" fill="#1e40af" stroke="#1e40af" stroke-width="2"/>
+  <text x="127" y="237" fill="#1e293b" font-size="16">R2</text>
+  <path d="M104 95L200 95m-9 -4.5L200 95l-9 4.5" fill="none" stroke="#bf193d" stroke-width="2.5"/>
+  <path d="M229 102L229 187m4.5 -9L229 187l-4.5 -9" fill="none" stroke="#1e40af" stroke-width="2.5"/>
+  <path d="M77 207L77 122m-4.5 9L77 122l4.5 9" fill="none" stroke="#1e40af" stroke-width="2.5"/>
+  <text x="153" y="281" fill="#0a766d" font-size="18">P2 先完成，释放 R1</text>
+  <rect x="307" y="10" width="281" height="295" rx="6" fill="#fff1f2" stroke="#bf193d" stroke-width="1.6"/>
+  <text x="448" y="43" fill="#bf193d" font-size="21">不可完全简化</text>
+  <circle cx="372" cy="95" r="25" fill="#eff6ff" stroke="#1e40af" stroke-width="2"/>
+  <text x="372" y="101" fill="#1e293b" font-size="19">P1</text>
+  <circle cx="524" cy="214" r="25" fill="#eff6ff" stroke="#1e40af" stroke-width="2"/>
+  <text x="524" y="220" fill="#1e293b" font-size="19">P2</text>
+  <rect x="497" y="70" width="54" height="50" rx="6" fill="#fffbeb" stroke="#b86505" stroke-width="1.6"/>
+  <circle cx="524" cy="95" r="5" fill="#1e40af" stroke="#1e40af" stroke-width="2"/>
+  <text x="474" y="84" fill="#1e293b" font-size="16">R1</text>
+  <rect x="345" y="189" width="54" height="50" rx="6" fill="#fffbeb" stroke="#b86505" stroke-width="1.6"/>
+  <circle cx="372" cy="214" r="5" fill="#1e40af" stroke="#1e40af" stroke-width="2"/>
+  <text x="422" y="237" fill="#1e293b" font-size="16">R2</text>
+  <path d="M399 95L495 95m-9 -4.5L495 95l-9 4.5" fill="none" stroke="#bf193d" stroke-width="2.5"/>
+  <path d="M524 102L524 187m4.5 -9L524 187l-4.5 -9" fill="none" stroke="#1e40af" stroke-width="2.5"/>
+  <path d="M372 207L372 122m-4.5 9L372 122l4.5 9" fill="none" stroke="#1e40af" stroke-width="2.5"/>
+  <path d="M497 214L401 214m9 4.5L401 214l9 -4.5" fill="none" stroke="#bf193d" stroke-width="2.5"/>
+  <text x="448" y="281" fill="#bf193d" font-size="18">双方都在等待</text>
+  <text x="300" y="339" fill="#1e40af" font-size="19">蓝色  资源分配</text>
+  <text x="468" y="339" fill="#bf193d" font-size="19">红色  进程请求</text>
+  <text x="119" y="339" fill="#1e293b" font-size="19">每类各一个实例</text>
+</svg>
