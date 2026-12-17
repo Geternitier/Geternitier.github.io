@@ -74,7 +74,7 @@ test('sandbox stops loops, recursion, and syntax errors quickly', () => {
 
 test('every CS diagram is category A', () => {
   const names = csDiagramNames();
-  assert.equal(names.length, 88);
+  assert.equal(names.length, 90);
   const fresh = names.filter((name) => name.startsWith('data-structures/'));
   assert.equal(fresh.length, 26);
   for (const name of names) {

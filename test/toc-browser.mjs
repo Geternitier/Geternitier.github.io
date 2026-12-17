@@ -142,7 +142,7 @@ async function matrix(width, height, colorScheme) {
   console.log(JSON.stringify({ width, height, colorScheme, ...totals }));
   assert.deepEqual([totals.sa, totals.wl, totals.col, totals.direct, totals.leaves, totals.branches,
     totals.bare, totals.formulas, totals.diagrams, totals.orphans, totals.boldOrphans],
-  [122, 306, 215, 2, 24, 73, 21, 6820, 88, 0, 0]);
+  [122, 306, 218, 2, 24, 73, 21, 6777, 90, 0, 0]);
   await interactions(page);
   await page.close();
 }

@@ -560,7 +560,7 @@ async function diagramPixels(page, entries) {
 async function sampleLabelContrast(page) {
   const diagrams = [
     'computer-networks/fig-1-2.svg', 'computer-networks/fig-3-1.svg',
-    ...[1, 2, 3, 4, 5].map((id) => 'computer-systems/fig-3-' + id + '.svg'),
+    ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13].map((id) => 'computer-systems/fig-3-' + id + '.svg'),
     'computer-systems/fig-4-1.svg',
   ];
   return page.evaluate(async (diagrams) => {
@@ -677,7 +677,7 @@ try {
         }
       }
       assert.deepEqual(totals.images.map(({ name }) => name).sort(), expectedDiagrams);
-      assert.deepEqual([totals.csNotes, totals.images.length, totals.captions, originalFormulas], [17, 88, 36, 3542]);
+      assert.deepEqual([totals.csNotes, totals.images.length, totals.captions, originalFormulas], [17, 90, 36, 3499]);
       if (theme === 'dark') diagrams = totals.images;
       const contrast = theme === 'dark' ? await contrastAndPrint(page, chart) : undefined;
       console.log(JSON.stringify({ origin, width, theme, notes: entries.length, ...totals, images: totals.images.length, contrast }));
