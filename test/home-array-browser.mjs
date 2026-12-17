@@ -68,7 +68,7 @@ try {
         words: node.dataset.words,
         benches: node.dataset.benches,
       }));
-      assert.deepEqual(inventory, { ranks: '3', chips: '6', banks: '39', words: '170519', benches: '41' });
+      assert.deepEqual(inventory, { ranks: '3', chips: '6', banks: '39', words: '170547', benches: '41' });
       assert.equal(await page.locator('.home-rank').count(), 3);
       assert.equal(await page.locator('a.home-topic').count(), 6);
       assert.equal(await page.locator('.home-bank').count(), 39);
